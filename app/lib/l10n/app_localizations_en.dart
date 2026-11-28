@@ -522,6 +522,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayWindowShared => 'All of today\'s listings use this window';
 
   @override
+  String get todayWindowPaused => 'Reserved orders can still be collected';
+
+  @override
+  String get pausedBannerBody =>
+      'Your restaurant is paused by Save It. Existing orders can still be collected. Contact ';
+
+  @override
   String get todayLiveListings => 'Live listings';
 
   @override

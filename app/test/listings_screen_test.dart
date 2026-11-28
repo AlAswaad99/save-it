@@ -35,6 +35,7 @@ void main() {
               restaurantName: 'Olive Grove Bakery',
               summary: TodaySummary(
                 status: 'active',
+                supportEmail: 'contact@arisehub.org',
                 date: DateTime.utc(2026, 10, 29),
                 windowStart: null,
                 windowEnd: null,

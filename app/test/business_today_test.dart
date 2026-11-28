@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:save_it/core/router/app_router.dart';
+import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/business/data/business_home.dart';
 import 'package:save_it/features/business/domain/today_summary.dart';
+import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 
 void main() {
@@ -34,6 +36,7 @@ void main() {
         restaurantName: 'Olive Grove Bakery',
         summary: TodaySummary(
           status: 'active',
+          supportEmail: 'contact@arisehub.org',
           date: DateTime.utc(2026, 10, 29),
           windowStart: null,
           windowEnd: null,
@@ -62,6 +65,7 @@ void main() {
         restaurantName: 'Olive Grove Bakery',
         summary: TodaySummary(
           status: 'active',
+          supportEmail: 'contact@arisehub.org',
           date: DateTime.utc(2026, 10, 29),
           windowStart: DateTime.utc(2026, 10, 29, 16),
           windowEnd: DateTime.utc(2026, 10, 29, 17, 30),
@@ -87,5 +91,89 @@ void main() {
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('business-scan')), findsOneWidget);
+  });
+
+  testWidgets('a paused restaurant keeps orders and blocks listing actions', (
+    tester,
+  ) async {
+    final links = MemoryExternalLinks();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          businessHomeProvider.overrideWith(
+            (ref) async => BusinessHome(
+              restaurantName: 'Olive Grove Bakery',
+              summary: TodaySummary(
+                status: 'suspended',
+                supportEmail: 'help@example.com',
+                date: DateTime.utc(2026, 10, 29),
+                windowStart: DateTime.utc(2026, 10, 29, 16),
+                windowEnd: DateTime.utc(2026, 10, 29, 17, 30),
+                liveListings: 1,
+                itemsLeft: 4,
+                reserved: 1,
+                collected: 0,
+              ),
+            ),
+          ),
+          externalLinksProvider.overrideWithValue(links),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: '/business/today',
+            routes: buildAppRoutes(isDev: false),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('business-paused')), findsOneWidget);
+    expect(
+      find.text(
+        'Your restaurant is paused by Save It. Existing orders can still be collected. Contact ',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Reserved orders can still be collected'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(
+      tester
+          .widget<SaveItButton>(
+            find.widgetWithText(
+              SaveItButton,
+              'Add listing',
+              skipOffstage: false,
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<SaveItButton>(
+            find.widgetWithText(
+              SaveItButton,
+              'Repeat yesterday',
+              skipOffstage: false,
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.text('help@example.com'));
+    await tester.pump();
+    expect(links.mailed, 'help@example.com');
+
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('business-scan')), findsOneWidget);
+
+    await tester.tap(find.text('Orders'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('business-orders')), findsOneWidget);
   });
 }

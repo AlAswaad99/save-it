@@ -19,7 +19,7 @@
 | [x] | T05.7 | Claude Code | Listings list with status badges; remove confirmation (B-05, B-08) | BM-05, BM-06 | Draft, Live, Sold out and Hidden badges are correct |
 | [x] | T05.8 | Claude Code | `copy_yesterday_listings`, review drafts, Publish all (B-06) | BM-04 | Copies are editable drafts; running twice does not duplicate |
 | [x] | T05.9 | Claude Code | `listing_is_visible` (live, today, stock, window not ended, open now, restaurant active) with tests | BM-06 | Each hiding condition has a passing test |
-| [ ] | T05.10 | Claude Code | Suspended restaurant rules: listing actions blocked (SI013), existing orders still viewable and scannable; banner on Today with actions disabled (B-03 suspended) | BM-12 | pgTAP and a widget test cover the suspended state |
+| [x] | T05.10 | Claude Code | Suspended restaurant rules: listing actions blocked (SI013), existing orders still viewable and scannable; banner on Today with actions disabled (B-03 suspended) | BM-12 | pgTAP and a widget test cover the suspended state |
 
 ## Friday update to Miss Reid
 

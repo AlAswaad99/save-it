@@ -1030,6 +1030,18 @@ abstract class AppLocalizations {
   /// **'All of today\'s listings use this window'**
   String get todayWindowShared;
 
+  /// No description provided for @todayWindowPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved orders can still be collected'**
+  String get todayWindowPaused;
+
+  /// No description provided for @pausedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your restaurant is paused by Save It. Existing orders can still be collected. Contact '**
+  String get pausedBannerBody;
+
   /// No description provided for @todayLiveListings.
   ///
   /// In en, this message translates to:

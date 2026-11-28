@@ -281,6 +281,8 @@
     }
   },
   "todayWindowShared": "All of today's listings use this window",
+  "todayWindowPaused": "Reserved orders can still be collected",
+  "pausedBannerBody": "Your restaurant is paused by Save It. Existing orders can still be collected. Contact ",
   "todayLiveListings": "Live listings",
   "todayItemsLeft": "Items left",
   "todayReservedOrders": "Reserved orders",
