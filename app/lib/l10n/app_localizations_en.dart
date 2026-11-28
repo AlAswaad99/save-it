@@ -572,4 +572,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingFormTitle => 'Listing';
+
+  @override
+  String pickupWindowToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get pickupOpenLabel => 'Open';
+
+  @override
+  String get pickupClosedToday => 'Closed today';
+
+  @override
+  String get pickupAllowedLabel => 'Pickup allowed';
+
+  @override
+  String get pickupStartLabel => 'Start time';
+
+  @override
+  String get pickupEndLabel => 'End time';
+
+  @override
+  String get pickupWindowHint =>
+      'Only times inside both ranges can be picked. Same day only. One window per day; all of today\'s listings use it.';
+
+  @override
+  String get actionSave => 'Save';
 }

@@ -10,6 +10,7 @@ import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
 import 'package:save_it/features/business/presentation/business_section_screen.dart';
+import 'package:save_it/features/business/presentation/pickup_window_screen.dart';
 import 'package:save_it/features/business/presentation/restaurant_terms_screen.dart';
 import 'package:save_it/features/business/presentation/today_screen.dart';
 import 'package:save_it/features/auth/presentation/code_screen.dart';
@@ -133,10 +134,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/business/pickup-window',
-      builder: (context, state) => BusinessPushedScreen(
-        screenKey: const Key('pickup-window'),
-        title: _l10n(context).pickupWindowTitle,
-      ),
+      builder: (context, state) => const PickupWindowScreen(),
     ),
     GoRoute(
       path: '/business/listings/new',

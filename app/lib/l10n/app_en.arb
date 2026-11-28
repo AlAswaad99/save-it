@@ -297,5 +297,16 @@
   "businessReportsPending": "Payout reports will show up here.",
   "pickupWindowTitle": "Pickup window",
   "repeatYesterdayTitle": "Repeat yesterday",
-  "listingFormTitle": "Listing"
+  "listingFormTitle": "Listing",
+  "pickupWindowToday": "Today, {date}",
+  "@pickupWindowToday": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "pickupOpenLabel": "Open",
+  "pickupClosedToday": "Closed today",
+  "pickupAllowedLabel": "Pickup allowed",
+  "pickupStartLabel": "Start time",
+  "pickupEndLabel": "End time",
+  "pickupWindowHint": "Only times inside both ranges can be picked. Same day only. One window per day; all of today's listings use it.",
+  "actionSave": "Save"
 }

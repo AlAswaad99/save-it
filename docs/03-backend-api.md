@@ -69,6 +69,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 |---|---|---|---|
 | `accept_restaurant_terms` | — | Sets `restaurants.terms_accepted_at` for the caller. SI001 unless the caller is a restaurant with a row. A later call keeps the first time. | BM-01 |
 | `set_pickup_window` | `starts_at time, ends_at time` | the window. Errors SI010–SI012 | BM-02, SR-02 |
+| `pickup_window_context` | — | `{date, opens, closes, is_closed, earliest, latest, starts_at, ends_at}` for the window screen. Times are `HH:MM` in Asia/Dubai. `earliest` and `latest` come from `app_settings`. SI001 unless the caller is a restaurant. | BM-02 |
 | `today_summary` | — | `{status, date, window, live_listings, items_left, reserved, collected}`. `date` is `app_today()`. `window` is null until one is set. Live counts are today's `live` listings only. Reserved and collected count today's window, not earlier days. | B-03 |
 | `copy_yesterday_listings` | — | Draft listings created for today from the previous day's listings that had status live. Skips any already copied. SI013 while suspended. | BM-04 |
 | `publish_listings` | `listing_ids uuid[]` | Sets them to `live`. Requires today's window to be set. SI013 while suspended. | BM-03, BM-04, BM-12 |
