@@ -1,13 +1,22 @@
 name: Android
 on:
   push:
-    branches: [main]
-    paths: ['app/**']
+    branches: [dev, prod, main]
+    paths: ['app/**', '.github/workflows/android.yml']
     tags: ['v*']
   workflow_dispatch:
 
 jobs:
   build:
+    # Dev and main build only for a manual run or a commit message containing [android].
+    # Prod and version tags always build.
+    if: >
+      github.ref == 'refs/heads/prod' ||
+      github.ref_type == 'tag' ||
+      (
+        (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') &&
+        (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]'))
+      )
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     env:
@@ -16,7 +25,7 @@ jobs:
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: zulu, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: 3.47.9, cache: true }
@@ -34,27 +43,41 @@ jobs:
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           EOF
-      - name: Require the upload key for a release tag
-        if: github.ref_type == 'tag' && env.KEYSTORE_B64 == ''
+      - name: Require the upload key for a prod build
+        if: (github.ref == 'refs/heads/prod' || github.ref_type == 'tag') && env.KEYSTORE_B64 == ''
         run: echo "ANDROID_KEYSTORE_BASE64 is required to sign a prod app bundle" && exit 1
       - run: flutter pub get && dart run build_runner build --delete-conflicting-outputs
 
-      # Dev build on every merge to main. Without a keystore this APK is debug-signed.
+      # Dev APK on dev and main only when the commit message contains [android],
+      # or when the workflow is started by hand. Without a keystore this APK is debug-signed.
+      # The version name and code come from pubspec.yaml (1.0.0+4). A lower code will not install.
       - name: Build dev APK
-        if: github.ref_type != 'tag'
-        run: flutter build apk --flavor dev --dart-define-from-file=env/dev.json --build-number=${{ github.run_number }}
+        if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]'))
+        run: |
+          current="$(awk '/^version: / { print $2; exit }' pubspec.yaml)"
+          if [[ ! "$current" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+            echo "Could not read version from pubspec.yaml. Expected 1.0.0+1." >&2
+            exit 1
+          fi
+          name="${BASH_REMATCH[1]}"
+          code="${BASH_REMATCH[2]}"
+          echo "APP_VERSION=${current}" >> "$GITHUB_ENV"
+          echo "Building save-it-dev-${current}.apk (versionName ${name}, versionCode ${code})"
+          flutter build apk --flavor dev --dart-define-from-file=env/dev.json --build-name "$name" --build-number "$code"
+          cp "build/app/outputs/flutter-apk/app-dev-release.apk" "build/app/outputs/flutter-apk/save-it-dev-${current}.apk"
       - name: Send to Firebase App Distribution
-        if: github.ref_type != 'tag'
+        if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]'))
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
           appId: ${{ secrets.FIREBASE_ANDROID_DEV_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_DIST_SA }}
           groups: testers
-          file: app/build/app/outputs/flutter-apk/app-dev-release.apk
+          releaseNotes: save-it-dev-${{ env.APP_VERSION }}
+          file: app/build/app/outputs/flutter-apk/save-it-dev-${{ env.APP_VERSION }}.apk
 
-      # Release build on tags, signed with the upload key.
+      # Signed prod bundle on prod. Play internal testing stays on a version tag.
       - name: Build prod app bundle
-        if: github.ref_type == 'tag'
+        if: github.ref == 'refs/heads/prod' || github.ref_type == 'tag'
         run: flutter build appbundle --flavor prod --dart-define-from-file=env/prod.json
       - name: Upload to Play internal testing
         if: github.ref_type == 'tag'
