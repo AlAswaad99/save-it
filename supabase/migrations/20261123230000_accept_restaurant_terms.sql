@@ -27,5 +27,5 @@ begin
 end;
 $$;
 
-revoke all on function public.accept_restaurant_terms() from public;
+revoke all on function public.accept_restaurant_terms() from public, anon;
 grant execute on function public.accept_restaurant_terms() to authenticated;
