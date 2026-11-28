@@ -208,8 +208,8 @@ The helper `setting(key text) returns jsonb` is `stable`. Business functions rea
 | `is_admin()` | boolean | |
 | `my_restaurant_id()` | uuid | the restaurant whose `user_id = auth.uid()` |
 | `is_open_now(restaurant_id)` | boolean | today's opening hours, overnight-aware |
-| `listing_is_visible(listing)` | boolean | live, today, stock left, window not ended, restaurant open now and active (BM-06) |
-| `restaurant_is_active(restaurant_id)` | boolean | used to block listing actions while suspended (BM-12, SI013) |
+| `listing_is_visible(listing)` | boolean | live, `date = app_today()`, stock left, today's window exists and `ends_at > app_now()`, restaurant open now and active. A missing window is not visible (BM-06) |
+| `restaurant_is_active(restaurant_id)` | boolean | true only when `restaurants.status` is `active`. Used to block listing actions while suspended (BM-12, SI013) |
 | `generate_order_code()` | text | random 6 characters from the safe alphabet |
 
 ## 5. Row-level security matrix
