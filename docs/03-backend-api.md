@@ -77,6 +77,8 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | `cancel_order` | `order_id, reason, note null` | Restaurants and admins. Returns stock if the window is still open, then queues `order_cancelled` (push and email). | BM-10, SR-05, AD-04 |
 | `payout_summary` | `month date` | `{orders, sales, commission, due}` plus the rows. Restaurants see only their own; admins can pass `restaurant_id`. | BM-11 |
 
+**`set_pickup_window`** writes one window for `app_today()` in Asia/Dubai. The arguments are times on that day. SI011 when the end is not later than the start, because the window would leave today. SI010 when the restaurant is closed today, or the window is outside today's opening hours or outside `pickup_earliest` and `pickup_latest`. When closing is after midnight, the window still has to end on today, so the latest bound is `pickup_latest`. The detail is `{opens, closes, earliest, latest}`. When orders already use today's window, the end can only move later, and the start can change only before the window has started (SI012). With no orders, both times can change. A second call on the same day updates that row.
+
 Listings are created and edited directly on the `listings` table under RLS, with trigger validation (SI020, SI021). Removing a listing sets `status = 'removed'`, and existing orders keep their items.
 
 ## 5. Admin RPCs
