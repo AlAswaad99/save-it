@@ -49,6 +49,10 @@ String messageForCode(
     case 'SI021':
       final reserved = _int(data, 'reserved');
       return reserved == null ? l10n.errorSi021 : l10n.errorSi021Reserved(reserved);
+    case 'window_not_set':
+      return l10n.todayWindowMissingBody;
+    case 'listing_date':
+      return l10n.listingDateError;
     case 'SI030':
       return l10n.errorSi030;
     case 'SI031':
@@ -83,8 +87,12 @@ AppException exceptionFromPostgrest(PostgrestException error) {
   final detail = _detailText(error.details);
   final source = '${error.message} $detail';
   final match = RegExp(r'SI\d{3}').firstMatch(source);
+  final message = error.message.trim();
+  final known = message == 'window_not_set' || message == 'listing_date'
+      ? message
+      : null;
   return AppException(
-    match?.group(0) ?? error.code ?? 'UNKNOWN',
+    match?.group(0) ?? known ?? error.code ?? 'UNKNOWN',
     detail: detail,
   );
 }

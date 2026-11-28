@@ -1293,6 +1293,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The listing form could not be loaded.'**
   String get listingFormError;
+
+  /// No description provided for @listingDateError.
+  ///
+  /// In en, this message translates to:
+  /// **'A listing can only be offered today.'**
+  String get listingDateError;
+
+  /// No description provided for @actionPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get actionPublish;
 }
 
 class _AppLocalizationsDelegate

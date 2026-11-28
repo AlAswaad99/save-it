@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/errors/app_exception.dart';
+import 'package:save_it/core/errors/error_messages.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
@@ -66,6 +68,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
   late int _quantity;
   Uint8List? _photo;
   var _saving = false;
+  String? _formError;
 
   @override
   void initState() {
@@ -120,24 +123,37 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
     if (!prices.canSave || categoryId == null || _name.text.trim().isEmpty) {
       return;
     }
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _formError = null;
+    });
     try {
-      await ref
-          .read(listingFormRepositoryProvider)
-          .save(
-            ListingSave(
-              name: _name.text,
-              categoryId: categoryId,
-              tagIds: _tags.toList(),
-              originalFils: prices.originalFils!,
-              discountedFils: prices.discountedFils!,
-              quantity: _quantity,
-              listingId: widget.seed.listing?.id,
-              photo: _photo,
-            ),
-          );
+      final repository = ref.read(listingFormRepositoryProvider);
+      final id = await repository.save(
+        ListingSave(
+          name: _name.text,
+          categoryId: categoryId,
+          tagIds: _tags.toList(),
+          originalFils: prices.originalFils!,
+          discountedFils: prices.discountedFils!,
+          quantity: _quantity,
+          listingId: widget.seed.listing?.id,
+          photo: _photo,
+        ),
+      );
+      await repository.publish(id);
       if (mounted) {
         context.pop();
+      }
+    } on AppException catch (error) {
+      if (mounted) {
+        setState(() {
+          _formError = messageForCode(
+            context.l10n,
+            error.code,
+            detail: error.detail,
+          );
+        });
       }
     } finally {
       if (mounted) {
@@ -321,8 +337,13 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
           Text(l10n.quantityTooLowHint(reserved), style: AppType.caption),
         ],
         const SizedBox(height: AppSpacing.lg),
+        if (_formError != null)
+          Text(
+            _formError!,
+            style: AppType.caption.copyWith(color: AppColors.error),
+          ),
         SaveItButton(
-          label: l10n.actionSaveDraft,
+          label: l10n.actionPublish,
           isLoading: _saving,
           onPressed: canSave && !_saving ? _save : null,
         ),

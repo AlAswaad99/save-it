@@ -668,4 +668,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingFormError => 'The listing form could not be loaded.';
+
+  @override
+  String get listingDateError => 'A listing can only be offered today.';
+
+  @override
+  String get actionPublish => 'Publish';
 }

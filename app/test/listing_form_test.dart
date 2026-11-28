@@ -75,7 +75,7 @@ void main() {
     );
 
     final button = tester.widget<SaveItButton>(
-      find.widgetWithText(SaveItButton, 'Save draft', skipOffstage: false),
+      find.widgetWithText(SaveItButton, 'Publish', skipOffstage: false),
     );
     expect(button.onPressed, isNull);
     expect(repository.saved, isNull);
@@ -109,7 +109,11 @@ class _MemoryForms implements ListingFormRepository {
   }
 
   @override
-  Future<void> save(ListingSave input) async {
+  Future<String> save(ListingSave input) async {
     saved = input;
+    return input.listingId ?? 'new-listing';
   }
+
+  @override
+  Future<void> publish(String listingId) async {}
 }

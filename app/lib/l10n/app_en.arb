@@ -348,5 +348,7 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "actionSaveDraft": "Save draft",
-  "listingFormError": "The listing form could not be loaded."
+  "listingFormError": "The listing form could not be loaded.",
+  "listingDateError": "A listing can only be offered today.",
+  "actionPublish": "Publish"
 }
