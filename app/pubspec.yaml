@@ -48,6 +48,8 @@ dependencies:
   firebase_crashlytics: ^6.1.0
   geolocator: ^14.1.2
   url_launcher: ^6.3.3
+  image: ^4.13.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

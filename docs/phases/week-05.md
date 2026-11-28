@@ -14,7 +14,7 @@
 | [x] | T05.2 | Claude Code | Business shell (Today, Listings, Scan, Orders, Reports) and the Today screen, including the "window not set" state (B-03) | BM-02 | Counts match `today_summary` |
 | [x] | T05.3 | Claude Code | Set pickup window screen with both hints (B-04) | BM-02 | Pickers only allow valid times; errors shown inline |
 | [x] | T05.4 | Claude Code | Listing form: fields, category and tag pickers, live discount %, validation (B-07) | BM-03, BM-05, SR-01 | Discount below minimum and quantity below reserved are both blocked |
-| [ ] | T05.5 | Claude Code | Photo from camera or gallery, compression, upload, default image by category | BM-03 | Uploads are 1200 px or smaller and under 1 MB |
+| [x] | T05.5 | Claude Code | Photo from camera or gallery, compression, upload, default image by category | BM-03 | Uploads are 1200 px or smaller and under 1 MB |
 | [ ] | T05.6 | Claude Code | Listing validation trigger (SI020, SI021, date = today), publish and remove | SR-01, BM-05 | pgTAP passes; removed listings keep their orders |
 | [ ] | T05.7 | Claude Code | Listings list with status badges; remove confirmation (B-05, B-08) | BM-05, BM-06 | Draft, Live, Sold out and Hidden badges are correct |
 | [ ] | T05.8 | Claude Code | `copy_yesterday_listings`, review drafts, Publish all (B-06) | BM-04 | Copies are editable drafts; running twice does not duplicate |

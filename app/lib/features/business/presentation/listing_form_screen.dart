@@ -9,7 +9,10 @@ import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_loading_state.dart';
 import 'package:save_it/features/business/data/listing_form_repository.dart';
+import 'package:save_it/features/business/data/listing_photo_source.dart';
 import 'package:save_it/features/business/domain/listing_form.dart';
+import 'package:save_it/features/business/domain/listing_photo.dart';
+import 'package:save_it/features/business/presentation/category_artwork.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class ListingFormScreen extends ConsumerWidget {
@@ -61,6 +64,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
   late int? _categoryId;
   late final Set<int> _tags;
   late int _quantity;
+  Uint8List? _photo;
   var _saving = false;
 
   @override
@@ -99,6 +103,17 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
     minDiscount: widget.seed.minDiscount,
   );
 
+  Future<void> _pick({required bool fromCamera}) async {
+    final source = ref.read(listingPhotoSourceProvider);
+    final bytes = fromCamera
+        ? await source.takePhoto()
+        : await source.chooseFromGallery();
+    if (bytes == null || !mounted) {
+      return;
+    }
+    setState(() => _photo = compressListingPhoto(bytes));
+  }
+
   Future<void> _save() async {
     final prices = _prices;
     final categoryId = _categoryId;
@@ -118,6 +133,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
               discountedFils: prices.discountedFils!,
               quantity: _quantity,
               listingId: widget.seed.listing?.id,
+              photo: _photo,
             ),
           );
       if (mounted) {
@@ -144,11 +160,13 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
         const SizedBox(height: AppSpacing.xs),
         Row(
           children: [
+            CategoryArtwork(categoryId: _categoryId, bytes: _photo),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: SaveItButton(
                 label: l10n.actionTakePhoto,
                 variant: SaveItButtonVariant.secondary,
-                onPressed: null,
+                onPressed: () => _pick(fromCamera: true),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -156,7 +174,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
               child: SaveItButton(
                 label: l10n.actionGallery,
                 variant: SaveItButtonVariant.secondary,
-                onPressed: null,
+                onPressed: () => _pick(fromCamera: false),
               ),
             ),
           ],
