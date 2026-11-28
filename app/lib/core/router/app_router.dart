@@ -12,6 +12,7 @@ import 'package:save_it/features/business/presentation/business_login_screen.dar
 import 'package:save_it/features/business/presentation/business_section_screen.dart';
 import 'package:save_it/features/business/presentation/listing_form_screen.dart';
 import 'package:save_it/features/business/presentation/listings_screen.dart';
+import 'package:save_it/features/business/presentation/repeat_yesterday_screen.dart';
 import 'package:save_it/features/business/presentation/pickup_window_screen.dart';
 import 'package:save_it/features/business/presentation/restaurant_terms_screen.dart';
 import 'package:save_it/features/business/presentation/today_screen.dart';
@@ -149,10 +150,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/business/listings/repeat',
-      builder: (context, state) => BusinessPushedScreen(
-        screenKey: const Key('repeat-yesterday'),
-        title: _l10n(context).repeatYesterdayTitle,
-      ),
+      builder: (context, state) => const RepeatYesterdayScreen(),
     ),
     GoRoute(
       path: '/business/account',

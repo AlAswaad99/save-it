@@ -1359,6 +1359,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get actionCancel;
+
+  /// No description provided for @repeatYesterdayError.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday\'s listings could not be copied.'**
+  String get repeatYesterdayError;
+
+  /// No description provided for @repeatYesterdayEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to repeat'**
+  String get repeatYesterdayEmptyTitle;
+
+  /// No description provided for @repeatYesterdayEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday had no live listings.'**
+  String get repeatYesterdayEmptyBody;
+
+  /// No description provided for @repeatYesterdayBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Yesterday\'s listing is copied as a draft. Review it, then publish.} other{Yesterday\'s {count} listings are copied as drafts. Review them, then publish.}}'**
+  String repeatYesterdayBanner(int count);
+
+  /// No description provided for @actionPublishAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish all ({count})'**
+  String actionPublishAll(int count);
 }
 
 class _AppLocalizationsDelegate
