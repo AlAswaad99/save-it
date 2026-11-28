@@ -11,7 +11,7 @@
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
 | [x] | T05.1 | Claude Code | `set_pickup_window`: same day, within opening hours and the allowed pickup hours, limits on editing once orders exist; tests | BM-02, SR-02 | pgTAP covers SI010–SI012 |
-| [ ] | T05.2 | Claude Code | Business shell (Today, Listings, Scan, Orders, Reports) and the Today screen, including the "window not set" state (B-03) | BM-02 | Counts match `today_summary` |
+| [x] | T05.2 | Claude Code | Business shell (Today, Listings, Scan, Orders, Reports) and the Today screen, including the "window not set" state (B-03) | BM-02 | Counts match `today_summary` |
 | [ ] | T05.3 | Claude Code | Set pickup window screen with both hints (B-04) | BM-02 | Pickers only allow valid times; errors shown inline |
 | [ ] | T05.4 | Claude Code | Listing form: fields, category and tag pickers, live discount %, validation (B-07) | BM-03, BM-05, SR-01 | Discount below minimum and quantity below reserved are both blocked |
 | [ ] | T05.5 | Claude Code | Photo from camera or gallery, compression, upload, default image by category | BM-03 | Uploads are 1200 px or smaller and under 1 MB |

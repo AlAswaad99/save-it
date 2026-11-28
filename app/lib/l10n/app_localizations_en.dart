@@ -494,4 +494,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionAcceptAndContinue => 'Accept and continue';
+
+  @override
+  String get tabToday => 'Today';
+
+  @override
+  String get tabListings => 'Listings';
+
+  @override
+  String get tabScan => 'Scan';
+
+  @override
+  String get tabReports => 'Reports';
+
+  @override
+  String get businessAccount => 'Account';
+
+  @override
+  String get todayPickupWindow => 'TODAY\'S PICKUP WINDOW';
+
+  @override
+  String todayWindowRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get todayWindowShared => 'All of today\'s listings use this window';
+
+  @override
+  String get todayLiveListings => 'Live listings';
+
+  @override
+  String get todayItemsLeft => 'Items left';
+
+  @override
+  String get todayReservedOrders => 'Reserved orders';
+
+  @override
+  String get todayCollected => 'Collected';
+
+  @override
+  String get todayWindowMissingTitle => 'Set today\'s pickup window';
+
+  @override
+  String get todayWindowMissingBody =>
+      'Listings can\'t go live until it\'s set.';
+
+  @override
+  String get actionSetPickupWindow => 'Set pickup window';
+
+  @override
+  String get actionAddListing => 'Add listing';
+
+  @override
+  String get actionRepeatYesterday => 'Repeat yesterday';
+
+  @override
+  String get businessHomeError => 'Today\'s summary could not be loaded.';
+
+  @override
+  String get businessListingsPending => 'Today\'s listings will show up here.';
+
+  @override
+  String get businessScanPending => 'Pickup scanning will show up here.';
+
+  @override
+  String get businessOrdersPending => 'Today\'s orders will show up here.';
+
+  @override
+  String get businessReportsPending => 'Payout reports will show up here.';
+
+  @override
+  String get pickupWindowTitle => 'Pickup window';
+
+  @override
+  String get repeatYesterdayTitle => 'Repeat yesterday';
+
+  @override
+  String get listingFormTitle => 'Listing';
 }

@@ -39,6 +39,11 @@ void main() {
     expect(go('/business/login', restaurant), '/business/today');
     expect(go('/business/terms', restaurant), '/business/today');
     expect(go('/business/today', restaurant), isNull);
+    expect(go('/business/listings', restaurant), isNull);
+    expect(go('/business/scan', restaurant), isNull);
+    expect(go('/business/orders', restaurant), isNull);
+    expect(go('/business/reports', restaurant), isNull);
+    expect(go('/business/pickup-window', restaurant), isNull);
     expect(go('/checkout', restaurant), '/business/today');
   });
 
@@ -58,35 +63,38 @@ void main() {
     expect(go('/explore', customer), isNull);
   });
 
-  test('an incomplete profile is sent to complete it before account routes', () {
-    expect(go('/explore', incomplete), isNull);
-    expect(go('/orders', incomplete), isNull);
-    expect(go('/profile', incomplete), isNull);
-    expect(go('/basket', incomplete), isNull);
-    expect(
-      go('/checkout', incomplete),
-      '/auth/profile?from=%2Fcheckout',
-    );
-    expect(
-      go('/orders/order-1', incomplete),
-      '/auth/profile?from=%2Forders%2Forder-1',
-    );
-    expect(
-      go('/profile/edit', incomplete),
-      '/auth/profile?from=%2Fprofile%2Fedit',
-    );
-    expect(go('/auth/profile', incomplete), isNull);
-    expect(
-      go('/auth/email?from=%2Fcheckout', incomplete),
-      '/auth/profile?from=%2Fcheckout',
-    );
-  });
+  test(
+    'an incomplete profile is sent to complete it before account routes',
+    () {
+      expect(go('/explore', incomplete), isNull);
+      expect(go('/orders', incomplete), isNull);
+      expect(go('/profile', incomplete), isNull);
+      expect(go('/basket', incomplete), isNull);
+      expect(go('/checkout', incomplete), '/auth/profile?from=%2Fcheckout');
+      expect(
+        go('/orders/order-1', incomplete),
+        '/auth/profile?from=%2Forders%2Forder-1',
+      );
+      expect(
+        go('/profile/edit', incomplete),
+        '/auth/profile?from=%2Fprofile%2Fedit',
+      );
+      expect(go('/auth/profile', incomplete), isNull);
+      expect(
+        go('/auth/email?from=%2Fcheckout', incomplete),
+        '/auth/profile?from=%2Fcheckout',
+      );
+    },
+  );
 
   test('a guest is sent to email sign-in and comes back afterwards', () {
     expect(go('/orders', guest), isNull);
     expect(go('/profile', guest), isNull);
     expect(go('/checkout', guest), '/auth/email?from=%2Fcheckout');
-    expect(go('/orders/order-1', guest), '/auth/email?from=%2Forders%2Forder-1');
+    expect(
+      go('/orders/order-1', guest),
+      '/auth/email?from=%2Forders%2Forder-1',
+    );
     expect(go('/auth/profile', guest), '/auth/email');
     expect(go('/auth/email?from=%2Fcheckout', guest), isNull);
     expect(go('/auth/code?from=%2Fcheckout', customer), '/checkout');
@@ -95,10 +103,7 @@ void main() {
   });
 
   test('a customer return path cannot land in business mode', () {
-    expect(
-      go('/auth/code?from=%2Fbusiness%2Ftoday', customer),
-      '/explore',
-    );
+    expect(go('/auth/code?from=%2Fbusiness%2Ftoday', customer), '/explore');
   });
 
   test('a guest who opens a business screen is sent to restaurant login', () {
@@ -110,7 +115,10 @@ void main() {
     expect(go('/explore', guest, walkthroughSeen: false), '/welcome');
     expect(go('/welcome', guest, walkthroughSeen: false), isNull);
     expect(go('/welcome', guest), '/explore');
-    expect(go('/explore', restaurant, walkthroughSeen: false), '/business/today');
+    expect(
+      go('/explore', restaurant, walkthroughSeen: false),
+      '/business/today',
+    );
   });
 
   test('an external return path is ignored', () {

@@ -266,5 +266,36 @@
   "@termsAccept": {
     "placeholders": {"restaurant": {"type": "String"}}
   },
-  "actionAcceptAndContinue": "Accept and continue"
+  "actionAcceptAndContinue": "Accept and continue",
+  "tabToday": "Today",
+  "tabListings": "Listings",
+  "tabScan": "Scan",
+  "tabReports": "Reports",
+  "businessAccount": "Account",
+  "todayPickupWindow": "TODAY'S PICKUP WINDOW",
+  "todayWindowRange": "{start} to {end}",
+  "@todayWindowRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "todayWindowShared": "All of today's listings use this window",
+  "todayLiveListings": "Live listings",
+  "todayItemsLeft": "Items left",
+  "todayReservedOrders": "Reserved orders",
+  "todayCollected": "Collected",
+  "todayWindowMissingTitle": "Set today's pickup window",
+  "todayWindowMissingBody": "Listings can't go live until it's set.",
+  "actionSetPickupWindow": "Set pickup window",
+  "actionAddListing": "Add listing",
+  "actionRepeatYesterday": "Repeat yesterday",
+  "businessHomeError": "Today's summary could not be loaded.",
+  "businessListingsPending": "Today's listings will show up here.",
+  "businessScanPending": "Pickup scanning will show up here.",
+  "businessOrdersPending": "Today's orders will show up here.",
+  "businessReportsPending": "Payout reports will show up here.",
+  "pickupWindowTitle": "Pickup window",
+  "repeatYesterdayTitle": "Repeat yesterday",
+  "listingFormTitle": "Listing"
 }

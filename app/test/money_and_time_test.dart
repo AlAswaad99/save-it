@@ -10,4 +10,8 @@ void main() {
   test('formats 24-hour Dubai time from a UTC instant', () {
     expect(formatDubaiTime(DateTime.utc(2026, 11, 18, 8, 5)), '12:05');
   });
+
+  test('formats a calendar date without the device zone', () {
+    expect(formatDubaiDate(DateTime.utc(2026, 10, 29)), 'Thursday 29 October');
+  });
 }
