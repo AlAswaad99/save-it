@@ -1179,6 +1179,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
+
+  /// No description provided for @listingNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add listing'**
+  String get listingNewTitle;
+
+  /// No description provided for @listingEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get listingEditTitle;
+
+  /// No description provided for @listingPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get listingPhotoOptional;
+
+  /// No description provided for @actionTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get actionTakePhoto;
+
+  /// No description provided for @actionGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get actionGallery;
+
+  /// No description provided for @fieldListingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldListingName;
+
+  /// No description provided for @fieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// No description provided for @fieldDietaryTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary tags'**
+  String get fieldDietaryTags;
+
+  /// No description provided for @fieldOriginalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Original price'**
+  String get fieldOriginalPrice;
+
+  /// No description provided for @fieldDiscountedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounted price'**
+  String get fieldDiscountedPrice;
+
+  /// No description provided for @percentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String percentOff(int percent);
+
+  /// No description provided for @discountTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount must be at least {percent}%'**
+  String discountTooSmall(int percent);
+
+  /// No description provided for @discountMaxPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'For {original}, the price can be {maximum} or less.'**
+  String discountMaxPrice(String original, String maximum);
+
+  /// No description provided for @fieldQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get fieldQuantity;
+
+  /// No description provided for @alreadyReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already reserved'**
+  String alreadyReserved(int count);
+
+  /// No description provided for @quantityTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity can\'t be lower than {count} already reserved'**
+  String quantityTooLow(int count);
+
+  /// No description provided for @quantityTooLowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {count} or more, or remove the listing (reserved orders stay active).'**
+  String quantityTooLowHint(int count);
+
+  /// No description provided for @actionSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get actionSaveDraft;
+
+  /// No description provided for @listingFormError.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing form could not be loaded.'**
+  String get listingFormError;
 }
 
 class _AppLocalizationsDelegate

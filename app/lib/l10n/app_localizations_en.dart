@@ -599,4 +599,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSave => 'Save';
+
+  @override
+  String get listingNewTitle => 'Add listing';
+
+  @override
+  String get listingEditTitle => 'Edit listing';
+
+  @override
+  String get listingPhotoOptional => 'Photo (optional)';
+
+  @override
+  String get actionTakePhoto => 'Take photo';
+
+  @override
+  String get actionGallery => 'Gallery';
+
+  @override
+  String get fieldListingName => 'Name';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldDietaryTags => 'Dietary tags';
+
+  @override
+  String get fieldOriginalPrice => 'Original price';
+
+  @override
+  String get fieldDiscountedPrice => 'Discounted price';
+
+  @override
+  String percentOff(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String discountTooSmall(int percent) {
+    return 'Discount must be at least $percent%';
+  }
+
+  @override
+  String discountMaxPrice(String original, String maximum) {
+    return 'For $original, the price can be $maximum or less.';
+  }
+
+  @override
+  String get fieldQuantity => 'Quantity';
+
+  @override
+  String alreadyReserved(int count) {
+    return '$count already reserved';
+  }
+
+  @override
+  String quantityTooLow(int count) {
+    return 'Quantity can\'t be lower than $count already reserved';
+  }
+
+  @override
+  String quantityTooLowHint(int count) {
+    return 'Set $count or more, or remove the listing (reserved orders stay active).';
+  }
+
+  @override
+  String get actionSaveDraft => 'Save draft';
+
+  @override
+  String get listingFormError => 'The listing form could not be loaded.';
 }
