@@ -11,10 +11,12 @@ import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_loading_state.dart';
 import 'package:save_it/features/business/data/listing_form_repository.dart';
+import 'package:save_it/features/business/data/listings_repository.dart';
 import 'package:save_it/features/business/data/listing_photo_source.dart';
 import 'package:save_it/features/business/domain/listing_form.dart';
 import 'package:save_it/features/business/domain/listing_photo.dart';
 import 'package:save_it/features/business/presentation/category_artwork.dart';
+import 'package:save_it/features/business/presentation/remove_listing_dialog.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class ListingFormScreen extends ConsumerWidget {
@@ -337,6 +339,30 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
           Text(l10n.quantityTooLowHint(reserved), style: AppType.caption),
         ],
         const SizedBox(height: AppSpacing.lg),
+        if (widget.seed.listing != null)
+          SaveItButton(
+            label: l10n.actionRemoveListing,
+            variant: SaveItButtonVariant.text,
+            onPressed: _saving
+                ? null
+                : () async {
+                    final listing = widget.seed.listing!;
+                    final confirmed = await confirmRemoveListing(
+                      context,
+                      name: listing.name,
+                      reserved: listing.reserved,
+                    );
+                    if (!confirmed || !context.mounted) {
+                      return;
+                    }
+                    await ref
+                        .read(listingsRepositoryProvider)
+                        .remove(listing.id);
+                    if (context.mounted) {
+                      context.pop();
+                    }
+                  },
+          ),
         if (_formError != null)
           Text(
             _formError!,
