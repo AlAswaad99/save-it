@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/bootstrap.dart';
 import 'package:save_it/core/config/env.dart';
 import 'package:save_it/core/log/file_log.dart';
+import 'package:save_it/core/log/shake_log.dart';
 import 'package:save_it/core/router/app_router.dart';
 import 'package:save_it/core/theme/app_theme.dart';
 import 'package:save_it/l10n/app_localizations.dart';
@@ -22,12 +23,16 @@ class SaveItApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      routerConfig: router,
-      theme: buildAppTheme(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    final log = ref.watch(envProvider).fileLogEnabled;
+    return ShakeLogShare(
+      enabled: log && FileLog.active != null,
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        routerConfig: router,
+        theme: buildAppTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 }

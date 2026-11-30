@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_text_field.dart';
 import 'package:save_it/features/auth/data/email_auth.dart';
 import 'package:save_it/features/auth/data/profile_writer.dart';
+import 'package:save_it/features/profile/domain/account_profile.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class CompleteProfileScreen extends ConsumerStatefulWidget {
@@ -33,17 +35,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     super.dispose();
   }
 
-  String? get _e164 {
-    final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) {
-      return null;
-    }
-    final phone = '+971$digits';
-    if (!RegExp(r'^\+[1-9][0-9]{6,14}$').hasMatch(phone)) {
-      return null;
-    }
-    return phone;
-  }
+  String? get _e164 => e164Phone(_phone.text);
 
   Future<void> _save() async {
     final phone = _e164;
@@ -72,7 +64,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       final from =
           GoRouterState.of(context).uri.queryParameters['from'] ?? '/explore';
       context.go(from);
-    } on Exception {
+    } on Exception catch (error) {
+      FileLog.record('profile complete failed $error');
       if (!mounted) {
         return;
       }

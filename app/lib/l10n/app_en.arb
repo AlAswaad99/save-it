@@ -232,7 +232,7 @@
   "verified": "Verified",
   "fieldFullName": "Full name",
   "fieldPhone": "Phone",
-  "phonePrefix": "+971",
+  "phonePrefix": "Include the country code, for example +44 7911 123456",
   "phoneInvalid": "Enter a valid phone number.",
   "termsAgreePrefix": "I agree to the",
   "termsAgreeJoin": "and",

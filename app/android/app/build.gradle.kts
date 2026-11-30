@@ -17,6 +17,13 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Written by android.yml from GitHub secrets, or kept locally. Never commit it.
+val devSigningProperties = Properties()
+val devSigningPropertiesFile = rootProject.file("dev-signing.properties")
+if (devSigningPropertiesFile.exists()) {
+    devSigningProperties.load(FileInputStream(devSigningPropertiesFile))
+}
+
 android {
     namespace = "org.arisehub.save_it"
     compileSdk = flutter.compileSdkVersion
@@ -59,6 +66,14 @@ android {
     }
 
     signingConfigs {
+        if (devSigningPropertiesFile.exists()) {
+            create("devShared") {
+                storeFile = rootProject.file(devSigningProperties.getProperty("storeFile"))
+                storePassword = devSigningProperties.getProperty("storePassword")
+                keyAlias = devSigningProperties.getProperty("keyAlias")
+                keyPassword = devSigningProperties.getProperty("keyPassword")
+            }
+        }
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
@@ -83,6 +98,14 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.flavorName == "dev" && devSigningPropertiesFile.exists()) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("devShared"))
+        }
     }
 }
 

@@ -37,22 +37,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
     _name.text = profile.fullName;
-    _phone.text = nationalDigits(profile.phone);
+    _phone.text = profile.phone;
     _email.text = profile.email;
     _ready = true;
   }
 
-  String? get _e164 {
-    final digits = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) {
-      return null;
-    }
-    final phone = '+971$digits';
-    if (!RegExp(r'^\+[1-9][0-9]{6,14}$').hasMatch(phone)) {
-      return null;
-    }
-    return phone;
-  }
+  String? get _e164 => e164Phone(_phone.text);
 
   Future<void> _save() async {
     final phone = _e164;
@@ -101,11 +91,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               children: [
                 SaveItTextField(label: l10n.fieldFullName, controller: _name),
                 const SizedBox(height: AppSpacing.md),
-                Text(l10n.phonePrefix),
-                const SizedBox(height: AppSpacing.xs),
                 SaveItTextField(
                   label: l10n.fieldPhone,
                   controller: _phone,
+                  hint: l10n.phonePrefix,
                   keyboardType: TextInputType.phone,
                   errorText: _error,
                 ),

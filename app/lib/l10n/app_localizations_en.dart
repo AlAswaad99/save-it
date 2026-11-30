@@ -402,7 +402,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldPhone => 'Phone';
 
   @override
-  String get phonePrefix => '+971';
+  String get phonePrefix =>
+      'Include the country code, for example +44 7911 123456';
 
   @override
   String get phoneInvalid => 'Enter a valid phone number.';

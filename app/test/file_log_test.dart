@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:save_it/core/config/env.dart';
 import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/log/logging_client.dart';
+import 'package:save_it/core/log/shake_log.dart';
 import 'package:save_it/features/auth/data/email_auth.dart';
 
 void main() {
@@ -14,6 +15,21 @@ void main() {
     expect(fileLogEnabledFor(flavor: 'prod', fileLog: ''), isFalse);
     expect(fileLogEnabledFor(flavor: 'prod', fileLog: 'true'), isTrue);
     expect(fileLogEnabledFor(flavor: 'dev', fileLog: 'false'), isFalse);
+  });
+
+  test('two sharp movements export once, then wait', () {
+    final gate = ShakeGate();
+    final start = DateTime.utc(2026, 11, 30, 18);
+    expect(gate.sample(20, 0, 0, start), isFalse);
+    expect(
+      gate.sample(20, 0, 0, start.add(const Duration(milliseconds: 250))),
+      isTrue,
+    );
+    expect(
+      gate.sample(20, 0, 0, start.add(const Duration(milliseconds: 500))),
+      isFalse,
+    );
+    expect(gate.sample(1, 0, 0, start.add(const Duration(seconds: 4))), isFalse);
   });
 
   test('an existing-email auth error is recognised', () {
