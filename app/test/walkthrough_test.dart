@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(WelcomeScreen.screenKey), findsNothing);
     expect(find.text('See food venues near you.'), findsWidgets);
-    expect(find.text('Nearby surplus will show up here.'), findsOneWidget);
+    expect(find.text('Showing food near'), findsOneWidget);
   });
 
   testWidgets('Skip opens the location sheet and does not show again', (

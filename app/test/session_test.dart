@@ -8,6 +8,8 @@ import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/auth/data/auth_events.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
+import 'package:save_it/features/discovery/data/discovery_repository.dart';
+import 'package:save_it/features/discovery/domain/discovery_filter.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/location/domain/search_origin.dart';
 import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
@@ -94,6 +96,7 @@ void main() {
             MemoryWalkthroughStore(seen: true),
           ),
           originStoreProvider.overrideWithValue(_origin),
+          discoveryRepositoryProvider.overrideWithValue(_EmptyDiscovery()),
           authEventsProvider.overrideWithValue(auth),
           basketStoreProvider.overrideWithValue(basket),
         ],
@@ -119,7 +122,7 @@ void main() {
     await tester.tap(find.byKey(const Key('log-out')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nearby surplus will show up here.'), findsOneWidget);
+    expect(find.text('Showing food near'), findsOneWidget);
     expect(auth.signOuts, 1);
     expect(container.read(appSessionProvider).role, AppRole.guest);
     expect(container.read(basketProvider).requireValue.lines.single.name, 'Chicken bowl');
@@ -162,6 +165,16 @@ final _origin = MemoryOriginStore()
     fixedAt: DateTime.utc(2026, 11, 23),
     areaName: 'Corniche',
   );
+
+class _EmptyDiscovery implements DiscoveryRepository {
+  @override
+  Future<DiscoveryPage> load({
+    required SearchOrigin origin,
+    required DiscoveryFilter filter,
+  }) async {
+    return const DiscoveryPage(restaurants: [], radiusM: 10000, categories: []);
+  }
+}
 
 class ScriptedAuthEvents implements AuthEvents {
   ScriptedAuthEvents({this.restored});

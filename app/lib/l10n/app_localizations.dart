@@ -1413,6 +1413,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publish all ({count})'**
   String actionPublishAll(int count);
+
+  /// No description provided for @showingFoodNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing food near'**
+  String get showingFoodNear;
+
+  /// No description provided for @searchRestaurants.
+  ///
+  /// In en, this message translates to:
+  /// **'Search restaurants'**
+  String get searchRestaurants;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @restaurantsWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 restaurant within {radius}} other{{count} restaurants within {radius}}}'**
+  String restaurantsWithin(int count, String radius);
+
+  /// No description provided for @nearestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest first'**
+  String get nearestFirst;
+
+  /// No description provided for @pickupRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup {start} to {end}'**
+  String pickupRange(String start, String end);
+
+  /// No description provided for @fromPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String fromPrice(String price);
+
+  /// No description provided for @itemsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String itemsLeft(int count);
 }
 
 class _AppLocalizationsDelegate

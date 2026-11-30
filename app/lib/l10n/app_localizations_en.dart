@@ -758,4 +758,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String actionPublishAll(int count) {
     return 'Publish all ($count)';
   }
+
+  @override
+  String get showingFoodNear => 'Showing food near';
+
+  @override
+  String get searchRestaurants => 'Search restaurants';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String restaurantsWithin(int count, String radius) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restaurants within $radius',
+      one: '1 restaurant within $radius',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nearestFirst => 'Nearest first';
+
+  @override
+  String pickupRange(String start, String end) {
+    return 'Pickup $start to $end';
+  }
+
+  @override
+  String fromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String itemsLeft(int count) {
+    return '$count left';
+  }
 }
