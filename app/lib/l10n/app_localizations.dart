@@ -1131,6 +1131,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listing'**
   String get listingFormTitle;
+
+  /// No description provided for @pickupWindowToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String pickupWindowToday(String date);
+
+  /// No description provided for @pickupOpenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pickupOpenLabel;
+
+  /// No description provided for @pickupClosedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed today'**
+  String get pickupClosedToday;
+
+  /// No description provided for @pickupAllowedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup allowed'**
+  String get pickupAllowedLabel;
+
+  /// No description provided for @pickupStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get pickupStartLabel;
+
+  /// No description provided for @pickupEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get pickupEndLabel;
+
+  /// No description provided for @pickupWindowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only times inside both ranges can be picked. Same day only. One window per day; all of today\'s listings use it.'**
+  String get pickupWindowHint;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
 }
 
 class _AppLocalizationsDelegate
