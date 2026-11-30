@@ -25,8 +25,9 @@ final e164Pattern = RegExp(r'^\+[1-9][0-9]{6,14}$');
 
 /// Turns a typed number into E.164.
 ///
-/// A leading `+` or `00` keeps the country code the person typed. Digits with
-/// no country code are treated as a UAE mobile, which is the customer market.
+/// A leading `+` or `00` keeps the country code the person typed. A 9-digit
+/// number, or one that already starts with 971, is a UAE mobile. Any other
+/// number is used with the country code in the digits, so `251…` stays Ethiopia.
 String? e164Phone(String raw) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) {
@@ -40,17 +41,36 @@ String? e164Phone(String raw) {
   if (trimmed.startsWith('+')) {
     phone = '+$digits';
   } else if (trimmed.startsWith('00')) {
+    if (digits.length <= 2) {
+      return null;
+    }
     phone = '+${digits.substring(2)}';
-  } else if (digits.startsWith('971')) {
-    phone = '+$digits';
-  } else {
-    final national = digits.startsWith('0') ? digits.substring(1) : digits;
+  } else if (_isUaeNational(digits)) {
+    final national = digits.startsWith('971')
+        ? digits.substring(3)
+        : digits.startsWith('0')
+        ? digits.substring(1)
+        : digits;
     phone = '+971$national';
+  } else if (digits.startsWith('0')) {
+    return null;
+  } else {
+    phone = '+$digits';
   }
   if (!e164Pattern.hasMatch(phone)) {
     return null;
   }
   return phone;
+}
+
+bool _isUaeNational(String digits) {
+  if (digits.startsWith('971')) {
+    return digits.substring(3).length == 9;
+  }
+  if (digits.startsWith('0')) {
+    return digits.length == 10;
+  }
+  return digits.length == 9;
 }
 
 /// `+971501234567` shown as `+971 50 123 4567`.
