@@ -54,9 +54,11 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
       }
       final l10n = context.l10n;
       setState(() {
-        _error = failure.kind == AuthFailureKind.rateLimited
-            ? l10n.codeResendLimit
-            : l10n.fieldError;
+        _error = switch (failure.kind) {
+          AuthFailureKind.rateLimited => l10n.codeResendLimit,
+          AuthFailureKind.emailAlreadyRegistered => l10n.emailAlreadyRegistered,
+          AuthFailureKind.wrongOrExpired => l10n.fieldError,
+        };
       });
     } finally {
       if (mounted) {

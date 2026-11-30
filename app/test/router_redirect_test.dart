@@ -84,6 +84,10 @@ void main() {
         go('/auth/email?from=%2Fcheckout', incomplete),
         '/auth/profile?from=%2Fcheckout',
       );
+      expect(
+        go('/auth/code?from=%2Fprofile', incomplete),
+        '/auth/profile?from=%2Fprofile',
+      );
     },
   );
 

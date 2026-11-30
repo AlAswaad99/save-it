@@ -346,6 +346,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll send a 6-digit code. New to Save It? You\'ll add your details next.';
 
   @override
+  String get emailAlreadyRegistered =>
+      'That email is already registered. Requesting a new code failed. Try again in a few minutes.';
+
+  @override
+  String get actionExportLogs => 'Export logs';
+
+  @override
   String get fieldEmail => 'Email';
 
   @override

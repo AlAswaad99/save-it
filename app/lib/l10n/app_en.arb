@@ -209,6 +209,8 @@
   "emailAppBar": "Log in or sign up",
   "emailHeading": "What's your email?",
   "emailBody": "We'll send a 6-digit code. New to Save It? You'll add your details next.",
+  "emailAlreadyRegistered": "That email is already registered. Requesting a new code failed. Try again in a few minutes.",
+  "actionExportLogs": "Export logs",
   "fieldEmail": "Email",
   "codeAppBar": "Enter code",
   "codeHeading": "Check your email.",

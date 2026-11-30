@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:save_it/core/config/env.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_colors.dart';
@@ -51,12 +52,13 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _GuestProfile extends StatelessWidget {
+class _GuestProfile extends ConsumerWidget {
   const _GuestProfile();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final fileLog = ref.watch(envProvider).fileLogEnabled;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -81,6 +83,15 @@ class _GuestProfile extends StatelessWidget {
             variant: SaveItButtonVariant.text,
             onPressed: () => context.push('/business/login'),
           ),
+          if (fileLog) ...[
+            const SizedBox(height: AppSpacing.md),
+            SaveItButton(
+              key: const Key('export-logs'),
+              label: l10n.actionExportLogs,
+              variant: SaveItButtonVariant.text,
+              onPressed: () => unawaited(shareFileLog()),
+            ),
+          ],
         ],
       ),
     );
@@ -93,6 +104,7 @@ class _SignedInProfile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final fileLog = ref.watch(envProvider).fileLogEnabled;
     final account = ref.watch(accountProfileProvider);
     return account.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -141,6 +153,15 @@ class _SignedInProfile extends ConsumerWidget {
                 onTap: () => context.push('/business/login'),
               ),
             ),
+            if (fileLog) ...[
+              const SizedBox(height: AppSpacing.md),
+              SaveItButton(
+                key: const Key('export-logs'),
+                label: l10n.actionExportLogs,
+                variant: SaveItButtonVariant.text,
+                onPressed: () => unawaited(shareFileLog()),
+              ),
+            ],
           ],
         ),
       ),

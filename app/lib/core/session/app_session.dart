@@ -28,4 +28,10 @@ class AppSession {
   final AppRole role;
   final bool profileComplete;
   final bool restaurantTermsAccepted;
+
+  @override
+  String toString() {
+    return 'AppSession(role=${role.name}, profileComplete=$profileComplete, '
+        'restaurantTermsAccepted=$restaurantTermsAccepted)';
+  }
 }
