@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/features/restaurant/data/restaurant_repository.dart';
+import 'package:save_it/features/restaurant/presentation/item_sheet.dart';
 import 'package:save_it/features/restaurant/domain/restaurant_page.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
@@ -118,7 +121,19 @@ class _Body extends ConsumerWidget {
               Text(l10n.availableToday, style: AppType.headline),
               const SizedBox(height: AppSpacing.sm),
               for (final listing in data.menu.listings)
-                _ListingRow(listing: listing),
+                _ListingRow(
+                  listing: listing,
+                  onTap: () {
+                    unawaited(
+                      ItemSheet.show(
+                        context,
+                        listing: listing,
+                        restaurantName: detail.name,
+                        maxUnits: data.menu.maxUnits,
+                      ),
+                    );
+                  },
+                ),
             ]),
           ),
         ),
@@ -128,15 +143,17 @@ class _Body extends ConsumerWidget {
 }
 
 class _ListingRow extends StatelessWidget {
-  const _ListingRow({required this.listing});
+  const _ListingRow({required this.listing, required this.onTap});
 
   final RestaurantListing listing;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Card(
       child: ListTile(
+        onTap: onTap,
         title: Text(listing.name, style: AppType.label),
         subtitle: Text(
           '${formatAedCompact(listing.price)}  ${formatAedCompact(listing.originalPrice)}',

@@ -1569,6 +1569,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available today'**
   String get availableToday;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @maxPerOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Max {count} per order'**
+  String maxPerOrder(int count);
+
+  /// No description provided for @addToBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to basket · {price}'**
+  String addToBasket(String price);
 }
 
 class _AppLocalizationsDelegate
