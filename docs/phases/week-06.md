@@ -10,7 +10,7 @@
 
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
-| [ ] | T06.1 | Claude Code | `nearby_restaurants`: PostGIS radius, filters, name search, nearest first; performance check with 200 seeded restaurants | CA-06, CA-07, NF-03 | Correct in tests; under 200 ms in `explain analyze` on dev |
+| [x] | T06.1 | Claude Code | `nearby_restaurants`: PostGIS radius, filters, name search, nearest first; performance check with 200 seeded restaurants | CA-06, CA-07, NF-03 | Correct in tests; under 200 ms in `explain analyze` on dev |
 | [ ] | T06.2 | Claude Code | Explore: location bar, search, filter chips, restaurant cards, pull-to-refresh, no-show warning slot (C-04) | CA-06 | Cards show distance, window, "From AED x" and items left |
 | [ ] | T06.3 | Claude Code | Filters sheet, search results, empty states (C-05, C-06, C-07) | CA-07 | Filters combine and clear; empty states appear |
 | [ ] | T06.4 | Claude Code | `restaurant_detail`, `restaurant_listings` and the restaurant page with Directions (C-08) | CA-08 | Directions opens the maps app at the restaurant |

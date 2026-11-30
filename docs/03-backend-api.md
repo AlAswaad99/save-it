@@ -45,6 +45,8 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | `restaurant_listings` | `restaurant_id` | Visible listings: id, name, category, tags, prices, `quantity - quantity_reserved`, photo_url, plus the `max_units_per_listing` setting | CA-08, CA-09 |
 | `public_settings` | — | `{currency, max_units_per_listing, max_active_orders, support_email, prices_include_vat, search_radius_m}` | — |
 
+`nearby_restaurants` reads `search_radius_m` when `radius_m` is omitted. `category_id` keeps listings in that one category. `tag_ids` matches a listing that has any of those tags. The `Contains nuts` id is the exception: passing it hides listings with that tag, which is the "No nuts" chip. `q` is a case-insensitive substring of the restaurant name. Filters apply together. `min_price` and `items_left` count only the listings that match. `logo_url` is the object path in the public `restaurant-logos` bucket. The app builds the public URL.
+
 ## 3. Customer RPCs
 
 | Function | Arguments | Returns | Req |
