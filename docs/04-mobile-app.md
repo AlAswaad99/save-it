@@ -114,7 +114,7 @@ Screens never call Supabase directly.
   - If permission is denied, or no position arrives within 8 seconds, go to the area picker.
   - Store the chosen origin (GPS or area) and show it in the Explore header.
   - Refresh the GPS position on app resume if it is older than 10 minutes.
-- **Explore (NF-03):** a single `nearby_restaurants` call, then pull-to-refresh. Show skeleton cards while loading and use cached logos. Target: list on screen within 3 seconds on 4G.
+- **Explore (NF-03):** a single `nearby_restaurants` call, then pull-to-refresh. Show skeleton cards while loading and use cached logos. Target: list on screen within 3 seconds on 4G. `logo_url` and `photo_url` are storage object paths; the app builds the public URL. While the phone is offline, Explore and the restaurant page keep the last result from this session and show "No internet connection. Showing what was last loaded."
 - **Basket (CA-10):**
   - Riverpod notifier, saved to `shared_preferences` so it survives restarts.
   - Holds `restaurant_id` and `{listing_id, qty, name, price}`.

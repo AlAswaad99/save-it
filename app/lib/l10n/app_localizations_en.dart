@@ -925,4 +925,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionViewOrders => 'View my orders';
+
+  @override
+  String get offlineLastLoaded =>
+      'No internet connection. Showing what was last loaded.';
+
+  @override
+  String get offlineEmptyTitle => 'No internet connection';
+
+  @override
+  String get offlineEmptyBody => 'Check your connection and try again.';
 }

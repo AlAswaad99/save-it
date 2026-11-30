@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
+import 'package:save_it/core/widgets/save_it_offline_banner.dart';
 import 'package:save_it/features/discovery/data/discovery_repository.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
+import 'package:save_it/features/discovery/presentation/explore_skeleton.dart';
 import 'package:save_it/features/discovery/presentation/filters_sheet.dart';
 import 'package:save_it/features/discovery/presentation/restaurant_card.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
@@ -106,6 +109,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     final origin = ref.watch(searchOriginProvider).value;
     final discovery = ref.watch(discoveryProvider);
     final warning = ref.watch(noshowWarningProvider);
+    final online = ref.watch(onlineProvider).asData?.value ?? true;
     ref.listen(searchOriginProvider, (previous, next) {
       if (next.hasValue && next.value == null) {
         unawaited(_maybePrompt());
@@ -118,7 +122,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
               ? l10n.currentLocation
               : '${l10n.currentLocation} · ${origin.areaName}')
         : (origin.areaName ?? l10n.tabExplore);
-    final page = discovery.asData?.value;
+    final cached = ref.watch(discoveryCacheProvider);
+    final DiscoveryPage? page = discovery.hasError || discovery.isLoading
+        ? cached
+        : discovery.asData?.value;
     final filter = ref.watch(discoveryFilterProvider);
     final searching = filter.query.trim().isNotEmpty;
     return Scaffold(
@@ -188,17 +195,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              if (discovery.hasError)
+              if (!online && page != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: SaveItOfflineBanner(message: l10n.offlineLastLoaded),
+                ),
+              if (page == null && discovery.hasError)
                 SaveItErrorState(
-                  title: l10n.galleryErrorTitle,
-                  message: l10n.galleryErrorBody,
+                  title: online
+                      ? l10n.galleryErrorTitle
+                      : l10n.offlineEmptyTitle,
+                  message: online
+                      ? l10n.galleryErrorBody
+                      : l10n.offlineEmptyBody,
                   onRetry: () => ref.invalidate(discoveryProvider),
                 )
-              else if (discovery.isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+              else if (page == null && discovery.isLoading)
+                const ExploreSkeleton()
               else if (page != null) ...[
                 Row(
                   children: [

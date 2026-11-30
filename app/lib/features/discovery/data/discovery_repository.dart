@@ -112,13 +112,25 @@ final discoveryFilterProvider =
       DiscoveryFilterController.new,
     );
 
+class DiscoveryCache extends Notifier<DiscoveryPage?> {
+  @override
+  DiscoveryPage? build() => null;
+
+  void remember(DiscoveryPage page) => state = page;
+}
+
+final discoveryCacheProvider =
+    NotifierProvider<DiscoveryCache, DiscoveryPage?>(DiscoveryCache.new);
+
 final discoveryProvider = FutureProvider<DiscoveryPage?>((ref) async {
   final origin = await ref.watch(searchOriginProvider.future);
   if (origin == null) {
     return null;
   }
   final filter = ref.watch(discoveryFilterProvider);
-  return ref
+  final page = await ref
       .watch(discoveryRepositoryProvider)
       .load(origin: origin, filter: filter);
+  ref.read(discoveryCacheProvider.notifier).remember(page);
+  return page;
 });
