@@ -811,7 +811,7 @@ abstract class AppLocalizations {
   /// No description provided for @phonePrefix.
   ///
   /// In en, this message translates to:
-  /// **'+971'**
+  /// **'Include the country code, for example +44 7911 123456'**
   String get phonePrefix;
 
   /// No description provided for @phoneInvalid.

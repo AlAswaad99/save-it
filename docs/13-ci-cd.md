@@ -26,6 +26,7 @@ GitHub Environments aren't available for private repos on the free plan, so secr
 | `DEV_SUPABASE_DB_PASSWORD`, `PROD_SUPABASE_DB_PASSWORD` | deploy-backend | Set when creating each project |
 | `APP_ENV_DEV`, `APP_ENV_PROD` | android | Contents of `app/env/dev.json` and `app/env/prod.json` |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | android | Upload keystore made once with `keytool` on your PC; base64-encode it (`certutil -encode` on Windows). Keep the original in a password manager. |
+| `ANDROID_DEV_KEYSTORE_BASE64`, `ANDROID_DEV_KEYSTORE_PASSWORD`, `ANDROID_DEV_KEY_ALIAS`, `ANDROID_DEV_KEY_PASSWORD` | android | A separate key used only for Save It Dev. Same `keytool` steps. It is not the Play upload key, and it is not committed. |
 | `FIREBASE_ANDROID_DEV_APP_ID`, `FIREBASE_DIST_SA` | android | Firebase dev project → app ID; a service account with the "Firebase App Distribution Admin" role |
 | `PLAY_SA_JSON` | android | Google Cloud service account, invited in Play Console with release permissions (T04.8) |
 
@@ -204,6 +205,7 @@ jobs:
       APP_ENV_DEV: ${{ secrets.APP_ENV_DEV }}
       APP_ENV_PROD: ${{ secrets.APP_ENV_PROD }}
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      DEV_KEYSTORE_B64: ${{ secrets.ANDROID_DEV_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -230,8 +232,23 @@ jobs:
       - run: flutter pub get && dart run build_runner build --delete-conflicting-outputs
 
       # Dev APK on dev and main only when the commit message contains [android],
-      # or when the workflow is started by hand. Without a keystore this APK is debug-signed.
-      # The version name and code come from pubspec.yaml (1.0.0+4). A lower code will not install.
+      # or when the workflow is started by hand. The dev keystore comes from
+      # secrets, so each Firebase build installs over the last one.
+      # The version name and code come from pubspec.yaml (1.0.0+7). A lower code will not install.
+      - name: Write the dev signing key
+        if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]'))
+        run: |
+          if [ -z "$DEV_KEYSTORE_B64" ]; then
+            echo "ANDROID_DEV_KEYSTORE_BASE64 is required so the dev APK keeps one signature." >&2
+            exit 1
+          fi
+          printf '%s' "$DEV_KEYSTORE_B64" | base64 -d > android/dev-signing.keystore
+          cat > android/dev-signing.properties <<EOF
+          storeFile=dev-signing.keystore
+          storePassword=${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_DEV_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
+          EOF
       - name: Build dev APK
         if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]'))
         run: |
@@ -271,7 +288,7 @@ jobs:
           status: completed
 ```
 
-- **Signing setup:** `app/android/app/build.gradle.kts` reads `app/android/key.properties` for the release signing config. `key.properties` and `*.jks` are git-ignored. The prod application id is `org.arisehub.saveit` (dev is `org.arisehub.saveit.dev`). A dev APK built before the upload keystore secret exists is signed with the debug key. A prod-branch build or a tag stops if `ANDROID_KEYSTORE_BASE64` is empty. Play internal testing is uploaded only from a `v*` tag.
+- **Signing setup:** `app/android/app/build.gradle.kts` reads `app/android/key.properties` for the Play upload key. `key.properties`, `dev-signing.properties`, and keystore files are git-ignored. The prod application id is `org.arisehub.saveit` (dev is `org.arisehub.saveit.dev`). The dev flavor signs with the keystore from `ANDROID_DEV_KEYSTORE_BASE64` when `app/android/dev-signing.properties` is present. The workflow writes that file from the dev key secrets, so Firebase builds share one certificate. A local copy of the same two files gives a debug install the same certificate. Neither file is committed. An app already installed with a different certificate has to be uninstalled once. A prod-branch build or a tag stops if `ANDROID_KEYSTORE_BASE64` is empty. A dev APK stops if `ANDROID_DEV_KEYSTORE_BASE64` is empty. Play internal testing is uploaded only from a `v*` tag.
 - **First upload:** the very first prod AAB is uploaded by hand in Play Console (T04.8). After that the pipeline can publish.
 - **Version numbers:** dev and release builds use the `version` in `pubspec.yaml`. `1.0.0+4` is version name `1.0.0` and version code `4`. The dev APK uploaded to Firebase is named `save-it-dev-1.0.0+4.apk`. Android installs it over an older build only when that code is higher. The workflow does not increment the number.
 
