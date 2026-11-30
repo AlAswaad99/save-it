@@ -715,4 +715,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionCancel => 'Cancel';
+
+  @override
+  String get repeatYesterdayError =>
+      'Yesterday\'s listings could not be copied.';
+
+  @override
+  String get repeatYesterdayEmptyTitle => 'Nothing to repeat';
+
+  @override
+  String get repeatYesterdayEmptyBody => 'Yesterday had no live listings.';
+
+  @override
+  String repeatYesterdayBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Yesterday\'s $count listings are copied as drafts. Review them, then publish.',
+      one:
+          'Yesterday\'s listing is copied as a draft. Review it, then publish.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String actionPublishAll(int count) {
+    return 'Publish all ($count)';
+  }
 }

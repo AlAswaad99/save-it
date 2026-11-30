@@ -371,5 +371,16 @@
   },
   "removeListingPlain": "This listing will be hidden from customers.",
   "actionRemoveListing": "Remove listing",
-  "actionCancel": "Cancel"
+  "actionCancel": "Cancel",
+  "repeatYesterdayError": "Yesterday's listings could not be copied.",
+  "repeatYesterdayEmptyTitle": "Nothing to repeat",
+  "repeatYesterdayEmptyBody": "Yesterday had no live listings.",
+  "repeatYesterdayBanner": "{count, plural, =1{Yesterday's listing is copied as a draft. Review it, then publish.} other{Yesterday's {count} listings are copied as drafts. Review them, then publish.}}",
+  "@repeatYesterdayBanner": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "actionPublishAll": "Publish all ({count})",
+  "@actionPublishAll": {
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

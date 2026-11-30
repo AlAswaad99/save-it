@@ -73,7 +73,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | `listing_rules` | — | `{min_discount, date}`. `min_discount` comes from `app_settings`. `date` is `app_today()`. SI001 unless the caller is a restaurant. | SR-01 |
 | `my_listings` | — | Today's listings for the caller, excluding `removed`. Each row includes `badge`: `draft`, `live`, `sold_out` (nothing left), or `hidden` (live, stock left, but suspended, no window, window ended, or not open now). | BM-05, BM-06 |
 | `today_summary` | — | `{status, date, window, live_listings, items_left, reserved, collected}`. `date` is `app_today()`. `window` is null until one is set. Live counts are today's `live` listings only. Reserved and collected count today's window, not earlier days. | B-03 |
-| `copy_yesterday_listings` | — | Draft listings created for today from the previous day's listings that had status live. Skips any already copied. SI013 while suspended. | BM-04 |
+| `copy_yesterday_listings` | — | Copies yesterday's `live` listings into today as drafts (`name`, category, prices, quantity, photo, tags, `copied_from_id`; `quantity_reserved` 0). Returns today's draft copies. A row already copied today, including one later published or removed, is skipped. SI013 while suspended. | BM-04 |
 | `publish_listings` | `listing_ids uuid[]` | Sets them to `live`. Requires today's window to be set. SI013 while suspended. | BM-03, BM-04, BM-12 |
 | `restaurant_orders` | `status order_status null` | Today's orders, newest first, with customer first name and items | BM-08 |
 | `confirm_pickup` | `code text` | `{order_id, customer_name, items, total}`. Errors SI030–SI034 (SI034 = Too early). Works while the restaurant is suspended. | BM-09, BM-12 |
