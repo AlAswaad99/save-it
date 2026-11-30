@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/core/supabase/rpc.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
+import 'package:save_it/features/business/domain/listing_photo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CatalogChoice {
@@ -57,6 +60,7 @@ class ListingSave {
     required this.discountedFils,
     required this.quantity,
     this.listingId,
+    this.photo,
   });
 
   final String name;
@@ -66,6 +70,7 @@ class ListingSave {
   final int discountedFils;
   final int quantity;
   final String? listingId;
+  final Uint8List? photo;
 }
 
 abstract class ListingFormRepository {
@@ -137,6 +142,7 @@ class SupabaseListingFormRepository implements ListingFormRepository {
         .select('id')
         .eq('user_id', client.auth.currentUser!.id)
         .single();
+    final restaurantId = restaurant['id'] as String;
     final values = {
       'name': input.name.trim(),
       'category_id': input.categoryId,
@@ -149,11 +155,7 @@ class SupabaseListingFormRepository implements ListingFormRepository {
     if (input.listingId == null) {
       final inserted = await client
           .from('listings')
-          .insert({
-            ...values,
-            'restaurant_id': restaurant['id'],
-            'status': 'draft',
-          })
+          .insert({...values, 'restaurant_id': restaurantId, 'status': 'draft'})
           .select('id')
           .single();
       id = inserted['id'] as String;
@@ -166,6 +168,18 @@ class SupabaseListingFormRepository implements ListingFormRepository {
       await client.from('listing_tags').insert([
         for (final tagId in input.tagIds) {'listing_id': id, 'tag_id': tagId},
       ]);
+    }
+    if (input.photo != null) {
+      final jpg = compressListingPhoto(input.photo!);
+      final path = listingPhotoName(restaurantId);
+      await client.storage
+          .from('listing-photos')
+          .uploadBinary(
+            path,
+            jpg,
+            fileOptions: const FileOptions(contentType: 'image/jpeg'),
+          );
+      await client.from('listings').update({'photo_path': path}).eq('id', id);
     }
   }
 
