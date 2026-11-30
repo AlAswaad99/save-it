@@ -196,7 +196,7 @@ select is(
 select is(
   (
     select id::text
-    from public.nearby_restaurants(24.45, 54.37, null, 1)
+    from public.nearby_restaurants(24.45, 54.37, null, 1::smallint)
   ),
   'f0610000-0000-0000-0000-0000000000a1',
   'a category keeps only restaurants with a visible listing in it'
@@ -205,7 +205,7 @@ select is(
 select is(
   (
     select items_left
-    from public.nearby_restaurants(24.45, 54.37, null, 1)
+    from public.nearby_restaurants(24.45, 54.37, null, 1::smallint)
     where id = 'f0610000-0000-0000-0000-0000000000a1'
   ),
   4,
@@ -254,7 +254,7 @@ select is(
 select is(
   (
     select count(*)
-    from public.nearby_restaurants(24.45, 54.37, null, 6, null, 'saffron')
+    from public.nearby_restaurants(24.45, 54.37, null, 6::smallint, null, 'saffron')
   )::int,
   0,
   'search and category apply together'

@@ -33,6 +33,12 @@ declare
   needle text;
   -- The argument shares its name with listings.category_id.
   filter_category smallint := category_id;
+  today date;
+  now_ts timestamptz;
+  local_ts timestamp;
+  today_dow int;
+  yesterday_dow int;
+  local_time time;
 begin
   if lat is null or lng is null then
     return;
@@ -63,6 +69,12 @@ begin
   where picked is distinct from nuts;
 
   needle := nullif(btrim(q), '');
+  today := public.app_today();
+  now_ts := public.app_now();
+  local_ts := now_ts at time zone 'Asia/Dubai';
+  today_dow := extract(dow from local_ts)::int;
+  yesterday_dow := (today_dow + 6) % 7;
+  local_time := local_ts::time;
 
   return query
   select
@@ -81,7 +93,9 @@ begin
       sum(listings.quantity - listings.quantity_reserved)::integer as items_left
     from public.listings
     where listings.restaurant_id = restaurants.id
-      and public.listing_is_visible(listings)
+      and listings.status = 'live'
+      and listings.date = today
+      and listings.quantity > listings.quantity_reserved
       and (filter_category is null or listings.category_id = filter_category)
       and (
         cardinality(wanted) = 0
@@ -104,13 +118,43 @@ begin
   ) as matched on matched.items_left is not null
   join public.pickup_windows as windows
     on windows.restaurant_id = restaurants.id
-    and windows.date = public.app_today()
+    and windows.date = today
+    and windows.ends_at > now_ts
+  left join public.opening_hours as today_hours
+    on today_hours.restaurant_id = restaurants.id
+    and today_hours.weekday = today_dow
+  left join public.opening_hours as yesterday_hours
+    on yesterday_hours.restaurant_id = restaurants.id
+    and yesterday_hours.weekday = yesterday_dow
   where restaurants.location is not null
     and restaurants.status = 'active'
     and extensions.st_dwithin(restaurants.location, origin, radius)
     and (
       needle is null
       or strpos(lower(restaurants.name), lower(needle)) > 0
+    )
+    and (
+      (
+        today_hours.restaurant_id is not null
+        and not today_hours.is_closed
+        and (
+          (
+            today_hours.closes_at > today_hours.opens_at
+            and local_time >= today_hours.opens_at
+            and local_time < today_hours.closes_at
+          )
+          or (
+            today_hours.closes_at < today_hours.opens_at
+            and local_time >= today_hours.opens_at
+          )
+        )
+      )
+      or (
+        yesterday_hours.restaurant_id is not null
+        and not yesterday_hours.is_closed
+        and yesterday_hours.closes_at < yesterday_hours.opens_at
+        and local_time < yesterday_hours.closes_at
+      )
     )
   order by extensions.st_distance(restaurants.location, origin), restaurants.name;
 end;
