@@ -452,5 +452,23 @@
   "percentOff": "{percent}% off",
   "@percentOff": {
     "placeholders": {"percent": {"type": "int"}}
-  }
+  },
+  "newBasketTitle": "Start a new basket?",
+  "newBasketBody": "Your basket has items from {restaurant}. Clear it to add {item} from {next}.",
+  "@newBasketBody": {
+    "placeholders": {
+      "restaurant": {"type": "String"},
+      "item": {"type": "String"},
+      "next": {"type": "String"}
+    }
+  },
+  "actionClearAndAdd": "Clear and add",
+  "basketBar": "{count, plural, =1{1 item · {total}} other{{count} items · {total}}}",
+  "@basketBar": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "total": {"type": "String"}
+    }
+  },
+  "viewBasket": "View basket"
 }
