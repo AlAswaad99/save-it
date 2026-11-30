@@ -308,5 +308,45 @@
   "pickupStartLabel": "Start time",
   "pickupEndLabel": "End time",
   "pickupWindowHint": "Only times inside both ranges can be picked. Same day only. One window per day; all of today's listings use it.",
-  "actionSave": "Save"
+  "actionSave": "Save",
+  "listingNewTitle": "Add listing",
+  "listingEditTitle": "Edit listing",
+  "listingPhotoOptional": "Photo (optional)",
+  "actionTakePhoto": "Take photo",
+  "actionGallery": "Gallery",
+  "fieldListingName": "Name",
+  "fieldCategory": "Category",
+  "fieldDietaryTags": "Dietary tags",
+  "fieldOriginalPrice": "Original price",
+  "fieldDiscountedPrice": "Discounted price",
+  "percentOff": "{percent}% off",
+  "@percentOff": {
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "discountTooSmall": "Discount must be at least {percent}%",
+  "@discountTooSmall": {
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "discountMaxPrice": "For {original}, the price can be {maximum} or less.",
+  "@discountMaxPrice": {
+    "placeholders": {
+      "original": {"type": "String"},
+      "maximum": {"type": "String"}
+    }
+  },
+  "fieldQuantity": "Quantity",
+  "alreadyReserved": "{count} already reserved",
+  "@alreadyReserved": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quantityTooLow": "Quantity can't be lower than {count} already reserved",
+  "@quantityTooLow": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quantityTooLowHint": "Set {count} or more, or remove the listing (reserved orders stay active).",
+  "@quantityTooLowHint": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "actionSaveDraft": "Save draft",
+  "listingFormError": "The listing form could not be loaded."
 }
