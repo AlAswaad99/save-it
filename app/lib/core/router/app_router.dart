@@ -11,6 +11,7 @@ import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
 import 'package:save_it/features/business/presentation/business_section_screen.dart';
 import 'package:save_it/features/business/presentation/listing_form_screen.dart';
+import 'package:save_it/features/business/presentation/listings_screen.dart';
 import 'package:save_it/features/business/presentation/pickup_window_screen.dart';
 import 'package:save_it/features/business/presentation/restaurant_terms_screen.dart';
 import 'package:save_it/features/business/presentation/today_screen.dart';
@@ -177,11 +178,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
           routes: [
             GoRoute(
               path: '/business/listings',
-              builder: (context, state) => BusinessSectionScreen(
-                screenKey: const Key('business-listings'),
-                title: _l10n(context).tabListings,
-                message: _l10n(context).businessListingsPending,
-              ),
+              builder: (context, state) => const ListingsScreen(),
             ),
           ],
         ),

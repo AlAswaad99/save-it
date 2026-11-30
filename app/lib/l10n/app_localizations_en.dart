@@ -674,4 +674,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionPublish => 'Publish';
+
+  @override
+  String get listingsError => 'Today\'s listings could not be loaded.';
+
+  @override
+  String get listingsEmptyTitle => 'No listings yet';
+
+  @override
+  String get listingsEmptyBody => 'Add today\'s surplus, or repeat yesterday.';
+
+  @override
+  String listingsLeft(int left, int total) {
+    return '$left of $total left';
+  }
+
+  @override
+  String removeListingTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String removeListingReserved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count reserved orders stay active. The customer can still collect them today.',
+      one: '1 reserved order stays active. The customer can still collect it today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeListingPlain =>
+      'This listing will be hidden from customers.';
+
+  @override
+  String get actionRemoveListing => 'Remove listing';
+
+  @override
+  String get actionCancel => 'Cancel';
 }

@@ -1305,6 +1305,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publish'**
   String get actionPublish;
+
+  /// No description provided for @listingsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s listings could not be loaded.'**
+  String get listingsError;
+
+  /// No description provided for @listingsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No listings yet'**
+  String get listingsEmptyTitle;
+
+  /// No description provided for @listingsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add today\'s surplus, or repeat yesterday.'**
+  String get listingsEmptyBody;
+
+  /// No description provided for @listingsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} left'**
+  String listingsLeft(int left, int total);
+
+  /// No description provided for @removeListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeListingTitle(String name);
+
+  /// No description provided for @removeListingReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reserved order stays active. The customer can still collect it today.} other{{count} reserved orders stay active. The customer can still collect them today.}}'**
+  String removeListingReserved(int count);
+
+  /// No description provided for @removeListingPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing will be hidden from customers.'**
+  String get removeListingPlain;
+
+  /// No description provided for @actionRemoveListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove listing'**
+  String get actionRemoveListing;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
 }
 
 class _AppLocalizationsDelegate
