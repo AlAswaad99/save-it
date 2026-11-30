@@ -113,6 +113,18 @@ values (
   '2026-11-22 17:00:00+00'
 );
 
+-- A live row from yesterday has to be written while that day is "today".
+select set_config('app.fake_now', '2026-11-22 10:00:00+00', true);
+insert into public.listings (
+  restaurant_id, date, name, category_id, original_price, discounted_price,
+  quantity, quantity_reserved, status
+)
+values (
+  'f0510000-0000-0000-0000-0000000000b1', date '2026-11-22',
+  'Yesterday cake', 6, 30, 12, 3, 0, 'live'
+);
+
+select set_config('app.fake_now', '2026-11-23 10:00:00+00', true);
 insert into public.listings (
   restaurant_id, date, name, category_id, original_price, discounted_price,
   quantity, quantity_reserved, status
@@ -133,10 +145,6 @@ values
   (
     'f0510000-0000-0000-0000-0000000000b1', date '2026-11-23',
     'Old loaf', 6, 20, 8, 4, 0, 'removed'
-  ),
-  (
-    'f0510000-0000-0000-0000-0000000000b1', date '2026-11-22',
-    'Yesterday cake', 6, 30, 12, 3, 0, 'live'
   );
 
 insert into public.orders (
