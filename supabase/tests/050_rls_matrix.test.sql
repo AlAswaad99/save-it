@@ -130,6 +130,9 @@ values
     '2026-11-22 16:00:00+00'
   );
 
+-- The listing trigger only accepts app_today(). These rows are fixtures for 22 Nov.
+select set_config('app.fake_now', '2026-11-22 12:00:00+00', true);
+
 insert into public.listings (
   id, restaurant_id, date, name, category_id, original_price, discounted_price, quantity
 )
