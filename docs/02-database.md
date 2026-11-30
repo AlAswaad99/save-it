@@ -115,7 +115,7 @@ Dietary tags, in order: Vegetarian, Vegan, Gluten-free, Contains nuts, Lactose-f
 | starts_at, ends_at | timestamptz | `starts_at < ends_at`; within opening hours and the BR-04 bounds; same day |
 | | | unique `(restaurant_id, date)`: one window per day (SR-02) |
 
-The window can be edited during the day. If orders exist, `ends_at` can only move later, and `starts_at` cannot change after the window has started.
+The window can be edited during the day. If orders exist, `ends_at` can only move later, and `starts_at` cannot change after the window has started. `set_pickup_window` raises SI011 when the end is not after the start, because that window would not stay on today. A closed day, or a window outside opening hours or `pickup_earliest`–`pickup_latest`, raises SI010.
 
 ### listings
 
