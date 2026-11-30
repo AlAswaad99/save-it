@@ -23,9 +23,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final env = ref.watch(envProvider);
-    final isDev = env.isDev;
-    final fileLog = env.fileLogEnabled;
+    final isDev = ref.watch(envProvider).isDev;
     final guest = ref.watch(appSessionProvider).role == AppRole.guest;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
@@ -34,21 +32,6 @@ class ProfileScreen extends ConsumerWidget {
           Expanded(
             child: guest ? const _GuestProfile() : const _SignedInProfile(),
           ),
-          if (fileLog)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                0,
-                AppSpacing.md,
-                AppSpacing.sm,
-              ),
-              child: SaveItButton(
-                key: const Key('export-logs'),
-                label: l10n.actionExportLogs,
-                variant: SaveItButtonVariant.text,
-                onPressed: () => unawaited(shareFileLog()),
-              ),
-            ),
           if (isDev)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -69,12 +52,13 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _GuestProfile extends StatelessWidget {
+class _GuestProfile extends ConsumerWidget {
   const _GuestProfile();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final fileLog = ref.watch(envProvider).fileLogEnabled;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -99,6 +83,15 @@ class _GuestProfile extends StatelessWidget {
             variant: SaveItButtonVariant.text,
             onPressed: () => context.push('/business/login'),
           ),
+          if (fileLog) ...[
+            const SizedBox(height: AppSpacing.md),
+            SaveItButton(
+              key: const Key('export-logs'),
+              label: l10n.actionExportLogs,
+              variant: SaveItButtonVariant.text,
+              onPressed: () => unawaited(shareFileLog()),
+            ),
+          ],
         ],
       ),
     );
@@ -111,6 +104,7 @@ class _SignedInProfile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final fileLog = ref.watch(envProvider).fileLogEnabled;
     final account = ref.watch(accountProfileProvider);
     return account.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -159,6 +153,15 @@ class _SignedInProfile extends ConsumerWidget {
                 onTap: () => context.push('/business/login'),
               ),
             ),
+            if (fileLog) ...[
+              const SizedBox(height: AppSpacing.md),
+              SaveItButton(
+                key: const Key('export-logs'),
+                label: l10n.actionExportLogs,
+                variant: SaveItButtonVariant.text,
+                onPressed: () => unawaited(shareFileLog()),
+              ),
+            ],
           ],
         ),
       ),
