@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:save_it/core/router/app_router.dart';
+import 'package:save_it/features/business/data/business_home.dart';
+import 'package:save_it/features/business/domain/today_summary.dart';
+import 'package:save_it/l10n/app_localizations.dart';
+
+void main() {
+  Future<void> open(WidgetTester tester, BusinessHome home) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [businessHomeProvider.overrideWith((ref) async => home)],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: '/business/today',
+            routes: buildAppRoutes(isDev: false),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a day with no window shows zeros from the summary', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      BusinessHome(
+        restaurantName: 'Olive Grove Bakery',
+        summary: TodaySummary(
+          status: 'active',
+          date: DateTime.utc(2026, 10, 29),
+          windowStart: null,
+          windowEnd: null,
+          liveListings: 0,
+          itemsLeft: 0,
+          reserved: 0,
+          collected: 0,
+        ),
+      ),
+    );
+
+    expect(find.text('Olive Grove Bakery'), findsOneWidget);
+    expect(find.text("Set today's pickup window"), findsOneWidget);
+    expect(find.text('Thursday 29 October'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(4));
+    expect(find.text('Live listings'), findsOneWidget);
+    expect(find.text('Items left'), findsOneWidget);
+    expect(find.text('Reserved orders'), findsOneWidget);
+    expect(find.text('Collected'), findsOneWidget);
+  });
+
+  testWidgets('counts and the window match today_summary', (tester) async {
+    await open(
+      tester,
+      BusinessHome(
+        restaurantName: 'Olive Grove Bakery',
+        summary: TodaySummary(
+          status: 'active',
+          date: DateTime.utc(2026, 10, 29),
+          windowStart: DateTime.utc(2026, 10, 29, 16),
+          windowEnd: DateTime.utc(2026, 10, 29, 17, 30),
+          liveListings: 3,
+          itemsLeft: 9,
+          reserved: 2,
+          collected: 1,
+        ),
+      ),
+    );
+
+    expect(find.text('20:00 to 21:30'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text("Set today's pickup window"), findsNothing);
+
+    await tester.tap(find.text('Listings'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('business-listings')), findsOneWidget);
+
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('business-scan')), findsOneWidget);
+  });
+}

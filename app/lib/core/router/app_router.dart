@@ -7,8 +7,11 @@ import 'package:save_it/core/router/app_redirect.dart';
 import 'package:save_it/core/router/app_shell.dart';
 import 'package:save_it/core/router/route_placeholder.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
+import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
+import 'package:save_it/features/business/presentation/business_section_screen.dart';
 import 'package:save_it/features/business/presentation/restaurant_terms_screen.dart';
+import 'package:save_it/features/business/presentation/today_screen.dart';
 import 'package:save_it/features/auth/presentation/code_screen.dart';
 import 'package:save_it/features/auth/presentation/complete_profile_screen.dart';
 import 'package:save_it/features/auth/presentation/email_screen.dart';
@@ -56,18 +59,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
 List<RouteBase> buildAppRoutes({required bool isDev}) {
   return [
-    GoRoute(
-      path: '/splash',
-      builder: (context, state) => const SplashScreen(),
-    ),
+    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
     GoRoute(
       path: '/welcome',
       builder: (context, state) => const WelcomeScreen(),
     ),
-    GoRoute(
-      path: '/area',
-      builder: (context, state) => const AreaScreen(),
-    ),
+    GoRoute(path: '/area', builder: (context, state) => const AreaScreen()),
     GoRoute(
       path: '/auth/email',
       builder: (context, state) => EmailScreen(
@@ -135,11 +132,95 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
       builder: (context, state) => const RestaurantTermsScreen(),
     ),
     GoRoute(
-      path: '/business/today',
-      builder: (context, state) => RoutePlaceholder(
-        screenKey: const Key('business-today'),
-        title: _l10n(context).tabExplore,
+      path: '/business/pickup-window',
+      builder: (context, state) => BusinessPushedScreen(
+        screenKey: const Key('pickup-window'),
+        title: _l10n(context).pickupWindowTitle,
       ),
+    ),
+    GoRoute(
+      path: '/business/listings/new',
+      builder: (context, state) => BusinessPushedScreen(
+        screenKey: const Key('listing-form'),
+        title: _l10n(context).listingFormTitle,
+      ),
+    ),
+    GoRoute(
+      path: '/business/listings/repeat',
+      builder: (context, state) => BusinessPushedScreen(
+        screenKey: const Key('repeat-yesterday'),
+        title: _l10n(context).repeatYesterdayTitle,
+      ),
+    ),
+    GoRoute(
+      path: '/business/account',
+      builder: (context, state) => BusinessPushedScreen(
+        screenKey: const Key('business-account'),
+        title: _l10n(context).businessAccount,
+      ),
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return BusinessShell(navigationShell: navigationShell);
+      },
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/business/today',
+              builder: (context, state) => const TodayScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/business/listings',
+              builder: (context, state) => BusinessSectionScreen(
+                screenKey: const Key('business-listings'),
+                title: _l10n(context).tabListings,
+                message: _l10n(context).businessListingsPending,
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/business/scan',
+              builder: (context, state) => BusinessSectionScreen(
+                screenKey: const Key('business-scan'),
+                title: _l10n(context).tabScan,
+                message: _l10n(context).businessScanPending,
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/business/orders',
+              builder: (context, state) => BusinessSectionScreen(
+                screenKey: const Key('business-orders'),
+                title: _l10n(context).tabOrders,
+                message: _l10n(context).businessOrdersPending,
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/business/reports',
+              builder: (context, state) => BusinessSectionScreen(
+                screenKey: const Key('business-reports'),
+                title: _l10n(context).tabReports,
+                message: _l10n(context).businessReportsPending,
+              ),
+            ),
+          ],
+        ),
+      ],
     ),
     if (isDev)
       GoRoute(

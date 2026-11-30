@@ -981,6 +981,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accept and continue'**
   String get actionAcceptAndContinue;
+
+  /// No description provided for @tabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// No description provided for @tabListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings'**
+  String get tabListings;
+
+  /// No description provided for @tabScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get tabScan;
+
+  /// No description provided for @tabReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get tabReports;
+
+  /// No description provided for @businessAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get businessAccount;
+
+  /// No description provided for @todayPickupWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY\'S PICKUP WINDOW'**
+  String get todayPickupWindow;
+
+  /// No description provided for @todayWindowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String todayWindowRange(String start, String end);
+
+  /// No description provided for @todayWindowShared.
+  ///
+  /// In en, this message translates to:
+  /// **'All of today\'s listings use this window'**
+  String get todayWindowShared;
+
+  /// No description provided for @todayLiveListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Live listings'**
+  String get todayLiveListings;
+
+  /// No description provided for @todayItemsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Items left'**
+  String get todayItemsLeft;
+
+  /// No description provided for @todayReservedOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved orders'**
+  String get todayReservedOrders;
+
+  /// No description provided for @todayCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get todayCollected;
+
+  /// No description provided for @todayWindowMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set today\'s pickup window'**
+  String get todayWindowMissingTitle;
+
+  /// No description provided for @todayWindowMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings can\'t go live until it\'s set.'**
+  String get todayWindowMissingBody;
+
+  /// No description provided for @actionSetPickupWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Set pickup window'**
+  String get actionSetPickupWindow;
+
+  /// No description provided for @actionAddListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add listing'**
+  String get actionAddListing;
+
+  /// No description provided for @actionRepeatYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat yesterday'**
+  String get actionRepeatYesterday;
+
+  /// No description provided for @businessHomeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s summary could not be loaded.'**
+  String get businessHomeError;
+
+  /// No description provided for @businessListingsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s listings will show up here.'**
+  String get businessListingsPending;
+
+  /// No description provided for @businessScanPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup scanning will show up here.'**
+  String get businessScanPending;
+
+  /// No description provided for @businessOrdersPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s orders will show up here.'**
+  String get businessOrdersPending;
+
+  /// No description provided for @businessReportsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout reports will show up here.'**
+  String get businessReportsPending;
+
+  /// No description provided for @pickupWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup window'**
+  String get pickupWindowTitle;
+
+  /// No description provided for @repeatYesterdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat yesterday'**
+  String get repeatYesterdayTitle;
+
+  /// No description provided for @listingFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing'**
+  String get listingFormTitle;
 }
 
 class _AppLocalizationsDelegate
