@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:save_it/core/config/env.dart';
 import 'package:save_it/core/dev/widget_gallery_screen.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/router/app_redirect.dart';
 import 'package:save_it/core/router/app_shell.dart';
 import 'package:save_it/core/router/route_placeholder.dart';
@@ -44,19 +45,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
+    observers: [FileLogRouteObserver()],
     redirect: (_, state) {
       final seen = ref.read(walkthroughSeenProvider);
+      final session = ref.read(appSessionProvider);
       if (!seen.hasValue) {
+        FileLog.record(
+          'redirect wait walkthrough ${describeGoRouterState(state)} '
+          'session=$session',
+        );
         return null;
       }
-      return resolveAppRedirect(
+      final target = resolveAppRedirect(
         state.uri,
-        ref.read(appSessionProvider),
+        session,
         walkthroughSeen: seen.requireValue,
       );
+      FileLog.record(
+        'redirect ${target ?? 'stay'} ${describeGoRouterState(state)} '
+        'walkthrough=${seen.requireValue} session=$session',
+      );
+      return target;
     },
     routes: buildAppRoutes(isDev: isDev),
   );
+  void logCurrentRoute() {
+    logRouteMatchList('now', router.routerDelegate.currentConfiguration);
+  }
+
+  router.routerDelegate.addListener(logCurrentRoute);
+  ref.onDispose(() => router.routerDelegate.removeListener(logCurrentRoute));
   ref.onDispose(router.dispose);
   return router;
 });

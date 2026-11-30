@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:save_it/core/config/env.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_colors.dart';
@@ -22,7 +23,9 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final isDev = ref.watch(envProvider).isDev;
+    final env = ref.watch(envProvider);
+    final isDev = env.isDev;
+    final fileLog = env.fileLogEnabled;
     final guest = ref.watch(appSessionProvider).role == AppRole.guest;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
@@ -31,6 +34,21 @@ class ProfileScreen extends ConsumerWidget {
           Expanded(
             child: guest ? const _GuestProfile() : const _SignedInProfile(),
           ),
+          if (fileLog)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: SaveItButton(
+                key: const Key('export-logs'),
+                label: l10n.actionExportLogs,
+                variant: SaveItButtonVariant.text,
+                onPressed: () => unawaited(shareFileLog()),
+              ),
+            ),
           if (isDev)
             Padding(
               padding: const EdgeInsets.fromLTRB(

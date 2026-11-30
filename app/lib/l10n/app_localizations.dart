@@ -706,6 +706,18 @@ abstract class AppLocalizations {
   /// **'We\'ll send a 6-digit code. New to Save It? You\'ll add your details next.'**
   String get emailBody;
 
+  /// No description provided for @emailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already registered. Requesting a new code failed. Try again in a few minutes.'**
+  String get emailAlreadyRegistered;
+
+  /// No description provided for @actionExportLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Export logs'**
+  String get actionExportLogs;
+
   /// No description provided for @fieldEmail.
   ///
   /// In en, this message translates to:

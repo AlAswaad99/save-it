@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
 import 'package:save_it/features/auth/data/session_account.dart';
@@ -51,11 +52,24 @@ class SupabaseAuthEvents implements AuthEvents {
       return;
     }
     await for (final event in client.auth.onAuthStateChange) {
-      if (event.session == null) {
+      // A null event while the client still has a user is a stale
+      // notification. Yielding guest here bounces a finished OTP back
+      // to the email screen.
+      if (event.session == null && client.auth.currentUser == null) {
+        FileLog.record('auth event signed-out');
         yield const AppSession.guest();
         continue;
       }
-      yield await loadAppSession(client);
+      if (event.session == null) {
+        FileLog.record('auth event ignored empty session');
+        continue;
+      }
+      final session = await loadAppSession(client);
+      FileLog.record(
+        'auth event ${event.event.name} role=${session.role.name} '
+        'profile=${session.profileComplete}',
+      );
+      yield session;
     }
   }
 

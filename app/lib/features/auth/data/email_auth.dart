@@ -1,10 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
 import 'package:save_it/features/auth/data/session_account.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-enum AuthFailureKind { wrongOrExpired, rateLimited }
+enum AuthFailureKind { wrongOrExpired, rateLimited, emailAlreadyRegistered }
+
+/// A new email's code is a signup OTP. A returning email's code is a
+/// sign-in OTP. The server looks the token up by type, so the wrong type
+/// does not consume it.
+const emailOtpTypes = <OtpType>[
+  OtpType.email,
+  OtpType.signup,
+  OtpType.magiclink,
+];
+
+bool isWrongOtpAttempt({String? code, required String message}) {
+  final text = message.toLowerCase();
+  return code == 'otp_expired' ||
+      text.contains('expired') ||
+      text.contains('invalid');
+}
+
+bool isExistingEmailAuth({String? code, required String message}) {
+  final text = message.toLowerCase();
+  return code == 'email_exists' ||
+      text.contains('already been registered') ||
+      text.contains('already registered') ||
+      text.contains('already exists');
+}
 
 class AuthFailure implements Exception {
   const AuthFailure(this.kind, {this.retryAfterMinutes});
@@ -41,13 +66,38 @@ class SupabaseEmailAuth implements EmailAuth {
   @override
   Future<void> sendCode(String email, {bool allowCreate = true}) async {
     final client = _client();
+    FileLog.record('auth send allowCreate=$allowCreate email=$email');
     try {
       await client.auth.signInWithOtp(
         email: email,
         shouldCreateUser: allowCreate,
       );
+      FileLog.record('auth send ok');
     } on AuthException catch (error) {
+      FileLog.record('auth send failed ${_describeAuth(error)}');
+      if (allowCreate &&
+          isExistingEmailAuth(code: error.code, message: error.message)) {
+        await _sendToExisting(client, email);
+        return;
+      }
       throw _failure(error.message);
+    }
+  }
+
+  Future<void> _sendToExisting(SupabaseClient client, String email) async {
+    try {
+      await client.auth.signInWithOtp(email: email, shouldCreateUser: false);
+      FileLog.record('auth send ok existing user');
+      return;
+    } on AuthException catch (error) {
+      FileLog.record('auth send existing failed ${_describeAuth(error)}');
+    }
+    try {
+      await client.auth.resend(email: email, type: OtpType.signup);
+      FileLog.record('auth resend signup ok');
+    } on AuthException catch (error) {
+      FileLog.record('auth resend failed ${_describeAuth(error)}');
+      throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
     }
   }
 
@@ -57,26 +107,43 @@ class SupabaseEmailAuth implements EmailAuth {
     required String code,
   }) async {
     final client = _client();
-    try {
-      await client.auth.verifyOTP(
-        email: email,
-        token: code,
-        type: OtpType.email,
-      );
-    } on AuthException catch (error) {
-      throw _failure(error.message);
+    AuthException? last;
+    for (final type in emailOtpTypes) {
+      try {
+        await client.auth.verifyOTP(email: email, token: code, type: type);
+        FileLog.record('auth verify ok type=${type.name}');
+        last = null;
+        break;
+      } on AuthException catch (error) {
+        last = error;
+        FileLog.record(
+          'auth verify failed type=${type.name} ${_describeAuth(error)}',
+        );
+        if (!isWrongOtpAttempt(code: error.code, message: error.message)) {
+          break;
+        }
+      }
+    }
+    final failure = last;
+    if (failure != null) {
+      throw _failure(failure.message);
     }
     final user = client.auth.currentUser;
     if (user == null) {
       throw const AuthFailure(AuthFailureKind.wrongOrExpired);
     }
     final session = await loadAppSession(client);
-    return VerifiedEmail(
+    final verified = VerifiedEmail(
       role: session.role == AppRole.guest ? AppRole.customer : session.role,
       profileComplete: session.profileComplete,
       restaurantTermsAccepted: session.restaurantTermsAccepted,
       email: user.email ?? email,
     );
+    FileLog.record(
+      'auth verified role=${verified.role.name} '
+      'profile=${verified.profileComplete}',
+    );
+    return verified;
   }
 
   SupabaseClient _client() {
@@ -94,8 +161,16 @@ class SupabaseEmailAuth implements EmailAuth {
         retryAfterMinutes: 60,
       );
     }
+    if (isExistingEmailAuth(message: message)) {
+      return const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
+    }
     return const AuthFailure(AuthFailureKind.wrongOrExpired);
   }
+}
+
+String _describeAuth(AuthException error) {
+  return 'code=${error.code ?? '-'} status=${error.statusCode ?? '-'} '
+      'message=${error.message}';
 }
 
 class FakeEmailAuth implements EmailAuth {
