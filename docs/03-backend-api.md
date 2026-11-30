@@ -81,7 +81,9 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 
 **`set_pickup_window`** writes one window for `app_today()` in Asia/Dubai. The arguments are times on that day. SI011 when the end is not later than the start, because the window would leave today. SI010 when the restaurant is closed today, or the window is outside today's opening hours or outside `pickup_earliest` and `pickup_latest`. When closing is after midnight, the window still has to end on today, so the latest bound is `pickup_latest`. The detail is `{opens, closes, earliest, latest}`. When orders already use today's window, the end can only move later, and the start can change only before the window has started (SI012). With no orders, both times can change. A second call on the same day updates that row.
 
-Listings are created and edited directly on the `listings` table under RLS, with trigger validation (SI020, SI021). Removing a listing sets `status = 'removed'`, and existing orders keep their items.
+Listings are created and edited directly on the `listings` table under RLS. A trigger checks every insert and update: the date must be `app_today()` (`listing_date`), the discount must meet `min_discount` (SI020), and `quantity` cannot fall below `quantity_reserved` (SI021). Setting `status` to `live` also requires today's pickup window (`window_not_set`).
+
+`publish_listings` sets today's drafts to `live`. It raises `window_not_set` when today's window is missing, SI001 when an id is not one of the caller's drafts or live listings for today, and SI013 while the restaurant is suspended. `remove_listing` sets `status` to `removed`. Order rows and their items stay.
 
 ## 5. Admin RPCs
 

@@ -76,7 +76,9 @@ class ListingSave {
 abstract class ListingFormRepository {
   Future<ListingFormSeed> load(String? listingId);
 
-  Future<void> save(ListingSave input);
+  Future<String> save(ListingSave input);
+
+  Future<void> publish(String listingId);
 }
 
 class SupabaseListingFormRepository implements ListingFormRepository {
@@ -132,7 +134,7 @@ class SupabaseListingFormRepository implements ListingFormRepository {
   }
 
   @override
-  Future<void> save(ListingSave input) async {
+  Future<String> save(ListingSave input) async {
     final client = _client();
     final rules = Map<String, dynamic>.from(
       await callRpc<dynamic>(client, 'listing_rules') as Map,
@@ -181,6 +183,18 @@ class SupabaseListingFormRepository implements ListingFormRepository {
           );
       await client.from('listings').update({'photo_path': path}).eq('id', id);
     }
+    return id;
+  }
+
+  @override
+  Future<void> publish(String listingId) async {
+    await callRpc<dynamic>(
+      _client(),
+      'publish_listings',
+      params: {
+        'listing_ids': [listingId],
+      },
+    );
   }
 
   SupabaseClient _client() {
