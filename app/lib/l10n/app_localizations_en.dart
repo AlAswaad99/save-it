@@ -838,4 +838,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionClearSearch => 'Clear search';
+
+  @override
+  String openingHoursToday(String open, String close) {
+    return 'Opening hours today $open to $close';
+  }
+
+  @override
+  String get closedToday => 'Closed today';
+
+  @override
+  String get pickupToday => 'Pickup today';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get availableToday => 'Available today';
 }

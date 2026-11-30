@@ -428,5 +428,16 @@
   "actionChangeArea": "Change area",
   "emptySearchTitle": "No restaurants match",
   "emptySearchBody": "Try another name, or clear your filters.",
-  "actionClearSearch": "Clear search"
+  "actionClearSearch": "Clear search",
+  "openingHoursToday": "Opening hours today {open} to {close}",
+  "@openingHoursToday": {
+    "placeholders": {
+      "open": {"type": "String"},
+      "close": {"type": "String"}
+    }
+  },
+  "closedToday": "Closed today",
+  "pickupToday": "Pickup today",
+  "directions": "Directions",
+  "availableToday": "Available today"
 }
