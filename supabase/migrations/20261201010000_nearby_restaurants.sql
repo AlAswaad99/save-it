@@ -31,6 +31,8 @@ declare
   wanted smallint[];
   hide_nuts boolean;
   needle text;
+  -- The argument shares its name with listings.category_id.
+  filter_category smallint := category_id;
 begin
   if lat is null or lng is null then
     return;
@@ -80,7 +82,7 @@ begin
     from public.listings
     where listings.restaurant_id = restaurants.id
       and public.listing_is_visible(listings)
-      and (category_id is null or listings.category_id = category_id)
+      and (filter_category is null or listings.category_id = filter_category)
       and (
         cardinality(wanted) = 0
         or exists (
@@ -110,7 +112,7 @@ begin
       needle is null
       or strpos(lower(restaurants.name), lower(needle)) > 0
     )
-  order by distance_m, restaurants.name;
+  order by extensions.st_distance(restaurants.location, origin), restaurants.name;
 end;
 $$;
 
