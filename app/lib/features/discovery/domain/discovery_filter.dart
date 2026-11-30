@@ -10,6 +10,9 @@ class DiscoveryFilter {
   final List<int> tagIds;
   final String query;
 
+  bool get isOpen =>
+      query.trim().isNotEmpty || categoryId != null || tagIds.isNotEmpty;
+
   DiscoveryFilter copyWith({
     int? categoryId,
     List<int>? tagIds,

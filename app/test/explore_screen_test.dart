@@ -94,6 +94,7 @@ class _FakeDiscovery implements DiscoveryRepository {
     return DiscoveryPage(
       radiusM: 10000,
       categories: const [MenuCategory(id: 1, name: 'Salads')],
+      tags: const [DietaryTag(id: 4, name: 'Contains nuts')],
       restaurants: [
         NearbyRestaurant(
           id: 'saffron',

@@ -412,5 +412,21 @@
   "itemsLeft": "{count} left",
   "@itemsLeft": {
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "filterCategory": "Category",
+  "filterChooseOne": "Choose one",
+  "filterDietary": "Dietary",
+  "filterChooseAny": "Choose any",
+  "filterNoNuts": "No nuts",
+  "actionClear": "Clear",
+  "actionShowResults": "Show results ({count})",
+  "@actionShowResults": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "emptyNearbyTitle": "No food near you right now",
+  "emptyNearbyBody": "Restaurants post surplus food each day. Check back later or try another area.",
+  "actionChangeArea": "Change area",
+  "emptySearchTitle": "No restaurants match",
+  "emptySearchBody": "Try another name, or clear your filters.",
+  "actionClearSearch": "Clear search"
 }

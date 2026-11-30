@@ -10,7 +10,10 @@ import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/features/discovery/data/discovery_repository.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
+import 'package:save_it/features/discovery/presentation/filters_sheet.dart';
 import 'package:save_it/features/discovery/presentation/restaurant_card.dart';
+import 'package:save_it/core/widgets/save_it_button.dart';
+import 'package:save_it/core/widgets/save_it_empty_state.dart';
 import 'package:save_it/features/location/data/device_location.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/location/domain/search_origin.dart';
@@ -32,18 +35,20 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen>
     with WidgetsBindingObserver {
   var _sheetOpen = false;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybePrompt());
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
   }
 
   @override
@@ -114,6 +119,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
               : '${l10n.currentLocation} · ${origin.areaName}')
         : (origin.areaName ?? l10n.tabExplore);
     final page = discovery.asData?.value;
+    final filter = ref.watch(discoveryFilterProvider);
+    final searching = filter.query.trim().isNotEmpty;
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
@@ -128,23 +135,59 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
               AppSpacing.lg,
             ),
             children: [
-              _LocationBar(
-                label: place,
-                originKey: origin == null
-                    ? null
-                    : Key('origin-${origin.latitude}-${origin.longitude}'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                key: const Key('explore-search'),
-                decoration: InputDecoration(
-                  hintText: l10n.searchRestaurants,
-                  prefixIcon: const Icon(Icons.search),
+              if (!searching)
+                _LocationBar(
+                  label: place,
+                  originKey: origin == null
+                      ? null
+                      : Key('origin-${origin.latitude}-${origin.longitude}'),
                 ),
+              if (!searching) const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  if (searching)
+                    IconButton(
+                      key: const Key('search-back'),
+                      onPressed: () {
+                        _search.clear();
+                        ref.read(discoveryFilterProvider.notifier).setQuery('');
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  Expanded(
+                    child: TextField(
+                      key: const Key('explore-search'),
+                      controller: _search,
+                      onChanged: (value) => ref
+                          .read(discoveryFilterProvider.notifier)
+                          .setQuery(value),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchRestaurants,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: searching
+                            ? IconButton(
+                                onPressed: () {
+                                  _search.clear();
+                                  ref
+                                      .read(discoveryFilterProvider.notifier)
+                                      .setQuery('');
+                                },
+                                icon: const Icon(Icons.close),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              _Chips(categories: page?.categories ?? const []),
-              const SizedBox(height: AppSpacing.sm),
+              if (!searching) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _Chips(
+                  categories: page?.categories ?? const [],
+                  tags: page?.tags ?? const [],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               if (discovery.hasError)
                 SaveItErrorState(
                   title: l10n.galleryErrorTitle,
@@ -183,11 +226,21 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                       ? const SizedBox.shrink()
                       : Text(warning),
                 ),
-                for (final restaurant in page.restaurants)
-                  RestaurantCard(
-                    restaurant: restaurant,
-                    onTap: () => context.push('/restaurant/${restaurant.id}'),
-                  ),
+                if (page.restaurants.isEmpty)
+                  filter.isOpen
+                      ? _NoMatch(onClear: () {
+                          _search.clear();
+                          ref.read(discoveryFilterProvider.notifier).clear();
+                        })
+                      : _NothingNearby(
+                          onChangeArea: () => context.push('/area'),
+                        )
+                else
+                  for (final restaurant in page.restaurants)
+                    RestaurantCard(
+                      restaurant: restaurant,
+                      onTap: () => context.push('/restaurant/${restaurant.id}'),
+                    ),
               ],
             ],
           ),
@@ -239,9 +292,10 @@ class _LocationBar extends StatelessWidget {
 }
 
 class _Chips extends ConsumerWidget {
-  const _Chips({required this.categories});
+  const _Chips({required this.categories, required this.tags});
 
   final List<MenuCategory> categories;
+  final List<DietaryTag> tags;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,7 +310,11 @@ class _Chips extends ConsumerWidget {
           ActionChip(
             avatar: const Icon(Icons.tune, size: 18),
             label: Text(l10n.filters),
-            onPressed: () {},
+            onPressed: () => FiltersSheet.show(
+              context,
+              categories: categories,
+              tags: tags,
+            ),
           ),
           for (final category in categories)
             Padding(
@@ -271,6 +329,53 @@ class _Chips extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _NothingNearby extends StatelessWidget {
+  const _NothingNearby({required this.onChangeArea});
+
+  final VoidCallback onChangeArea;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        SaveItEmptyState(
+          title: l10n.emptyNearbyTitle,
+          message: l10n.emptyNearbyBody,
+        ),
+        SaveItButton(
+          label: l10n.actionChangeArea,
+          onPressed: onChangeArea,
+        ),
+      ],
+    );
+  }
+}
+
+class _NoMatch extends StatelessWidget {
+  const _NoMatch({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        SaveItEmptyState(
+          title: l10n.emptySearchTitle,
+          message: l10n.emptySearchBody,
+        ),
+        SaveItButton(
+          label: l10n.actionClearSearch,
+          variant: SaveItButtonVariant.secondary,
+          onPressed: onClear,
+        ),
+      ],
     );
   }
 }
