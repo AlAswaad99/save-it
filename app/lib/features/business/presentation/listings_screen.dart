@@ -27,6 +27,7 @@ class ListingsScreen extends ConsumerWidget {
     final listings = ref.watch(restaurantListingsProvider);
     final l10n = context.l10n;
     final name = home.asData?.value.restaurantName ?? '';
+    final paused = home.asData?.value.summary.suspended ?? false;
     return KeyedSubtree(
       key: const Key('business-listings'),
       child: Column(
@@ -52,8 +53,9 @@ class ListingsScreen extends ConsumerWidget {
                       Expanded(
                         child: SaveItButton(
                           label: l10n.actionAddListing,
-                          onPressed: () =>
-                              context.push('/business/listings/new'),
+                          onPressed: paused
+                              ? null
+                              : () => context.push('/business/listings/new'),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -61,8 +63,9 @@ class ListingsScreen extends ConsumerWidget {
                         child: SaveItButton(
                           label: l10n.actionRepeatYesterday,
                           variant: SaveItButtonVariant.secondary,
-                          onPressed: () =>
-                              context.push('/business/listings/repeat'),
+                          onPressed: paused
+                              ? null
+                              : () => context.push('/business/listings/repeat'),
                         ),
                       ),
                     ],

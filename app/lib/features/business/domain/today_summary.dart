@@ -2,6 +2,7 @@
 class TodaySummary {
   const TodaySummary({
     required this.status,
+    required this.supportEmail,
     required this.date,
     required this.windowStart,
     required this.windowEnd,
@@ -12,6 +13,7 @@ class TodaySummary {
   });
 
   final String status;
+  final String supportEmail;
   final DateTime date;
   final DateTime? windowStart;
   final DateTime? windowEnd;
@@ -34,6 +36,7 @@ class TodaySummary {
     }
     return TodaySummary(
       status: json['status'] as String? ?? 'active',
+      supportEmail: json['support_email'] as String? ?? '',
       date: _date(json['date'] as String),
       windowStart: _instant(windowMap?['starts_at']),
       windowEnd: _instant(windowMap?['ends_at']),

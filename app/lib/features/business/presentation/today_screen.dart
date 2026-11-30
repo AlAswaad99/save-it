@@ -12,6 +12,7 @@ import 'package:save_it/core/widgets/save_it_loading_state.dart';
 import 'package:save_it/features/business/data/business_home.dart';
 import 'package:save_it/features/business/domain/today_summary.dart';
 import 'package:save_it/features/business/presentation/business_chrome.dart';
+import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -59,6 +60,7 @@ class _TodayBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final summary = home.summary;
+    final paused = summary.suspended;
     return Column(
       children: [
         BusinessHeader(restaurantName: home.restaurantName),
@@ -71,11 +73,16 @@ class _TodayBody extends StatelessWidget {
                 formatDubaiDate(summary.date),
                 style: AppType.body.copyWith(color: AppColors.textSecondary),
               ),
+              if (paused) ...[
+                const SizedBox(height: AppSpacing.md),
+                _PausedBanner(email: summary.supportEmail),
+              ],
               const SizedBox(height: AppSpacing.md),
               if (summary.windowSet)
                 _WindowCard(
                   start: summary.windowStart!,
                   end: summary.windowEnd!,
+                  paused: paused,
                 )
               else
                 const _WindowMissingCard(),
@@ -121,7 +128,9 @@ class _TodayBody extends StatelessWidget {
                   Expanded(
                     child: SaveItButton(
                       label: l10n.actionAddListing,
-                      onPressed: () => context.push('/business/listings/new'),
+                      onPressed: paused
+                          ? null
+                          : () => context.push('/business/listings/new'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -129,8 +138,9 @@ class _TodayBody extends StatelessWidget {
                     child: SaveItButton(
                       label: l10n.actionRepeatYesterday,
                       variant: SaveItButtonVariant.secondary,
-                      onPressed: () =>
-                          context.push('/business/listings/repeat'),
+                      onPressed: paused
+                          ? null
+                          : () => context.push('/business/listings/repeat'),
                     ),
                   ),
                 ],
@@ -144,10 +154,15 @@ class _TodayBody extends StatelessWidget {
 }
 
 class _WindowCard extends StatelessWidget {
-  const _WindowCard({required this.start, required this.end});
+  const _WindowCard({
+    required this.start,
+    required this.end,
+    required this.paused,
+  });
 
   final DateTime start;
   final DateTime end;
+  final bool paused;
 
   @override
   Widget build(BuildContext context) {
@@ -164,11 +179,12 @@ class _WindowCard extends StatelessWidget {
                   style: AppType.caption.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => context.push('/business/pickup-window'),
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: Text(l10n.actionEdit),
-              ),
+              if (!paused)
+                TextButton.icon(
+                  onPressed: () => context.push('/business/pickup-window'),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(l10n.actionEdit),
+                ),
             ],
           ),
           Row(
@@ -185,7 +201,40 @@ class _WindowCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(l10n.todayWindowShared, style: AppType.caption),
+          Text(
+            paused ? l10n.todayWindowPaused : l10n.todayWindowShared,
+            style: AppType.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PausedBanner extends ConsumerWidget {
+  const _PausedBanner({required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return SaveItCard(
+      key: const Key('business-paused'),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l10n.pausedBannerBody, style: AppType.body),
+          if (email.isNotEmpty)
+            GestureDetector(
+              onTap: () => ref.read(externalLinksProvider).openMail(email),
+              child: Text(
+                email,
+                style: AppType.body.copyWith(
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
         ],
       ),
     );

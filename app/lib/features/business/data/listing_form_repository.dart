@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:save_it/core/errors/error_messages.dart';
 import 'package:save_it/core/supabase/rpc.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
 import 'package:save_it/features/business/domain/listing_photo.dart';
@@ -135,6 +136,14 @@ class SupabaseListingFormRepository implements ListingFormRepository {
 
   @override
   Future<String> save(ListingSave input) async {
+    try {
+      return await _write(input);
+    } on PostgrestException catch (error) {
+      throw exceptionFromPostgrest(error);
+    }
+  }
+
+  Future<String> _write(ListingSave input) async {
     final client = _client();
     final rules = Map<String, dynamic>.from(
       await callRpc<dynamic>(client, 'listing_rules') as Map,
