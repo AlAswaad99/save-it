@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(16);
 
 select ok(
   not has_function_privilege(
@@ -154,6 +154,21 @@ select throws_ok(
   'P0001',
   'SI001',
   'the customer cannot write terms_accepted_at directly'
+);
+
+delete from public.profiles
+where id = 'cccccccc-cccc-cccc-cccc-ccccccccccc1';
+select lives_ok(
+  $$select public.complete_profile('Danny', '+251944194561', true)$$,
+  'a signed-in customer with no profile row can still complete it'
+);
+select ok(
+  (
+    select full_name = 'Danny' and phone = '+251944194561'
+    from public.profiles
+    where id = 'cccccccc-cccc-cccc-cccc-ccccccccccc1'
+  ),
+  'the missing profile row is created with the submitted phone'
 );
 
 select * from finish();

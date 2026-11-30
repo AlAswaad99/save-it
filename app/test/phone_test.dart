@@ -8,10 +8,15 @@ void main() {
     expect(e164Phone('+1 202 555 0123'), '+12025550123');
   });
 
-  test('digits without a country code are a UAE number', () {
+  test('a short local number is a UAE number', () {
     expect(e164Phone('501234567'), '+971501234567');
     expect(e164Phone('971501234567'), '+971501234567');
     expect(e164Phone('0501234567'), '+971501234567');
+  });
+
+  test('a longer number keeps the country code in the digits', () {
+    expect(e164Phone('251944194561'), '+251944194561');
+    expect(e164Phone('447911123456'), '+447911123456');
   });
 
   test('too short a number is rejected', () {

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/errors/app_exception.dart';
+import 'package:save_it/core/errors/error_messages.dart';
 import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
@@ -64,6 +66,18 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       final from =
           GoRouterState.of(context).uri.queryParameters['from'] ?? '/explore';
       context.go(from);
+    } on AppException catch (error) {
+      FileLog.record('profile complete failed $error');
+      if (!mounted) {
+        return;
+      }
+      setState(
+        () => _error = messageForCode(
+          context.l10n,
+          error.code,
+          detail: error.detail,
+        ),
+      );
     } on Exception catch (error) {
       FileLog.record('profile complete failed $error');
       if (!mounted) {
