@@ -16,7 +16,7 @@
 | [x] | T06.4 | Claude Code | `restaurant_detail`, `restaurant_listings` and the restaurant page with Directions (C-08) | CA-08 | Directions opens the maps app at the restaurant |
 | [x] | T06.5 | Claude Code | Item details sheet with stepper capped by the limit and stock (C-09) | CA-09 | Stepper never exceeds min(limit, available) |
 | [x] | T06.6 | Claude Code | Basket notifier saved locally; single-restaurant dialog; basket bar (C-10) | CA-10 | Basket survives a restart; second restaurant asks to clear first |
-| [ ] | T06.7 | Claude Code | Basket screen with the pay-at-counter note and active-order limit message (C-11) | CA-10, CA-12 | Totals correct in AED |
+| [x] | T06.7 | Claude Code | Basket screen with the pay-at-counter note and active-order limit message (C-11) | CA-10, CA-12 | Totals correct in AED |
 | [ ] | T06.8 | Claude Code | Loading skeletons, image caching, error and offline states across discovery | NF-03 | On throttled 4G, the list appears within 3 seconds |
 
 ## Friday update to Miss Reid

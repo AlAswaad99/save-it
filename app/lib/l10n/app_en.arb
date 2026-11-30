@@ -470,5 +470,20 @@
       "total": {"type": "String"}
     }
   },
-  "viewBasket": "View basket"
+  "viewBasket": "View basket",
+  "basketTitle": "Basket",
+  "basketEmpty": "Your basket is empty.",
+  "aedEach": "{price} each",
+  "@aedEach": {
+    "placeholders": {"price": {"type": "String"}}
+  },
+  "totalToPay": "Total to pay at the counter",
+  "inclVat": "incl. VAT",
+  "payAtCounter": "Pay at the counter when you collect. There's no payment in the app.",
+  "activeOrderLimit": "You have {count} active orders. Collect one before reserving again.",
+  "@activeOrderLimit": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "actionReserve": "Reserve",
+  "actionViewOrders": "View my orders"
 }

@@ -18,6 +18,7 @@ import 'package:save_it/features/business/presentation/pickup_window_screen.dart
 import 'package:save_it/features/business/presentation/restaurant_terms_screen.dart';
 import 'package:save_it/features/business/presentation/today_screen.dart';
 import 'package:save_it/features/auth/presentation/code_screen.dart';
+import 'package:save_it/features/basket/presentation/basket_screen.dart';
 import 'package:save_it/features/auth/presentation/complete_profile_screen.dart';
 import 'package:save_it/features/auth/presentation/email_screen.dart';
 import 'package:save_it/features/discovery/presentation/explore_screen.dart';
@@ -116,10 +117,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/basket',
-      builder: (context, state) => RoutePlaceholder(
-        screenKey: const Key('basket'),
-        title: _l10n(context).tabExplore,
-      ),
+      builder: (context, state) => const BasketScreen(),
     ),
     GoRoute(
       path: '/checkout',
