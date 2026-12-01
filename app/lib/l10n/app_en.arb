@@ -386,5 +386,31 @@
   "actionPublishAll": "Publish all ({count})",
   "@actionPublishAll": {
     "placeholders": {"count": {"type": "int"}}
+  },
+  "showingFoodNear": "Showing food near",
+  "searchRestaurants": "Search restaurants",
+  "filters": "Filters",
+  "restaurantsWithin": "{count, plural, =1{1 restaurant within {radius}} other{{count} restaurants within {radius}}}",
+  "@restaurantsWithin": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "radius": {"type": "String"}
+    }
+  },
+  "nearestFirst": "Nearest first",
+  "pickupRange": "Pickup {start} to {end}",
+  "@pickupRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "fromPrice": "From {price}",
+  "@fromPrice": {
+    "placeholders": {"price": {"type": "String"}}
+  },
+  "itemsLeft": "{count} left",
+  "@itemsLeft": {
+    "placeholders": {"count": {"type": "int"}}
   }
 }

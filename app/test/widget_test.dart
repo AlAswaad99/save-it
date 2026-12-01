@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
+import 'package:save_it/features/discovery/data/discovery_repository.dart';
+import 'package:save_it/features/discovery/domain/discovery_filter.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/location/domain/search_origin.dart';
 import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
@@ -13,7 +15,7 @@ void main() {
   testWidgets('guest shell opens on Explore after the splash', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [_seenWalkthrough, _savedOrigin],
+        overrides: [_seenWalkthrough, _savedOrigin, _emptyDiscovery],
         child: const SaveItApp(),
       ),
     );
@@ -26,7 +28,8 @@ void main() {
     expect(find.text('Explore'), findsWidgets);
     expect(find.text('Orders'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Nearby surplus will show up here.'), findsOneWidget);
+    expect(find.text('Showing food near'), findsOneWidget);
+    expect(find.text('Corniche'), findsOneWidget);
   });
 
   testWidgets('a restaurant session leaves the splash for business', (
@@ -59,6 +62,20 @@ void main() {
 final _seenWalkthrough = walkthroughStoreProvider.overrideWithValue(
   MemoryWalkthroughStore(seen: true),
 );
+
+final _emptyDiscovery = discoveryRepositoryProvider.overrideWithValue(
+  _EmptyDiscovery(),
+);
+
+class _EmptyDiscovery implements DiscoveryRepository {
+  @override
+  Future<DiscoveryPage> load({
+    required SearchOrigin origin,
+    required DiscoveryFilter filter,
+  }) async {
+    return const DiscoveryPage(restaurants: [], radiusM: 10000, categories: []);
+  }
+}
 
 final _savedOrigin = originStoreProvider.overrideWithValue(
   MemoryOriginStore()
