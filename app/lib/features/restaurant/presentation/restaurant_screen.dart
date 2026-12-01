@@ -10,6 +10,10 @@ import 'package:save_it/core/utils/dubai_time.dart';
 import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
+import 'package:save_it/features/basket/data/basket_store.dart';
+import 'package:save_it/features/basket/domain/basket.dart';
+import 'package:save_it/features/basket/presentation/basket_bar.dart';
+import 'package:save_it/features/basket/presentation/different_restaurant_dialog.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/features/restaurant/data/restaurant_repository.dart';
@@ -26,7 +30,36 @@ class RestaurantScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(restaurantPageProvider(restaurantId));
+    final basket = ref.watch(basketProvider).value;
+    ref.listen(restaurantPageProvider(restaurantId), (previous, next) {
+      final data = next.asData?.value;
+      if (data == null) {
+        return;
+      }
+      unawaited(
+        ref.read(basketProvider.notifier).reconcile(
+          restaurantId: restaurantId,
+          maxUnits: data.menu.maxUnits,
+          availableByListing: {
+            for (final listing in data.menu.listings)
+              listing.id: listing.available,
+          },
+        ),
+      );
+    });
+    final data = page.asData?.value;
+    final showBar =
+        data != null &&
+        basket != null &&
+        !basket.isEmpty &&
+        basket.restaurantId == data.detail.id;
     return Scaffold(
+      bottomNavigationBar: showBar
+          ? BasketBar(
+              basket: basket,
+              onView: () => context.push('/basket'),
+            )
+          : null,
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => SaveItErrorState(
@@ -38,6 +71,53 @@ class RestaurantScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _addListing(
+  BuildContext context,
+  WidgetRef ref, {
+  required RestaurantDetail detail,
+  required RestaurantListing listing,
+  required int maxUnits,
+}) async {
+  final qty = await ItemSheet.show(
+    context,
+    listing: listing,
+    restaurantName: detail.name,
+    maxUnits: maxUnits,
+  );
+  if (qty == null || !context.mounted) {
+    return;
+  }
+  final line = BasketLine(
+    listingId: listing.id,
+    qty: qty,
+    name: listing.name,
+    price: listing.price.toStringAsFixed(2),
+  );
+  final added = await ref.read(basketProvider.notifier).tryAdd(
+    restaurantId: detail.id,
+    restaurantName: detail.name,
+    line: line,
+  );
+  if (added || !context.mounted) {
+    return;
+  }
+  final current = ref.read(basketProvider).value;
+  final clear = await DifferentRestaurantDialog.show(
+    context,
+    currentRestaurant: current?.restaurantName ?? '',
+    itemName: listing.name,
+    nextRestaurant: detail.name,
+  );
+  if (!clear || !context.mounted) {
+    return;
+  }
+  await ref.read(basketProvider.notifier).replaceWith(
+    restaurantId: detail.id,
+    restaurantName: detail.name,
+    line: line,
+  );
 }
 
 class _Body extends ConsumerWidget {
@@ -125,10 +205,11 @@ class _Body extends ConsumerWidget {
                   listing: listing,
                   onTap: () {
                     unawaited(
-                      ItemSheet.show(
+                      _addListing(
                         context,
+                        ref,
+                        detail: detail,
                         listing: listing,
-                        restaurantName: detail.name,
                         maxUnits: data.menu.maxUnits,
                       ),
                     );

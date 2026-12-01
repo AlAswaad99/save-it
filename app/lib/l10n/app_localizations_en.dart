@@ -868,4 +868,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String addToBasket(String price) {
     return 'Add to basket · $price';
   }
+
+  @override
+  String get newBasketTitle => 'Start a new basket?';
+
+  @override
+  String newBasketBody(String restaurant, String item, String next) {
+    return 'Your basket has items from $restaurant. Clear it to add $item from $next.';
+  }
+
+  @override
+  String get actionClearAndAdd => 'Clear and add';
+
+  @override
+  String basketBar(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items · $total',
+      one: '1 item · $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewBasket => 'View basket';
 }

@@ -1587,6 +1587,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to basket · {price}'**
   String addToBasket(String price);
+
+  /// No description provided for @newBasketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new basket?'**
+  String get newBasketTitle;
+
+  /// No description provided for @newBasketBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket has items from {restaurant}. Clear it to add {item} from {next}.'**
+  String newBasketBody(String restaurant, String item, String next);
+
+  /// No description provided for @actionClearAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear and add'**
+  String get actionClearAndAdd;
+
+  /// No description provided for @basketBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item · {total}} other{{count} items · {total}}}'**
+  String basketBar(int count, String total);
+
+  /// No description provided for @viewBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'View basket'**
+  String get viewBasket;
 }
 
 class _AppLocalizationsDelegate
