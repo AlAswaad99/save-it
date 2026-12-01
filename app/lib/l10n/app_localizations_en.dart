@@ -855,4 +855,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availableToday => 'Available today';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String maxPerOrder(int count) {
+    return 'Max $count per order';
+  }
+
+  @override
+  String addToBasket(String price) {
+    return 'Add to basket · $price';
+  }
 }

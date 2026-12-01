@@ -439,5 +439,18 @@
   "closedToday": "Closed today",
   "pickupToday": "Pickup today",
   "directions": "Directions",
-  "availableToday": "Available today"
+  "availableToday": "Available today",
+  "quantity": "Quantity",
+  "maxPerOrder": "Max {count} per order",
+  "@maxPerOrder": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "addToBasket": "Add to basket · {price}",
+  "@addToBasket": {
+    "placeholders": {"price": {"type": "String"}}
+  },
+  "percentOff": "{percent}% off",
+  "@percentOff": {
+    "placeholders": {"percent": {"type": "int"}}
+  }
 }
