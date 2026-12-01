@@ -73,7 +73,12 @@ class _EmptyDiscovery implements DiscoveryRepository {
     required SearchOrigin origin,
     required DiscoveryFilter filter,
   }) async {
-    return const DiscoveryPage(restaurants: [], radiusM: 10000, categories: []);
+    return const DiscoveryPage(
+      restaurants: [],
+      radiusM: 10000,
+      categories: [],
+      tags: [],
+    );
   }
 }
 

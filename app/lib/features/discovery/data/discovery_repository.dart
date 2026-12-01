@@ -10,11 +10,13 @@ class DiscoveryPage {
     required this.restaurants,
     required this.radiusM,
     required this.categories,
+    required this.tags,
   });
 
   final List<NearbyRestaurant> restaurants;
   final int radiusM;
   final List<MenuCategory> categories;
+  final List<DietaryTag> tags;
 }
 
 abstract class DiscoveryRepository {
@@ -45,6 +47,10 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
         .from('categories')
         .select('id, name')
         .order('sort');
+    final tagRows = await client
+        .from('dietary_tags')
+        .select('id, name')
+        .order('sort');
     final query = filter.query.trim();
     final rows = await client.rpc<List<dynamic>>(
       'nearby_restaurants',
@@ -61,6 +67,10 @@ class SupabaseDiscoveryRepository implements DiscoveryRepository {
       categories: [
         for (final row in categoryRows)
           MenuCategory.fromJson(Map<String, dynamic>.from(row as Map)),
+      ],
+      tags: [
+        for (final row in tagRows)
+          DietaryTag.fromJson(Map<String, dynamic>.from(row as Map)),
       ],
       restaurants: [
         for (final row in rows)
@@ -80,6 +90,14 @@ class DiscoveryFilterController extends Notifier<DiscoveryFilter> {
 
   void setQuery(String query) {
     state = state.copyWith(query: query);
+  }
+
+  void apply(DiscoveryFilter filter) {
+    state = filter;
+  }
+
+  void clear() {
+    state = const DiscoveryFilter();
   }
 
   void toggleCategory(int id) {

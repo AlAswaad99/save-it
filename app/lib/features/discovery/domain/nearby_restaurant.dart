@@ -47,6 +47,23 @@ class MenuCategory {
   }
 }
 
+class DietaryTag {
+  const DietaryTag({required this.id, required this.name});
+
+  final int id;
+  final String name;
+
+  /// The stored name is "Contains nuts". The chip reads "No nuts".
+  bool get hidesNuts => name == 'Contains nuts';
+
+  factory DietaryTag.fromJson(Map<String, dynamic> json) {
+    return DietaryTag(
+      id: (json['id'] as num).toInt(),
+      name: json['name'] as String? ?? '',
+    );
+  }
+}
+
 /// Up to two initials for a restaurant that has no logo.
 String restaurantInitials(String name) {
   final parts = name

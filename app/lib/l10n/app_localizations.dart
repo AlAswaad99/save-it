@@ -1461,6 +1461,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} left'**
   String itemsLeft(int count);
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterCategory;
+
+  /// No description provided for @filterChooseOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get filterChooseOne;
+
+  /// No description provided for @filterDietary.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary'**
+  String get filterDietary;
+
+  /// No description provided for @filterChooseAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose any'**
+  String get filterChooseAny;
+
+  /// No description provided for @filterNoNuts.
+  ///
+  /// In en, this message translates to:
+  /// **'No nuts'**
+  String get filterNoNuts;
+
+  /// No description provided for @actionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get actionClear;
+
+  /// No description provided for @actionShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results ({count})'**
+  String actionShowResults(int count);
+
+  /// No description provided for @emptyNearbyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No food near you right now'**
+  String get emptyNearbyTitle;
+
+  /// No description provided for @emptyNearbyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants post surplus food each day. Check back later or try another area.'**
+  String get emptyNearbyBody;
+
+  /// No description provided for @actionChangeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Change area'**
+  String get actionChangeArea;
+
+  /// No description provided for @emptySearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No restaurants match'**
+  String get emptySearchTitle;
+
+  /// No description provided for @emptySearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, or clear your filters.'**
+  String get emptySearchBody;
+
+  /// No description provided for @actionClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get actionClearSearch;
 }
 
 class _AppLocalizationsDelegate

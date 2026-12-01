@@ -796,4 +796,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String itemsLeft(int count) {
     return '$count left';
   }
+
+  @override
+  String get filterCategory => 'Category';
+
+  @override
+  String get filterChooseOne => 'Choose one';
+
+  @override
+  String get filterDietary => 'Dietary';
+
+  @override
+  String get filterChooseAny => 'Choose any';
+
+  @override
+  String get filterNoNuts => 'No nuts';
+
+  @override
+  String get actionClear => 'Clear';
+
+  @override
+  String actionShowResults(int count) {
+    return 'Show results ($count)';
+  }
+
+  @override
+  String get emptyNearbyTitle => 'No food near you right now';
+
+  @override
+  String get emptyNearbyBody =>
+      'Restaurants post surplus food each day. Check back later or try another area.';
+
+  @override
+  String get actionChangeArea => 'Change area';
+
+  @override
+  String get emptySearchTitle => 'No restaurants match';
+
+  @override
+  String get emptySearchBody => 'Try another name, or clear your filters.';
+
+  @override
+  String get actionClearSearch => 'Clear search';
 }
