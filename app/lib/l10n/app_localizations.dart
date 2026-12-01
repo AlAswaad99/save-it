@@ -1617,6 +1617,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View basket'**
   String get viewBasket;
+
+  /// No description provided for @basketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Basket'**
+  String get basketTitle;
+
+  /// No description provided for @basketEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket is empty.'**
+  String get basketEmpty;
+
+  /// No description provided for @aedEach.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} each'**
+  String aedEach(String price);
+
+  /// No description provided for @totalToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay at the counter'**
+  String get totalToPay;
+
+  /// No description provided for @inclVat.
+  ///
+  /// In en, this message translates to:
+  /// **'incl. VAT'**
+  String get inclVat;
+
+  /// No description provided for @payAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the counter when you collect. There\'s no payment in the app.'**
+  String get payAtCounter;
+
+  /// No description provided for @activeOrderLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} active orders. Collect one before reserving again.'**
+  String activeOrderLimit(int count);
+
+  /// No description provided for @actionReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve'**
+  String get actionReserve;
+
+  /// No description provided for @actionViewOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View my orders'**
+  String get actionViewOrders;
 }
 
 class _AppLocalizationsDelegate

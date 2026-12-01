@@ -893,4 +893,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewBasket => 'View basket';
+
+  @override
+  String get basketTitle => 'Basket';
+
+  @override
+  String get basketEmpty => 'Your basket is empty.';
+
+  @override
+  String aedEach(String price) {
+    return '$price each';
+  }
+
+  @override
+  String get totalToPay => 'Total to pay at the counter';
+
+  @override
+  String get inclVat => 'incl. VAT';
+
+  @override
+  String get payAtCounter =>
+      'Pay at the counter when you collect. There\'s no payment in the app.';
+
+  @override
+  String activeOrderLimit(int count) {
+    return 'You have $count active orders. Collect one before reserving again.';
+  }
+
+  @override
+  String get actionReserve => 'Reserve';
+
+  @override
+  String get actionViewOrders => 'View my orders';
 }

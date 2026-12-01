@@ -78,6 +78,43 @@ class BasketController extends AsyncNotifier<Basket> {
     return true;
   }
 
+  Future<void> setQuantity({
+    required String listingId,
+    required int quantity,
+    required int cap,
+  }) async {
+    final current = state.value ?? await future;
+    final qty = math.min(math.max(quantity, 0), cap);
+    final lines = [
+      for (final line in current.lines)
+        if (line.listingId == listingId)
+          if (qty > 0)
+            BasketLine(
+              listingId: line.listingId,
+              qty: qty,
+              name: line.name,
+              price: line.price,
+            )
+          else
+            null
+        else
+          line,
+    ].whereType<BasketLine>().toList();
+    await save(
+      lines.isEmpty
+          ? const Basket.empty()
+          : Basket(
+              restaurantId: current.restaurantId,
+              restaurantName: current.restaurantName,
+              lines: lines,
+            ),
+    );
+  }
+
+  Future<void> remove(String listingId) {
+    return setQuantity(listingId: listingId, quantity: 0, cap: 0);
+  }
+
   Future<void> replaceWith({
     required String restaurantId,
     required String restaurantName,
