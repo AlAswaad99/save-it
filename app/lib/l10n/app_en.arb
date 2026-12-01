@@ -485,5 +485,8 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "actionReserve": "Reserve",
-  "actionViewOrders": "View my orders"
+  "actionViewOrders": "View my orders",
+  "offlineLastLoaded": "No internet connection. Showing what was last loaded.",
+  "offlineEmptyTitle": "No internet connection",
+  "offlineEmptyBody": "Check your connection and try again."
 }

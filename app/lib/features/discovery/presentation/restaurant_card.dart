@@ -4,6 +4,7 @@ import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/dubai_time.dart';
 import 'package:save_it/core/utils/money.dart';
+import 'package:save_it/core/widgets/cached_storage_image.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
@@ -40,13 +41,10 @@ class RestaurantCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     const ColoredBox(color: AppColors.skeleton),
-                    if (restaurant.logoUrl != null)
-                      Image.network(
-                        restaurant.logoUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) =>
-                            const SizedBox.shrink(),
-                      ),
+                    CachedStorageImage(
+                      bucket: 'restaurant-logos',
+                      path: restaurant.logoUrl,
+                    ),
                     Positioned(
                       top: AppSpacing.sm,
                       right: AppSpacing.sm,

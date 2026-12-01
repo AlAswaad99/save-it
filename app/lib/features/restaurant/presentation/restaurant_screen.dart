@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/dubai_time.dart';
 import 'package:save_it/core/utils/money.dart';
+import 'package:save_it/core/widgets/cached_storage_image.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
+import 'package:save_it/core/widgets/save_it_offline_banner.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/basket/presentation/basket_bar.dart';
@@ -47,7 +50,10 @@ class RestaurantScreen extends ConsumerWidget {
         ),
       );
     });
-    final data = page.asData?.value;
+    final online = ref.watch(onlineProvider).asData?.value ?? true;
+    final cached = ref.watch(restaurantCacheProvider)[restaurantId];
+    final data = page.asData?.value ??
+        (page.hasError || page.isLoading ? cached : null);
     final showBar =
         data != null &&
         basket != null &&
@@ -60,14 +66,27 @@ class RestaurantScreen extends ConsumerWidget {
               onView: () => context.push('/basket'),
             )
           : null,
-      body: page.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => SaveItErrorState(
-          title: l10n.galleryErrorTitle,
-          message: l10n.galleryErrorBody,
-          onRetry: () => ref.invalidate(restaurantPageProvider(restaurantId)),
-        ),
-        data: (data) => _Body(data: data),
+      body: Column(
+        children: [
+          if (!online && data != null)
+            SaveItOfflineBanner(message: l10n.offlineLastLoaded),
+          Expanded(
+            child: data != null
+                ? _Body(data: data)
+                : page.hasError
+                ? SaveItErrorState(
+                    title: online
+                        ? l10n.galleryErrorTitle
+                        : l10n.offlineEmptyTitle,
+                    message: online
+                        ? l10n.galleryErrorBody
+                        : l10n.offlineEmptyBody,
+                    onRetry: () =>
+                        ref.invalidate(restaurantPageProvider(restaurantId)),
+                  )
+                : const _RestaurantSkeleton(),
+          ),
+        ],
       ),
     );
   }
@@ -161,6 +180,16 @@ class _Body extends ConsumerWidget {
           ),
           pinned: true,
         ),
+        if (detail.logoUrl != null)
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 160,
+              child: CachedStorageImage(
+                bucket: 'restaurant-logos',
+                path: detail.logoUrl,
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.all(AppSpacing.md),
           sliver: SliverList(
@@ -235,11 +264,65 @@ class _ListingRow extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: onTap,
+        leading: listing.photoUrl == null
+            ? null
+            : SizedBox(
+                width: 56,
+                height: 56,
+                child: CachedStorageImage(
+                  bucket: 'listing-photos',
+                  path: listing.photoUrl,
+                ),
+              ),
         title: Text(listing.name, style: AppType.label),
         subtitle: Text(
           '${formatAedCompact(listing.price)}  ${formatAedCompact(listing.originalPrice)}',
         ),
         trailing: Text(l10n.itemsLeft(listing.available)),
+      ),
+    );
+  }
+}
+
+class _RestaurantSkeleton extends StatelessWidget {
+  const _RestaurantSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      key: Key('restaurant-skeleton'),
+      padding: EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 160,
+            width: double.infinity,
+            child: ColoredBox(color: AppColors.skeleton),
+          ),
+          SizedBox(height: AppSpacing.md),
+          _Bar(width: 200),
+          SizedBox(height: AppSpacing.xs),
+          _Bar(width: 140),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 16,
+      decoration: BoxDecoration(
+        color: AppColors.skeleton,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
     );
   }

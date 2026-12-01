@@ -1671,6 +1671,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View my orders'**
   String get actionViewOrders;
+
+  /// No description provided for @offlineLastLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Showing what was last loaded.'**
+  String get offlineLastLoaded;
+
+  /// No description provided for @offlineEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get offlineEmptyTitle;
+
+  /// No description provided for @offlineEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get offlineEmptyBody;
 }
 
 class _AppLocalizationsDelegate

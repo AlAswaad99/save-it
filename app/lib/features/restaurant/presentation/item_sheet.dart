@@ -5,6 +5,7 @@ import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/money.dart';
+import 'package:save_it/core/widgets/cached_storage_image.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/restaurant/domain/restaurant_page.dart';
 import 'package:save_it/l10n/context_l10n.dart';
@@ -91,6 +92,17 @@ class _ItemSheetState extends State<ItemSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (listing.photoUrl != null) ...[
+            SizedBox(
+              height: 160,
+              width: double.infinity,
+              child: CachedStorageImage(
+                bucket: 'listing-photos',
+                path: listing.photoUrl,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Row(
             children: [
               Expanded(child: Text(listing.name, style: AppType.title)),
