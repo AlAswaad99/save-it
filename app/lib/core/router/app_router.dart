@@ -26,6 +26,7 @@ import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
 import 'package:save_it/features/onboarding/presentation/splash_screen.dart';
 import 'package:save_it/features/onboarding/presentation/welcome_screen.dart';
 import 'package:save_it/features/orders/presentation/orders_screen.dart';
+import 'package:save_it/features/restaurant/presentation/restaurant_screen.dart';
 import 'package:save_it/features/profile/presentation/edit_profile_screen.dart';
 import 'package:save_it/features/profile/presentation/legal_screen.dart';
 import 'package:save_it/features/profile/presentation/profile_screen.dart';
@@ -129,9 +130,8 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/restaurant/:id',
-      builder: (context, state) => RoutePlaceholder(
-        screenKey: const Key('restaurant'),
-        title: _l10n(context).tabExplore,
+      builder: (context, state) => RestaurantScreen(
+        restaurantId: state.pathParameters['id'] ?? '',
       ),
     ),
     GoRoute(

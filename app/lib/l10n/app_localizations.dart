@@ -1539,6 +1539,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get actionClearSearch;
+
+  /// No description provided for @openingHoursToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours today {open} to {close}'**
+  String openingHoursToday(String open, String close);
+
+  /// No description provided for @closedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed today'**
+  String get closedToday;
+
+  /// No description provided for @pickupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup today'**
+  String get pickupToday;
+
+  /// No description provided for @directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get directions;
+
+  /// No description provided for @availableToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Available today'**
+  String get availableToday;
 }
 
 class _AppLocalizationsDelegate
