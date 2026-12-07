@@ -7,6 +7,8 @@ import 'package:save_it/features/basket/data/basket_checkout.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/basket/presentation/basket_screen.dart';
+import 'package:save_it/features/orders/data/reservation_state.dart';
+import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 
 void main() {
@@ -45,7 +47,9 @@ void main() {
     expect(find.text('AED 42.50'), findsOneWidget);
     expect(find.text('incl. VAT'), findsOneWidget);
     expect(
-      find.text("Pay at the counter when you collect. There's no payment in the app."),
+      find.text(
+        "Pay at the counter when you collect. There's no payment in the app.",
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const Key('basket-total')), findsOneWidget);
@@ -78,7 +82,9 @@ void main() {
 
     expect(find.text('AED 30'), findsWidgets);
     expect(
-      find.text('You have 2 active orders. Collect one before reserving again.'),
+      find.text(
+        'You have 2 active orders. Collect one before reserving again.',
+      ),
       findsOneWidget,
     );
     final reserve = tester.widget<SaveItButton>(
@@ -117,12 +123,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Log in or sign up to reserve.'), findsOneWidget);
   });
+
+  testWidgets(
+    'SI005 highlights the item and sets the stepper to the stock left',
+    (tester) async {
+      await _pump(
+        tester,
+        basket: const Basket(
+          restaurantId: 'olive',
+          restaurantName: 'Olive Grove Bakery',
+          lines: [
+            BasketLine(
+              listingId: 'croissant',
+              qty: 2,
+              name: 'Croissant box',
+              price: '15.00',
+            ),
+          ],
+        ),
+        checkout: const BasketCheckout(
+          pricesIncludeVat: true,
+          maxActiveOrders: 2,
+          activeOrders: 0,
+          maxUnits: 2,
+          availableByListing: {'croissant': 4},
+          signedIn: true,
+        ),
+        issue: const StockIssue(listingId: 'croissant', available: 1),
+      );
+
+      expect(find.byKey(const Key('stock-changed')), findsOneWidget);
+      expect(find.textContaining('only 1 left'), findsWidgets);
+      expect(find.byKey(const Key('stock-issue-croissant')), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      final plus = tester.widget<IconButton>(
+        find.byKey(const Key('plus-croissant')),
+      );
+      expect(plus.onPressed, isNull);
+
+      await tester.tap(find.text('Update basket'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1'), findsOneWidget);
+      expect(find.byKey(const Key('stock-issue-croissant')), findsNothing);
+      expect(find.text('Reserve'), findsOneWidget);
+    },
+  );
 }
 
 Future<void> _pump(
   WidgetTester tester, {
   required Basket basket,
   required BasketCheckout checkout,
+  StockIssue? issue,
 }) {
   final store = MemoryBasketStore()..basket = basket;
   return tester
@@ -133,6 +186,8 @@ Future<void> _pump(
             basketCheckoutSourceProvider.overrideWithValue(
               _FixedCheckout(checkout),
             ),
+            if (issue != null)
+              stockIssueProvider.overrideWith(() => _SeededIssue(issue)),
           ],
           child: MaterialApp.router(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -171,4 +226,13 @@ class _FixedCheckout implements BasketCheckoutSource {
 
   @override
   Future<BasketCheckout> load(Basket basket) async => checkout;
+}
+
+class _SeededIssue extends StockIssueController {
+  _SeededIssue(this.issue);
+
+  final StockIssue issue;
+
+  @override
+  StockIssue? build() => issue;
 }

@@ -26,6 +26,7 @@ import 'package:save_it/features/location/presentation/area_screen.dart';
 import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
 import 'package:save_it/features/onboarding/presentation/splash_screen.dart';
 import 'package:save_it/features/onboarding/presentation/welcome_screen.dart';
+import 'package:save_it/features/orders/presentation/checkout_screen.dart';
 import 'package:save_it/features/orders/presentation/orders_screen.dart';
 import 'package:save_it/features/restaurant/presentation/restaurant_screen.dart';
 import 'package:save_it/features/profile/presentation/edit_profile_screen.dart';
@@ -115,22 +116,15 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
       builder: (context, state) =>
           LegalScreen(title: _l10n(context).privacyLink),
     ),
-    GoRoute(
-      path: '/basket',
-      builder: (context, state) => const BasketScreen(),
-    ),
+    GoRoute(path: '/basket', builder: (context, state) => const BasketScreen()),
     GoRoute(
       path: '/checkout',
-      builder: (context, state) => RoutePlaceholder(
-        screenKey: const Key('checkout'),
-        title: _l10n(context).tabOrders,
-      ),
+      builder: (context, state) => const CheckoutScreen(),
     ),
     GoRoute(
       path: '/restaurant/:id',
-      builder: (context, state) => RestaurantScreen(
-        restaurantId: state.pathParameters['id'] ?? '',
-      ),
+      builder: (context, state) =>
+          RestaurantScreen(restaurantId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/orders/:id',

@@ -1672,6 +1672,90 @@ abstract class AppLocalizations {
   /// **'View my orders'**
   String get actionViewOrders;
 
+  /// No description provided for @confirmReservationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm reservation'**
+  String get confirmReservationTitle;
+
+  /// No description provided for @confirmReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm reservation'**
+  String get confirmReservation;
+
+  /// No description provided for @pickupWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup window'**
+  String get pickupWindowLabel;
+
+  /// No description provided for @itemsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsLabel;
+
+  /// No description provided for @pickupTodayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {start} to {end}'**
+  String pickupTodayRange(String start, String end);
+
+  /// No description provided for @itemTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} × {count}'**
+  String itemTimes(String name, int count);
+
+  /// No description provided for @noShowWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Please collect during the pickup window. Missed pickups count as no-shows and can pause your reservations.'**
+  String get noShowWarning;
+
+  /// No description provided for @stockChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, {name} now has only {count} left.'**
+  String stockChanged(String name, int count);
+
+  /// No description provided for @stockChangedGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, {name} is no longer available.'**
+  String stockChangedGone(String name);
+
+  /// No description provided for @nothingReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been reserved yet.'**
+  String get nothingReserved;
+
+  /// No description provided for @onlyCountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} left'**
+  String onlyCountLeft(int count);
+
+  /// No description provided for @updateBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Update basket'**
+  String get updateBasket;
+
+  /// No description provided for @reservationsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations are paused on your account because of missed pickups.'**
+  String get reservationsPaused;
+
+  /// No description provided for @reservationsPausedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations are paused on your account because of missed pickups. Contact {email}.'**
+  String reservationsPausedContact(String email);
+
   /// No description provided for @offlineLastLoaded.
   ///
   /// In en, this message translates to:

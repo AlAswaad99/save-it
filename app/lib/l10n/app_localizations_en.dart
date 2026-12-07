@@ -927,6 +927,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionViewOrders => 'View my orders';
 
   @override
+  String get confirmReservationTitle => 'Confirm reservation';
+
+  @override
+  String get confirmReservation => 'Confirm reservation';
+
+  @override
+  String get pickupWindowLabel => 'Pickup window';
+
+  @override
+  String get itemsLabel => 'Items';
+
+  @override
+  String pickupTodayRange(String start, String end) {
+    return 'Today, $start to $end';
+  }
+
+  @override
+  String itemTimes(String name, int count) {
+    return '$name × $count';
+  }
+
+  @override
+  String get noShowWarning =>
+      'Please collect during the pickup window. Missed pickups count as no-shows and can pause your reservations.';
+
+  @override
+  String stockChanged(String name, int count) {
+    return 'Sorry, $name now has only $count left.';
+  }
+
+  @override
+  String stockChangedGone(String name) {
+    return 'Sorry, $name is no longer available.';
+  }
+
+  @override
+  String get nothingReserved => 'Nothing has been reserved yet.';
+
+  @override
+  String onlyCountLeft(int count) {
+    return 'Only $count left';
+  }
+
+  @override
+  String get updateBasket => 'Update basket';
+
+  @override
+  String get reservationsPaused =>
+      'Reservations are paused on your account because of missed pickups.';
+
+  @override
+  String reservationsPausedContact(String email) {
+    return 'Reservations are paused on your account because of missed pickups. Contact $email.';
+  }
+
+  @override
   String get offlineLastLoaded =>
       'No internet connection. Showing what was last loaded.';
 
