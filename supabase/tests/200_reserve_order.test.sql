@@ -586,15 +586,30 @@ select lives_ok(
 
 -- Two committed sessions race for one item. The fixtures are inserted on
 -- their own connection because this test transaction is invisible to them.
+-- 127.0.0.1 is trust auth, so dblink ignores the password. CI runs as the
+-- non-superuser postgres role and rejects that. The server address uses
+-- password auth, which is what dblink requires.
 create extension if not exists dblink with schema extensions;
+
+alter role postgres password 'postgres';
 
 select extensions.dblink_connect(
   'race_a',
-  'host=127.0.0.1 port=5432 dbname=' || current_database() || ' user=postgres password=postgres'
+  format(
+    'hostaddr=%s port=%s dbname=%s user=postgres password=postgres',
+    inet_server_addr(),
+    inet_server_port(),
+    current_database()
+  )
 );
 select extensions.dblink_connect(
   'race_b',
-  'host=127.0.0.1 port=5432 dbname=' || current_database() || ' user=postgres password=postgres'
+  format(
+    'hostaddr=%s port=%s dbname=%s user=postgres password=postgres',
+    inet_server_addr(),
+    inet_server_port(),
+    current_database()
+  )
 );
 
 select extensions.dblink_exec(
