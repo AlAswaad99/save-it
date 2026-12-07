@@ -6,7 +6,6 @@ import 'package:save_it/core/dev/widget_gallery_screen.dart';
 import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/router/app_redirect.dart';
 import 'package:save_it/core/router/app_shell.dart';
-import 'package:save_it/core/router/route_placeholder.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
@@ -27,6 +26,7 @@ import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
 import 'package:save_it/features/onboarding/presentation/splash_screen.dart';
 import 'package:save_it/features/onboarding/presentation/welcome_screen.dart';
 import 'package:save_it/features/orders/presentation/checkout_screen.dart';
+import 'package:save_it/features/orders/presentation/order_detail_screen.dart';
 import 'package:save_it/features/orders/presentation/orders_screen.dart';
 import 'package:save_it/features/restaurant/presentation/restaurant_screen.dart';
 import 'package:save_it/features/profile/presentation/edit_profile_screen.dart';
@@ -128,10 +128,8 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/orders/:id',
-      builder: (context, state) => RoutePlaceholder(
-        screenKey: const Key('order-detail'),
-        title: _l10n(context).tabOrders,
-      ),
+      builder: (context, state) =>
+          OrderDetailScreen(orderId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/profile/edit',

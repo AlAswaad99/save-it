@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/orders/data/reservation_state.dart';
+import 'package:save_it/features/orders/domain/pickup_pass.dart';
+import 'package:save_it/features/orders/presentation/order_detail_screen.dart';
+import 'package:save_it/features/profile/data/external_links.dart';
+import 'package:save_it/l10n/app_localizations.dart';
+
+void main() {
+  test('the pickup code alphabet never uses 0, O, 1, or I', () {
+    expect(orderCodeAlphabet.contains('0'), isFalse);
+    expect(orderCodeAlphabet.contains('O'), isFalse);
+    expect(orderCodeAlphabet.contains('1'), isFalse);
+    expect(orderCodeAlphabet.contains('I'), isFalse);
+    expect(isSafeOrderCode('K7Q2MX'), isTrue);
+    expect(isSafeOrderCode('K0Q2MX'), isFalse);
+    expect(isSafeOrderCode('KOQ2MX'), isFalse);
+    expect(isSafeOrderCode('K1Q2MX'), isFalse);
+    expect(isSafeOrderCode('KIQ2MX'), isFalse);
+    expect(pickupQrPayload('K7Q2MX'), 'saveit:v1:K7Q2MX');
+    expect(spacedOrderCode('K7Q2MX'), 'K 7 Q 2 M X');
+  });
+
+  test('the countdown uses the stored window end', () {
+    final end = DateTime.utc(2026, 11, 23, 17, 30);
+    final left = windowCountdown(end, DateTime.utc(2026, 11, 23, 16, 10));
+    expect(left.closed, isFalse);
+    expect(left.hours, 1);
+    expect(left.minutes, 20);
+    expect(windowCountdown(end, end).closed, isTrue);
+  });
+
+  testWidgets('the pass QR is saveit:v1 and directions use the coordinates', (
+    tester,
+  ) async {
+    final links = MemoryExternalLinks();
+    final pass = PickupPass(
+      orderId: 'order-1',
+      code: 'K7Q2MX',
+      restaurantName: 'Olive Grove Bakery',
+      address: 'Shams Boutik',
+      latitude: 24.45,
+      longitude: 54.37,
+      windowStart: DateTime.utc(2026, 11, 23, 16),
+      windowEnd: DateTime.utc(2026, 11, 23, 17, 20),
+      items: const [
+        PassItem(name: 'Croissant box', quantity: 2, lineTotal: 30),
+      ],
+      total: 30,
+      pricesIncludeVat: true,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pickupPassesProvider.overrideWith(() => _Passes(pass)),
+          externalLinksProvider.overrideWithValue(links),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 23, 16)),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const OrderDetailScreen(orderId: 'order-1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final qr = tester.widget<PickupQrCode>(find.byType(PickupQrCode));
+    expect(qr.payload, 'saveit:v1:K7Q2MX');
+    expect(find.text('K 7 Q 2 M X'), findsOneWidget);
+    expect(find.text('Closes in 1 h 20 min'), findsOneWidget);
+
+    await tester.tap(find.text('Directions'));
+    await tester.pump();
+    expect(links.latitude, 24.45);
+    expect(links.longitude, 54.37);
+  });
+}
+
+class _Passes extends PickupPassMemory {
+  _Passes(this.pass);
+
+  final PickupPass pass;
+
+  @override
+  Map<String, PickupPass> build() => {pass.orderId: pass};
+}

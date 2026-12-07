@@ -8,6 +8,8 @@ import 'package:save_it/features/basket/domain/basket.dart';
 class BasketCheckout {
   const BasketCheckout({
     this.address,
+    this.latitude,
+    this.longitude,
     this.windowStart,
     this.windowEnd,
     required this.pricesIncludeVat,
@@ -19,6 +21,8 @@ class BasketCheckout {
   });
 
   final String? address;
+  final double? latitude;
+  final double? longitude;
   final DateTime? windowStart;
   final DateTime? windowEnd;
   final bool pricesIncludeVat;
@@ -89,6 +93,8 @@ class SupabaseBasketCheckout implements BasketCheckoutSource {
     }
     return BasketCheckout(
       address: detailMap['address'] as String?,
+      latitude: (detailMap['lat'] as num?)?.toDouble(),
+      longitude: (detailMap['lng'] as num?)?.toDouble(),
       windowStart: _time(detailMap['window_start']),
       windowEnd: _time(detailMap['window_end']),
       pricesIncludeVat: settings['prices_include_vat'] == true,
