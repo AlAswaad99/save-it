@@ -82,6 +82,57 @@ void main() {
     );
     expect(find.text('The pickup window ended at 21:00.'), findsOneWidget);
   });
+
+  testWidgets('one refresh moves a reserved order to collected', (
+    tester,
+  ) async {
+    final repository = _ChangingOrders();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appSessionProvider.overrideWith(_CustomerSession.new),
+          ordersRepositoryProvider.overrideWithValue(repository),
+          passCacheProvider.overrideWithValue(MemoryPassCache()),
+          connectivitySourceProvider.overrideWithValue(
+            const FixedConnectivity(true),
+          ),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 23, 12)),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OrdersScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('RESERVED'), findsOneWidget);
+
+    repository.showCollected = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('RESERVED'), findsNothing);
+    await tester.tap(find.text('Past'));
+    await tester.pumpAndSettle();
+    expect(find.text('COLLECTED'), findsOneWidget);
+  });
+}
+
+class _ChangingOrders implements OrdersRepository {
+  var showCollected = false;
+
+  @override
+  Future<List<CustomerOrder>> load(String scope) async {
+    if (scope == 'active') {
+      return showCollected
+          ? const []
+          : [_order(id: 'live', status: 'reserved')];
+    }
+    return showCollected
+        ? [_order(id: 'live', status: 'collected')]
+        : const [];
+  }
 }
 
 class _CustomerSession extends AppSessionController {

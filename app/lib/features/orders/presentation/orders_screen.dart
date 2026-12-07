@@ -64,12 +64,22 @@ class OrderHistory extends ConsumerStatefulWidget {
 class _OrderHistoryState extends ConsumerState<OrderHistory> {
   var _past = false;
 
+  Future<void> _reload() async {
+    ref.invalidate(customerOrdersProvider);
+    try {
+      await ref.read(customerOrdersProvider.future);
+    } catch (_) {
+      // The list shows the error itself.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final orders = ref.watch(customerOrdersProvider);
     return Column(
       children: [
+        const OrdersRefresh(),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -87,39 +97,50 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
           ),
         ),
         Expanded(
-          child: orders.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+          child: RefreshIndicator(
+            onRefresh: _reload,
+            child: orders.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  Text(l10n.ordersLoadFailed),
+                  const SizedBox(height: 160),
+                  Center(child: Text(l10n.ordersLoadFailed)),
                   const SizedBox(height: AppSpacing.sm),
-                  SaveItButton(
-                    label: l10n.retry,
-                    onPressed: () => ref.invalidate(customerOrdersProvider),
+                  Center(
+                    child: SaveItButton(
+                      label: l10n.retry,
+                      onPressed: () => ref.invalidate(customerOrdersProvider),
+                    ),
                   ),
                 ],
               ),
-            ),
-            data: (data) {
-              final rows = _past ? data.past : data.active;
-              if (rows.isEmpty) {
-                return Center(
-                  child: Text(
-                    _past ? l10n.ordersEmptyPast : l10n.ordersPlaceholder,
-                  ),
+              data: (data) {
+                final rows = _past ? data.past : data.active;
+                final now = ref.watch(clockProvider)();
+                if (rows.isEmpty) {
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      const SizedBox(height: 160),
+                      Center(
+                        child: Text(
+                          _past ? l10n.ordersEmptyPast : l10n.ordersPlaceholder,
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  children: [
+                    for (final order in rows)
+                      OrderCard(order: order, now: now, past: _past),
+                  ],
                 );
-              }
-              final now = ref.watch(clockProvider)();
-              return ListView(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                children: [
-                  for (final order in rows)
-                    OrderCard(order: order, now: now, past: _past),
-                ],
-              );
-            },
+              },
+            ),
           ),
         ),
       ],
@@ -226,6 +247,38 @@ class _StatusChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class OrdersRefresh extends ConsumerStatefulWidget {
+  const OrdersRefresh({super.key});
+
+  @override
+  ConsumerState<OrdersRefresh> createState() => _OrdersRefreshState();
+}
+
+class _OrdersRefreshState extends ConsumerState<OrdersRefresh>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(customerOrdersProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 String cancelReasonText(AppLocalizations l10n, CustomerOrder order) {
