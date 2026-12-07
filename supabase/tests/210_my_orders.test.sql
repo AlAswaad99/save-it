@@ -1,6 +1,6 @@
 -- T07.6. my_orders is customer-only and splits active from past.
 begin;
-select plan(16);
+select plan(17);
 
 create function pg_temp.orders_error(p_scope text)
 returns text
