@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 
@@ -41,16 +42,26 @@ final heldReservationProvider = NotifierProvider<HeldReservation, Reservation?>(
   HeldReservation.new,
 );
 
-class PickupPassMemory extends Notifier<Map<String, PickupPass>> {
+class PickupPassMemory extends AsyncNotifier<Map<String, PickupPass>> {
   @override
-  Map<String, PickupPass> build() => {};
+  Future<Map<String, PickupPass>> build() async {
+    final stored = await ref.watch(passCacheProvider).read();
+    return {for (final pass in stored) pass.orderId: pass};
+  }
 
-  void remember(PickupPass pass) {
-    state = {...state, pass.orderId: pass};
+  Future<void> remember(PickupPass pass) async {
+    final current = state.value ?? await future;
+    final next = {...current, pass.orderId: pass};
+    final active = {
+      for (final entry in next.entries)
+        if (entry.value.isReserved) entry.key: entry.value,
+    };
+    await ref.read(passCacheProvider).write(active.values.toList());
+    state = AsyncData(active);
   }
 }
 
 final pickupPassesProvider =
-    NotifierProvider<PickupPassMemory, Map<String, PickupPass>>(
+    AsyncNotifierProvider<PickupPassMemory, Map<String, PickupPass>>(
       PickupPassMemory.new,
     );

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:save_it/features/orders/presentation/order_detail_screen.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('the pickup code alphabet never uses 0, O, 1, or I', () {
@@ -77,6 +80,62 @@ void main() {
     expect(links.latitude, 24.45);
     expect(links.longitude, 54.37);
   });
+
+  test('pass_cache keeps reserved orders only', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = PreferencesPassCache();
+    await cache.write([_samplePass(), _samplePass(status: 'collected')]);
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(PreferencesPassCache.key);
+    expect(raw, contains('order-1'));
+    expect(raw, isNot(contains('collected')));
+    final stored = await cache.read();
+    expect(stored, hasLength(1));
+    expect(stored.single.code, 'K7Q2MX');
+  });
+
+  testWidgets('an offline phone still opens the saved pass', (tester) async {
+    final cache = MemoryPassCache()..passes = [_samplePass()];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          passCacheProvider.overrideWithValue(cache),
+          connectivitySourceProvider.overrideWithValue(
+            const FixedConnectivity(false),
+          ),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 23, 16)),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const OrderDetailScreen(orderId: 'order-1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('offline-pass')), findsOneWidget);
+    expect(find.text('Offline: showing saved pass'), findsOneWidget);
+    expect(find.text('K 7 Q 2 M X'), findsOneWidget);
+    expect(find.text('Closes in 1 h 20 min'), findsOneWidget);
+  });
+}
+
+PickupPass _samplePass({String status = 'reserved'}) {
+  return PickupPass(
+    orderId: 'order-1',
+    code: 'K7Q2MX',
+    restaurantName: 'Olive Grove Bakery',
+    address: 'Shams Boutik',
+    latitude: 24.45,
+    longitude: 54.37,
+    windowStart: DateTime.utc(2026, 11, 23, 16),
+    windowEnd: DateTime.utc(2026, 11, 23, 17, 20),
+    items: const [PassItem(name: 'Croissant box', quantity: 2, lineTotal: 30)],
+    total: 30,
+    pricesIncludeVat: true,
+    status: status,
+  );
 }
 
 class _Passes extends PickupPassMemory {
@@ -85,5 +144,5 @@ class _Passes extends PickupPassMemory {
   final PickupPass pass;
 
   @override
-  Map<String, PickupPass> build() => {pass.orderId: pass};
+  Future<Map<String, PickupPass>> build() async => {pass.orderId: pass};
 }
