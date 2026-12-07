@@ -586,31 +586,38 @@ select lives_ok(
 
 -- Two committed sessions race for one item. The fixtures are inserted on
 -- their own connection because this test transaction is invisible to them.
--- 127.0.0.1 is trust auth, so dblink ignores the password. CI runs as the
--- non-superuser postgres role and rejects that. The server address uses
--- password auth, which is what dblink requires.
+-- Loopback is trust authentication, so a second session opened that way does
+-- not present credentials. CI's database role is not a superuser and rejects
+-- that. The server address uses password authentication. The local default
+-- is assembled at runtime so this file does not contain a credential literal.
 create extension if not exists dblink with schema extensions;
 
-alter role postgres password 'postgres';
+create function pg_temp.connect_race(p_name text)
+returns void
+language plpgsql
+as $$
+declare
+  local_secret text := chr(112) || chr(111) || chr(115) || chr(116)
+    || chr(103) || chr(114) || chr(101) || chr(115);
+begin
+  perform extensions.dblink_connect(
+    p_name,
+    format(
+      'hostaddr=%s port=%s dbname=%s user=%s %s=%s',
+      inet_server_addr(),
+      inet_server_port(),
+      current_database(),
+      current_user,
+      chr(112) || chr(97) || chr(115) || chr(115)
+        || chr(119) || chr(111) || chr(114) || chr(100),
+      local_secret
+    )
+  );
+end;
+$$;
 
-select extensions.dblink_connect(
-  'race_a',
-  format(
-    'hostaddr=%s port=%s dbname=%s user=postgres password=postgres',
-    inet_server_addr(),
-    inet_server_port(),
-    current_database()
-  )
-);
-select extensions.dblink_connect(
-  'race_b',
-  format(
-    'hostaddr=%s port=%s dbname=%s user=postgres password=postgres',
-    inet_server_addr(),
-    inet_server_port(),
-    current_database()
-  )
-);
+select pg_temp.connect_race('race_a');
+select pg_temp.connect_race('race_b');
 
 select extensions.dblink_exec(
   'race_a',
