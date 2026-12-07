@@ -54,7 +54,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | Function | Arguments | Returns | Req |
 |---|---|---|---|
 | `complete_profile` | `full_name, phone, accept_terms boolean` | Fills the profile for a new customer (C-13) and queues the `welcome` email. Fails with SI051 unless `accept_terms` is true and the name and E.164 phone are present. A later call updates the name and phone and does not queue the email again. | CA-03 |
-| `reserve_order` | `restaurant_id, items jsonb [{listing_id, quantity}]` | `{order_id, code, total, window_start, window_end}`. All or nothing. Errors SI002–SI007. | CA-11, SR-06, SR-07 |
+| `reserve_order` | `restaurant_id, items jsonb [{listing_id, quantity}]` | `{order_id, code, total, window_start, window_end}`. All or nothing. Errors SI051, SI002–SI007. Authenticated customers only. | CA-11, SR-06, SR-07 |
 | `my_orders` | `scope text ('active'\|'past')` | Orders with the restaurant name, address, lat/lng, window, items, status, cancel reason | CA-14 |
 | `my_status` | — | `{status, noshow_count, warn_at, suspend_at}`, used for the C-25 and C-26 banners | CA-17, SR-04 |
 
@@ -65,7 +65,9 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 4. For each item, checks that the listing belongs to `restaurant_id` and is visible, and that `quantity` is at most `max_units_per_listing` and at most what's available.
 5. Inserts the order and its items, copying in the prices and `commission_rate`.
 6. Increases `quantity_reserved`.
-7. Queues `order_confirmed` (push and email to the customer) and `new_order` (push to the restaurant).
+7. Queues push `order_confirmed` and email `order_confirmation` to the customer, and push `new_order` to the restaurant user. Those are the template names in `06-notifications.md`.
+
+An incomplete profile (name, phone, or terms missing) is SI051, before the suspension check. SI002's detail is `{support_email}` from `app_settings`. SI003's detail is `{max}`. SI004 is `{listing_id, max}`, SI005 is `{listing_id, available}`, and SI006 is `{listing_id}`. A listing that belongs to another restaurant is SI007. Duplicate `listing_id` values in `items` are added together before those checks. `customer_name` is the first word of the profile name. `total` is the sum of the discounted line totals. `commission_amount` is `round(total * commission_rate, 2)`. The code comes from `generate_order_code` and is retried when it collides. A failed check reserves nothing and queues nothing.
 
 ## 4. Restaurant RPCs
 
