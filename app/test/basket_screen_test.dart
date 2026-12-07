@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/session/app_session.dart';
+import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
+import 'package:save_it/features/auth/data/public_settings.dart';
+import 'package:save_it/features/orders/data/customer_status.dart';
 import 'package:save_it/features/basket/data/basket_checkout.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
@@ -169,6 +173,81 @@ void main() {
       expect(find.text('Reserve'), findsOneWidget);
     },
   );
+
+  testWidgets('a suspended customer sees the pause instead of Reserve', (
+    tester,
+  ) async {
+    final store = MemoryBasketStore()
+      ..basket = const Basket(
+        restaurantId: 'olive',
+        restaurantName: 'Olive Grove Bakery',
+        lines: [
+          BasketLine(
+            listingId: 'croissant',
+            qty: 1,
+            name: 'Croissant box',
+            price: '15.00',
+          ),
+        ],
+      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appSessionProvider.overrideWith(_CustomerSession.new),
+          customerStatusRepositoryProvider.overrideWithValue(
+            const FixedCustomerStatusRepository(
+              CustomerStatus(
+                status: 'suspended',
+                noshowCount: 3,
+                warnAt: 2,
+                suspendAt: 3,
+              ),
+            ),
+          ),
+          publicSettingsProvider.overrideWithValue(
+            const FixedPublicSettings('contact@arisehub.org'),
+          ),
+          basketStoreProvider.overrideWithValue(store),
+          basketCheckoutSourceProvider.overrideWithValue(
+            const _FixedCheckout(
+              BasketCheckout(
+                address: 'Shams Boutik',
+                pricesIncludeVat: true,
+                maxActiveOrders: 2,
+                activeOrders: 0,
+                maxUnits: 2,
+                availableByListing: {'croissant': 4},
+                signedIn: true,
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: '/basket',
+            routes: [
+              GoRoute(
+                path: '/basket',
+                builder: (context, state) => const BasketScreen(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('reservations-paused')), findsOneWidget);
+    expect(find.textContaining('contact@arisehub.org'), findsOneWidget);
+    expect(find.text('Reserve'), findsNothing);
+  });
+}
+
+class _CustomerSession extends AppSessionController {
+  @override
+  AppSession build() => const AppSession.customer(profileComplete: true);
 }
 
 Future<void> _pump(

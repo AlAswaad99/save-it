@@ -577,6 +577,11 @@
   "reasonSoldOut": "Sold out",
   "reasonClosingEarly": "Closing early",
   "reasonCustomerRequest": "Customer request",
+  "missedPickups": "You've missed {count} pickups. One more and reservations will be paused.",
+  "@missedPickups": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "dismiss": "Dismiss",
   "reservationsPausedContact": "Reservations are paused on your account because of missed pickups. Contact {email}.",
   "@reservationsPausedContact": {
     "placeholders": {"email": {"type": "String"}}

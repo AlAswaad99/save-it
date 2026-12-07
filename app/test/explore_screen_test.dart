@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/session/app_session.dart';
+import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/discovery/data/discovery_repository.dart';
+import 'package:save_it/features/orders/data/customer_status.dart';
 import 'package:save_it/features/discovery/domain/discovery_filter.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/discovery/presentation/explore_screen.dart';
@@ -80,6 +83,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.calls, greaterThan(1));
   });
+
+  testWidgets('a warned customer can dismiss the no-show banner', (
+    tester,
+  ) async {
+    final store = MemoryOriginStore()
+      ..origin = SearchOrigin(
+        latitude: 24.45,
+        longitude: 54.37,
+        isGps: false,
+        fixedAt: DateTime.utc(2026, 11, 23),
+        areaName: 'Al Reem Island',
+      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          originStoreProvider.overrideWithValue(store),
+          discoveryRepositoryProvider.overrideWithValue(_FakeDiscovery()),
+          appSessionProvider.overrideWith(_CustomerSession.new),
+          customerStatusRepositoryProvider.overrideWithValue(
+            const FixedCustomerStatusRepository(
+              CustomerStatus(
+                status: 'warned',
+                noshowCount: 2,
+                warnAt: 2,
+                suspendAt: 3,
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ExploreScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "You've missed 2 pickups. One more and reservations will be paused.",
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('dismiss-noshow')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("You've missed"), findsNothing);
+    expect(find.byKey(const Key('noshow-warning-slot')), findsOneWidget);
+  });
+}
+
+class _CustomerSession extends AppSessionController {
+  @override
+  AppSession build() => const AppSession.customer(profileComplete: true);
 }
 
 class _FakeDiscovery implements DiscoveryRepository {

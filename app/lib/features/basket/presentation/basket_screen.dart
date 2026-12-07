@@ -14,6 +14,7 @@ import 'package:save_it/features/basket/data/basket_checkout.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
+import 'package:save_it/features/orders/data/customer_status.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/l10n/app_localizations.dart';
@@ -60,6 +61,7 @@ class _Body extends ConsumerWidget {
     final l10n = context.l10n;
     final total = formatAedCompact(basket.total);
     final issue = ref.watch(stockIssueProvider);
+    ref.watch(customerStatusProvider);
     final paused = ref.watch(reservationPauseProvider);
     final window = checkout.windowStart != null && checkout.windowEnd != null
         ? '${formatDubaiTime(checkout.windowStart!)} to ${formatDubaiTime(checkout.windowEnd!)}'

@@ -1906,6 +1906,18 @@ abstract class AppLocalizations {
   /// **'Customer request'**
   String get reasonCustomerRequest;
 
+  /// No description provided for @missedPickups.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve missed {count} pickups. One more and reservations will be paused.'**
+  String missedPickups(int count);
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
   /// No description provided for @reservationsPausedContact.
   ///
   /// In en, this message translates to:

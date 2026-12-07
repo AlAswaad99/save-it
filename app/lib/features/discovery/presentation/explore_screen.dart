@@ -21,12 +21,10 @@ import 'package:save_it/features/location/data/device_location.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/location/domain/search_origin.dart';
 import 'package:save_it/features/location/presentation/location_sheet.dart';
+import 'package:save_it/features/orders/data/customer_status.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 const gpsRefreshAfter = Duration(minutes: 10);
-
-/// Empty until the no-show banner is wired in week 7 (C-25).
-final noshowWarningProvider = Provider<String?>((ref) => null);
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -108,7 +106,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     final l10n = context.l10n;
     final origin = ref.watch(searchOriginProvider).value;
     final discovery = ref.watch(discoveryProvider);
-    final warning = ref.watch(noshowWarningProvider);
+    final account = ref.watch(customerStatusProvider).asData?.value;
+    final dismissed = ref.watch(noShowDismissalProvider);
+    final warning = account != null && account.isWarned && !dismissed
+        ? l10n.missedPickups(account.noshowCount)
+        : null;
     final online = ref.watch(onlineProvider).asData?.value ?? true;
     ref.listen(searchOriginProvider, (previous, next) {
       if (next.hasValue && next.value == null) {
@@ -237,14 +239,37 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                   key: const Key('noshow-warning-slot'),
                   child: warning == null
                       ? const SizedBox.shrink()
-                      : Text(warning),
+                      : Material(
+                          color: AppColors.onWarning,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusMd,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(warning)),
+                                IconButton(
+                                  key: const Key('dismiss-noshow'),
+                                  tooltip: l10n.dismiss,
+                                  onPressed: () => ref
+                                      .read(noShowDismissalProvider.notifier)
+                                      .dismiss(),
+                                  icon: const Icon(Icons.close),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                 ),
                 if (page.restaurants.isEmpty)
                   filter.isOpen
-                      ? _NoMatch(onClear: () {
-                          _search.clear();
-                          ref.read(discoveryFilterProvider.notifier).clear();
-                        })
+                      ? _NoMatch(
+                          onClear: () {
+                            _search.clear();
+                            ref.read(discoveryFilterProvider.notifier).clear();
+                          },
+                        )
                       : _NothingNearby(
                           onChangeArea: () => context.push('/area'),
                         )
@@ -281,7 +306,10 @@ class _LocationBar extends StatelessWidget {
           children: [
             const CircleAvatar(
               backgroundColor: AppColors.onSuccess,
-              child: Icon(Icons.location_on_outlined, color: AppColors.primaryText),
+              child: Icon(
+                Icons.location_on_outlined,
+                color: AppColors.primaryText,
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -290,7 +318,9 @@ class _LocationBar extends StatelessWidget {
                 children: [
                   Text(
                     l10n.showingFoodNear,
-                    style: AppType.caption.copyWith(color: AppColors.textSecondary),
+                    style: AppType.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   Text(label, key: originKey, style: AppType.label),
                 ],
@@ -323,11 +353,8 @@ class _Chips extends ConsumerWidget {
           ActionChip(
             avatar: const Icon(Icons.tune, size: 18),
             label: Text(l10n.filters),
-            onPressed: () => FiltersSheet.show(
-              context,
-              categories: categories,
-              tags: tags,
-            ),
+            onPressed: () =>
+                FiltersSheet.show(context, categories: categories, tags: tags),
           ),
           for (final category in categories)
             Padding(
@@ -360,10 +387,7 @@ class _NothingNearby extends StatelessWidget {
           title: l10n.emptyNearbyTitle,
           message: l10n.emptyNearbyBody,
         ),
-        SaveItButton(
-          label: l10n.actionChangeArea,
-          onPressed: onChangeArea,
-        ),
+        SaveItButton(label: l10n.actionChangeArea, onPressed: onChangeArea),
       ],
     );
   }
