@@ -1804,6 +1804,108 @@ abstract class AppLocalizations {
   /// **'Offline: showing saved pass'**
   String get offlinePass;
 
+  /// No description provided for @ordersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ordersActive;
+
+  /// No description provided for @ordersPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get ordersPast;
+
+  /// No description provided for @ordersEmptyPast.
+  ///
+  /// In en, this message translates to:
+  /// **'No past orders.'**
+  String get ordersEmptyPast;
+
+  /// No description provided for @ordersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load orders.'**
+  String get ordersLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @todayPickupRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {start} to {end}'**
+  String todayPickupRange(String start, String end);
+
+  /// No description provided for @orderCardMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 item} other{{count} items}} · {total}'**
+  String orderCardMeta(int count, String total);
+
+  /// No description provided for @statusCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'COLLECTED'**
+  String get statusCollected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'CANCELLED'**
+  String get statusCancelled;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get statusExpired;
+
+  /// No description provided for @cancelledByRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by restaurant: {reason}'**
+  String cancelledByRestaurant(String reason);
+
+  /// No description provided for @nothingToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nothing to pay.'**
+  String get nothingToPay;
+
+  /// No description provided for @expiredNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not collected in time; counts as a no-show'**
+  String get expiredNoShow;
+
+  /// No description provided for @windowEndedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'The pickup window ended at {time}.'**
+  String windowEndedAt(String time);
+
+  /// No description provided for @reasonSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get reasonSoldOut;
+
+  /// No description provided for @reasonClosingEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing early'**
+  String get reasonClosingEarly;
+
+  /// No description provided for @reasonCustomerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer request'**
+  String get reasonCustomerRequest;
+
   /// No description provided for @reservationsPausedContact.
   ///
   /// In en, this message translates to:

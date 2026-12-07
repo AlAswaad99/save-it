@@ -1009,6 +1009,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlinePass => 'Offline: showing saved pass';
 
   @override
+  String get ordersActive => 'Active';
+
+  @override
+  String get ordersPast => 'Past';
+
+  @override
+  String get ordersEmptyPast => 'No past orders.';
+
+  @override
+  String get ordersLoadFailed => 'Couldn\'t load orders.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String todayPickupRange(String start, String end) {
+    return 'Today · $start to $end';
+  }
+
+  @override
+  String orderCardMeta(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get statusCollected => 'COLLECTED';
+
+  @override
+  String get statusCancelled => 'CANCELLED';
+
+  @override
+  String get statusExpired => 'EXPIRED';
+
+  @override
+  String cancelledByRestaurant(String reason) {
+    return 'Cancelled by restaurant: $reason';
+  }
+
+  @override
+  String get nothingToPay => 'There\'s nothing to pay.';
+
+  @override
+  String get expiredNoShow => 'Not collected in time; counts as a no-show';
+
+  @override
+  String windowEndedAt(String time) {
+    return 'The pickup window ended at $time.';
+  }
+
+  @override
+  String get reasonSoldOut => 'Sold out';
+
+  @override
+  String get reasonClosingEarly => 'Closing early';
+
+  @override
+  String get reasonCustomerRequest => 'Customer request';
+
+  @override
   String reservationsPausedContact(String email) {
     return 'Reservations are paused on your account because of missed pickups. Contact $email.';
   }
