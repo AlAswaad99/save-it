@@ -1082,6 +1082,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dismiss => 'Dismiss';
 
   @override
+  String get reservationConfirmed => 'Reservation confirmed';
+
+  @override
+  String get remindBeforePickup => 'Get reminded before pickup';
+
+  @override
+  String get reminderBody =>
+      'We\'ll remind you 30 min before your pickup window closes, and tell you if your order changes.';
+
+  @override
+  String get allowNotifications => 'Allow';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
   String reservationsPausedContact(String email) {
     return 'Reservations are paused on your account because of missed pickups. Contact $email.';
   }
