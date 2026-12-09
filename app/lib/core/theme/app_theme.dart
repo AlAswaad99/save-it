@@ -35,7 +35,7 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: Colors.transparent,
     textTheme:
         const TextTheme(
           displaySmall: AppType.display,
@@ -51,7 +51,8 @@ ThemeData buildAppTheme() {
           displayColor: AppColors.textPrimary,
         ),
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -118,6 +119,10 @@ ThemeData buildAppTheme() {
       errorBorder: outline(AppColors.error),
       focusedErrorBorder: outline(AppColors.error, width: 2),
       disabledBorder: outline(AppColors.disabled),
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: AppColors.surface),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.surface,
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,

@@ -85,6 +85,7 @@ flutter:
   assets:
     - assets/brand/La Logo.png
     - assets/onboarding/
+    - assets/pattern/pattern-tile-terracotta.png
   fonts:
     - family: Titillium Web
       fonts:
