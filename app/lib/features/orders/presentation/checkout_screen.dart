@@ -16,6 +16,7 @@ import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
 import 'package:save_it/features/orders/data/reserve_gateway.dart';
+import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
@@ -47,6 +48,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
     switch (outcome) {
       case ReserveSuccess(:final reservation):
+        final loaded = ref.read(basketCheckoutProvider).asData?.value;
+        if (loaded != null) {
+          ref
+              .read(pickupPassesProvider.notifier)
+              .remember(
+                PickupPass.fromBasket(
+                  reservation: reservation,
+                  basket: basket,
+                  checkout: loaded,
+                ),
+              );
+        }
         ref.read(heldReservationProvider.notifier).save(reservation);
         ref.read(stockIssueProvider.notifier).clear();
         await ref.read(basketProvider.notifier).save(const Basket.empty());

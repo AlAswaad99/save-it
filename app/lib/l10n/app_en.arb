@@ -523,6 +523,25 @@
   },
   "updateBasket": "Update basket",
   "reservationsPaused": "Reservations are paused on your account because of missed pickups.",
+  "pickupPassTitle": "Pickup pass",
+  "orderDetailsTitle": "Order details",
+  "statusReserved": "RESERVED",
+  "showCode": "Show the QR code or tell staff this code",
+  "directions": "Directions",
+  "toPayAtCounter": "To pay at the counter",
+  "closesInHours": "Closes in {hours} h {minutes} min",
+  "@closesInHours": {
+    "placeholders": {
+      "hours": {"type": "int"},
+      "minutes": {"type": "int"}
+    }
+  },
+  "closesInMinutes": "Closes in {minutes} min",
+  "@closesInMinutes": {
+    "placeholders": {"minutes": {"type": "int"}}
+  },
+  "windowClosed": "Closed",
+  "offlinePass": "Offline: showing saved pass",
   "reservationsPausedContact": "Reservations are paused on your account because of missed pickups. Contact {email}.",
   "@reservationsPausedContact": {
     "placeholders": {"email": {"type": "String"}}

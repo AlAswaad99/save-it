@@ -1750,6 +1750,60 @@ abstract class AppLocalizations {
   /// **'Reservations are paused on your account because of missed pickups.'**
   String get reservationsPaused;
 
+  /// No description provided for @pickupPassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup pass'**
+  String get pickupPassTitle;
+
+  /// No description provided for @orderDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order details'**
+  String get orderDetailsTitle;
+
+  /// No description provided for @statusReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'RESERVED'**
+  String get statusReserved;
+
+  /// No description provided for @showCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the QR code or tell staff this code'**
+  String get showCode;
+
+  /// No description provided for @toPayAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay at the counter'**
+  String get toPayAtCounter;
+
+  /// No description provided for @closesInHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes in {hours} h {minutes} min'**
+  String closesInHours(int hours, int minutes);
+
+  /// No description provided for @closesInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes in {minutes} min'**
+  String closesInMinutes(int minutes);
+
+  /// No description provided for @windowClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get windowClosed;
+
+  /// No description provided for @offlinePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing saved pass'**
+  String get offlinePass;
+
   /// No description provided for @reservationsPausedContact.
   ///
   /// In en, this message translates to:

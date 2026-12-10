@@ -978,6 +978,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reservations are paused on your account because of missed pickups.';
 
   @override
+  String get pickupPassTitle => 'Pickup pass';
+
+  @override
+  String get orderDetailsTitle => 'Order details';
+
+  @override
+  String get statusReserved => 'RESERVED';
+
+  @override
+  String get showCode => 'Show the QR code or tell staff this code';
+
+  @override
+  String get toPayAtCounter => 'To pay at the counter';
+
+  @override
+  String closesInHours(int hours, int minutes) {
+    return 'Closes in $hours h $minutes min';
+  }
+
+  @override
+  String closesInMinutes(int minutes) {
+    return 'Closes in $minutes min';
+  }
+
+  @override
+  String get windowClosed => 'Closed';
+
+  @override
+  String get offlinePass => 'Offline: showing saved pass';
+
+  @override
   String reservationsPausedContact(String email) {
     return 'Reservations are paused on your account because of missed pickups. Contact $email.';
   }

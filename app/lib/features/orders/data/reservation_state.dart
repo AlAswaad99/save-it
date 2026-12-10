@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 
 class StockIssueController extends Notifier<StockIssue?> {
@@ -39,3 +40,17 @@ class HeldReservation extends Notifier<Reservation?> {
 final heldReservationProvider = NotifierProvider<HeldReservation, Reservation?>(
   HeldReservation.new,
 );
+
+class PickupPassMemory extends Notifier<Map<String, PickupPass>> {
+  @override
+  Map<String, PickupPass> build() => {};
+
+  void remember(PickupPass pass) {
+    state = {...state, pass.orderId: pass};
+  }
+}
+
+final pickupPassesProvider =
+    NotifierProvider<PickupPassMemory, Map<String, PickupPass>>(
+      PickupPassMemory.new,
+    );
