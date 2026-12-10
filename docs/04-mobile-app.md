@@ -131,7 +131,7 @@ Screens never call Supabase directly.
 - **Business login (BM-01):** the code is sent with sign-up disabled. A customer email is signed out after the code and does not stay in Business mode. The first restaurant login stays on `/business/terms` until `accept_restaurant_terms`. The terms page stays empty until Arise sends the document.
 - **Session (CA-04):** Supabase refreshes tokens automatically. The 30-day inactivity timeout is configured in Supabase Auth (Pro). When the session expires, the app returns to the guest state and keeps the basket.
 - **Push (CA-15, BM-07):**
-  - Ask for permission after the first reservation (C-18). Restaurants are asked at first login.
+  - Ask for permission after the first reservation (C-18). The choice is remembered in `shared_preferences` as `notification_prompt_seen`, so the prompt is not shown again. Allow saves the FCM token. Not now does not ask the operating system. Restaurants are asked at first login.
   - Save the FCM token with `device_tokens`; delete it on logout.
   - While the app is open, show notifications with `flutter_local_notifications`.
   - Tapping a notification opens the screen named in its data payload: `{route: "/orders/<id>"}` or `{route: "/business/orders/<id>"}`.

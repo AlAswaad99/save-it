@@ -22,6 +22,18 @@ void main() {
     });
   });
 
+  test('PostGIS hex point parses longitude then latitude', () {
+    final area = Area.fromJson({
+      'id': 20,
+      'name': 'Corniche',
+      'sort': 20,
+      'location': '0101000020E61000008F368E588B2B4B401A170E8464793840',
+    });
+
+    expect(area.location.longitude, closeTo(54.34019, 0.00001));
+    expect(area.location.latitude, closeTo(24.47419, 0.00001));
+  });
+
   test('WKT point parses longitude then latitude', () {
     final point = geoPointFromJson('POINT(54.34019 24.47419)');
     expect(point, const GeoPoint(latitude: 24.47419, longitude: 54.34019));

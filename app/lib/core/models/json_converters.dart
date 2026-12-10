@@ -1,4 +1,6 @@
-/// A point stored as PostGIS geography and returned as GeoJSON or WKT.
+import 'dart:typed_data';
+
+/// A point stored as PostGIS geography and returned as GeoJSON, WKT, or EWKB hex.
 class GeoPoint {
   const GeoPoint({required this.latitude, required this.longitude});
 
@@ -16,7 +18,7 @@ class GeoPoint {
   int get hashCode => Object.hash(latitude, longitude);
 }
 
-/// Reads a GeoJSON Point, `{lat, lng}`, or `POINT(lng lat)`.
+/// Reads a GeoJSON Point, `{lat, lng}`, `POINT(lng lat)`, or PostGIS EWKB hex.
 GeoPoint? geoPointFromJson(Object? json) {
   if (json == null) {
     return null;
@@ -50,8 +52,44 @@ GeoPoint? geoPointFromJson(Object? json) {
         latitude: double.parse(match.group(2)!),
       );
     }
+    return _ewkbPoint(json);
   }
   return null;
+}
+
+/// Little-endian or big-endian EWKB Point, with or without an SRID.
+GeoPoint? _ewkbPoint(String hex) {
+  final cleaned = hex.replaceAll(RegExp(r'\s'), '');
+  if (cleaned.length < 42 ||
+      cleaned.length.isOdd ||
+      !RegExp(r'^[0-9A-Fa-f]+$').hasMatch(cleaned)) {
+    return null;
+  }
+  final bytes = Uint8List(cleaned.length ~/ 2);
+  for (var i = 0; i < bytes.length; i++) {
+    bytes[i] = int.parse(cleaned.substring(i * 2, i * 2 + 2), radix: 16);
+  }
+  final endian = switch (bytes[0]) {
+    0 => Endian.big,
+    1 => Endian.little,
+    _ => null,
+  };
+  if (endian == null || bytes.length < 21) {
+    return null;
+  }
+  final data = ByteData.sublistView(bytes);
+  final type = data.getUint32(1, endian);
+  if ((type & 0xff) != 1) {
+    return null;
+  }
+  final offset = (type & 0x20000000) != 0 ? 9 : 5;
+  if (bytes.length < offset + 16) {
+    return null;
+  }
+  return GeoPoint(
+    longitude: data.getFloat64(offset, endian),
+    latitude: data.getFloat64(offset + 8, endian),
+  );
 }
 
 Object? geoPointToJson(GeoPoint? point) {

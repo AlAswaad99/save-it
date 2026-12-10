@@ -582,6 +582,11 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "dismiss": "Dismiss",
+  "reservationConfirmed": "Reservation confirmed",
+  "remindBeforePickup": "Get reminded before pickup",
+  "reminderBody": "We'll remind you 30 min before your pickup window closes, and tell you if your order changes.",
+  "allowNotifications": "Allow",
+  "notNow": "Not now",
   "reservationsPausedContact": "Reservations are paused on your account because of missed pickups. Contact {email}.",
   "@reservationsPausedContact": {
     "placeholders": {"email": {"type": "String"}}

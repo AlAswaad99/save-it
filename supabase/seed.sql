@@ -1,6 +1,9 @@
 -- T03.7. Sample data for the dev project. Run this by hand. It is not loaded by CI.
 -- npx supabase db query --remote=oswcdirurugdiespwqcp --yes -f supabase/seed.sql
 -- Re-running it updates the same rows. It does not touch restaurants outside this set.
+-- Logos and listing photos are the design sample images. Upload them first:
+-- bash supabase/upload-seed-photos.sh
+-- Those files stay in dev Storage. They are not bundled in the app.
 --
 -- Dev password for every sample user: SaveIt-dev-1
 -- Emails end in @saveit.test so they cannot receive real mail.
@@ -147,7 +150,7 @@ from (
 where profile.id = sample.id;
 
 insert into public.restaurants (
-  id, user_id, name, address, location, phone, login_email, area_id, status, terms_accepted_at
+  id, user_id, name, address, location, phone, login_email, area_id, status, terms_accepted_at, logo_path
 )
 select
   sample.id,
@@ -159,7 +162,8 @@ select
   sample.login_email,
   sample.area_id,
   'active',
-  now()
+  now(),
+  sample.id::text || '.jpg'
 from (
   values
     ('b0000000-0000-4000-8000-000000000011'::uuid, 'a0000000-0000-4000-8000-000000000011'::uuid, 'Corniche Kitchen', 'Corniche Road', '+971500000011', 'corniche.dev@saveit.test', 20::smallint),
@@ -180,7 +184,8 @@ set
   phone = excluded.phone,
   login_email = excluded.login_email,
   area_id = excluded.area_id,
-  status = excluded.status;
+  status = excluded.status,
+  logo_path = excluded.logo_path;
 
 insert into public.opening_hours (restaurant_id, weekday, opens_at, closes_at, is_closed)
 select restaurant.id, weekday.day, time '10:00', time '22:00', false
@@ -236,7 +241,7 @@ select
   sample.original_price,
   sample.discounted_price,
   4,
-  null,
+  sample.restaurant_id::text || '/' || sample.id::text || '.jpg',
   'live'
 from (
   values
@@ -266,7 +271,8 @@ set
   original_price = excluded.original_price,
   discounted_price = excluded.discounted_price,
   quantity = greatest(excluded.quantity, public.listings.quantity_reserved),
-  status = excluded.status;
+  status = excluded.status,
+  photo_path = excluded.photo_path;
 
 insert into public.listing_tags (listing_id, tag_id)
 select sample.listing_id, tag.id

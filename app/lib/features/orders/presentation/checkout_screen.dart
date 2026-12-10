@@ -17,6 +17,7 @@ import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
 import 'package:save_it/features/orders/data/reserve_gateway.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
+import 'package:save_it/features/orders/presentation/notification_prompt_dialog.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
@@ -63,6 +64,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ref.read(heldReservationProvider.notifier).save(reservation);
         ref.read(stockIssueProvider.notifier).clear();
         await ref.read(basketProvider.notifier).save(const Basket.empty());
+        if (!mounted) {
+          return;
+        }
+        await offerReservationNotifications(context: context, ref: ref);
         if (!mounted) {
           return;
         }

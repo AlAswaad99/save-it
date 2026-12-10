@@ -93,6 +93,7 @@ The fallback list of Abu Dhabi areas for customers who don't share their locatio
 | area_id | smallint | references `areas`; used for admin search and filtering (AD-02) |
 | status | restaurant_status | |
 | terms_accepted_at | timestamptz | set at first login (BM-01) |
+| cancellation_lifted_at | timestamptz null | set when an admin lifts a pause. Restaurant cancellations before this time do not count (BR-20) |
 | created_at, updated_at | timestamptz | |
 
 ### opening_hours
@@ -148,8 +149,8 @@ The window can be edited during the day. If orders exist, `ends_at` can only mov
 | pickup_window_id | uuid | |
 | status | order_status | |
 | total | numeric(10,2) | sum of the line totals |
-| commission_rate | numeric(5,4) | copied from `app_settings` when the order is created |
-| commission_amount | numeric(10,2) | `round(total * rate, 2)`; the total is the discounted amount the customer pays (Q-01) |
+| commission_rate | numeric(5,4) | copied from `app_settings` when the order is created. The monthly report uses this rate (BR-21) |
+| commission_amount | numeric(10,2) | kept on the row. The invoice does not add these up. See BR-21 |
 | cancel_reason | cancel_reason null | |
 | cancel_note | text null | required when the reason is `other` |
 | cancelled_by | uuid null | |
@@ -172,6 +173,7 @@ Key-value configuration, seeded from the signed Business Rules Sheet. There is n
 | reminder_minutes | `30` | BR-07. Before the window ends |
 | noshow_warn_count, noshow_warn_period_days | `2`, `7` | BR-08. "One week" is a rolling 7 days |
 | noshow_suspend_count, noshow_suspend_period_days | `3`, `30` | BR-09 |
+| restaurant_cancel_warn_count, restaurant_cancel_suspend_count, restaurant_cancel_period_days | `3`, `5`, `30` | BR-20. Rolling days. Warn at 3, pause at 5 |
 | search_radius_m | `10000` | CA-02. Not in the answer sheet; unchanged |
 | support_email | `"contact@arisehub.org"` | BR-19 |
 | prices_include_vat | `true` | Q-02. The app shows "incl. VAT" |
@@ -245,6 +247,8 @@ Every policy has a pgTAP test in `supabase/tests/rls_*.test.sql` (see 08-testing
 - **Suspension:** if at least `noshow_suspend_count` expired inside `noshow_suspend_period_days`, the status becomes `suspended`.
 
 Lifting a suspension (AD-04) sets `suspension_lifted_at = now()` and the status to `active`. A suspension stays until an admin lifts it (BR-10). It does not end by itself after a week.
+
+`cancel_order` counts the restaurant's cancellations after `cancellation_lifted_at` and inside `restaurant_cancel_period_days`. The count includes a cancel by an admin. It does not include an expiry. At `restaurant_cancel_warn_count` the restaurant is still active and Today shows a warning. At `restaurant_cancel_suspend_count` `cancel_order` sets `restaurants.status` to `suspended`. The warning clears itself when the count falls below the warn threshold. The pause does not. Lifting the pause (`admin_set_restaurant_status` to `active`) sets `cancellation_lifted_at`, so cancellations made while paused do not count again.
 
 ## 7. Storage buckets
 

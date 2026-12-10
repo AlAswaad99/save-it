@@ -34,7 +34,7 @@ admin/
 | Restaurants | `restaurants` table (admin RLS) | Search by name, area or login email; status filter; pagination of 25 |
 | New / edit restaurant | `admin-create-restaurant` Edge Function, or a table update for edits | Name, logo upload to `restaurant-logos`, area dropdown, address search and map pin, opening hours (7 rows, each with a Closed toggle), manager email (the login), manager phone, status. BR-13 documents (trade licence, Emirates ID, ADAFSA permit, and the rest of that list) are checked offline. The admin does not upload them |
 | Orders | `admin_search_orders` | Filters for date range, restaurant and status. The side panel shows the timeline and a Cancel button that calls `cancel_order` with a reason. |
-| Export | `/api/export/orders` | Streams CSV with the columns: order code, date, restaurant, items, quantities, total, commission, status |
+| Export | `/api/export/orders` | Streams CSV with the columns: order code, date, restaurant, items, quantities, total, status. Commission is not a column on each order. It is calculated once on the monthly payout report (BR-21) |
 | Customers | `admin_search_customers` | Shows the no-show count and status. Suspend and lift go through `admin_set_customer_status`. |
 | Admins | `profiles where role = admin` | Add uses `admin-create-admin`; row actions Deactivate and Reset password (`admin-reset-password`), hidden on your own row |
 

@@ -6,6 +6,7 @@ import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/log/shake_log.dart';
 import 'package:save_it/core/router/app_router.dart';
 import 'package:save_it/core/theme/app_theme.dart';
+import 'package:save_it/core/theme/doodle_background.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
@@ -30,6 +31,8 @@ class SaveItApp extends ConsumerWidget {
         onGenerateTitle: (context) => context.l10n.appTitle,
         routerConfig: router,
         theme: buildAppTheme(),
+        builder: (context, child) =>
+            DoodleBackground(child: child ?? const SizedBox.shrink()),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),

@@ -18,7 +18,7 @@
 | [x] | T07.6 | Claude Code | `my_orders`, Orders tabs, order details variants (C-20, C-21) | CA-14 | Cancelled shows the reason; expired shows the no-show note |
 | [x] | T07.7 | Claude Code | Refresh order status on resume and pull-to-refresh | CA-14 | Status updates within one refresh |
 | [x] | T07.8 | Claude Code | `my_status`, no-show warning banner and suspended state (C-25, C-26) | CA-17, SR-04 | Suspended customer sees the message instead of Reserve |
-| [ ] | T07.9 | Claude Code | Notification permission after the first reservation (C-18); token saved | CA-15 | Token stored in `device_tokens` |
+| [x] | T07.9 | Claude Code | Notification permission after the first reservation (C-18); token saved | CA-15 | Token stored in `device_tokens` |
 
 ## Friday update to Miss Reid
 

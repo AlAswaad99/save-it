@@ -1918,6 +1918,36 @@ abstract class AppLocalizations {
   /// **'Dismiss'**
   String get dismiss;
 
+  /// No description provided for @reservationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation confirmed'**
+  String get reservationConfirmed;
+
+  /// No description provided for @remindBeforePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Get reminded before pickup'**
+  String get remindBeforePickup;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll remind you 30 min before your pickup window closes, and tell you if your order changes.'**
+  String get reminderBody;
+
+  /// No description provided for @allowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowNotifications;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
   /// No description provided for @reservationsPausedContact.
   ///
   /// In en, this message translates to:

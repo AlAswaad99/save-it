@@ -7,6 +7,8 @@ import 'package:save_it/features/basket/data/basket_checkout.dart';
 import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/basket/presentation/basket_screen.dart';
+import 'package:save_it/features/orders/data/notification_prompt.dart';
+import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:save_it/features/orders/data/reserve_gateway.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
@@ -89,6 +91,159 @@ void main() {
     expect(find.byKey(const Key('stock-changed')), findsOneWidget);
     expect(find.byKey(const Key('stock-issue-croissant')), findsOneWidget);
   });
+
+  testWidgets('Allow stores the notification token once', (tester) async {
+    final prompts = MemoryNotificationPrompt();
+    final push = _Push();
+    final tokens = MemoryDeviceTokenStore();
+    await _pumpCheckout(
+      tester,
+      prompts: prompts,
+      push: push,
+      tokens: tokens,
+      userId: 'user-1',
+    );
+
+    await tester.ensureVisible(
+      find.widgetWithText(SaveItButton, 'Confirm reservation'),
+    );
+    await tester.tap(find.widgetWithText(SaveItButton, 'Confirm reservation'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reservation confirmed'), findsOneWidget);
+    await tester.tap(find.widgetWithText(SaveItButton, 'Allow'));
+    await tester.pumpAndSettle();
+
+    expect(push.asked, isTrue);
+    expect(tokens.userId, 'user-1');
+    expect(tokens.token, 'fcm-1');
+    expect(tokens.platform, 'android');
+    expect(prompts.seen, isTrue);
+    expect(find.byKey(const Key('order-detail')), findsOneWidget);
+  });
+
+  testWidgets('Not now does not ask for a token', (tester) async {
+    final prompts = MemoryNotificationPrompt();
+    final push = _Push();
+    final tokens = MemoryDeviceTokenStore();
+    await _pumpCheckout(
+      tester,
+      prompts: prompts,
+      push: push,
+      tokens: tokens,
+      userId: 'user-1',
+    );
+
+    await tester.ensureVisible(
+      find.widgetWithText(SaveItButton, 'Confirm reservation'),
+    );
+    await tester.tap(find.widgetWithText(SaveItButton, 'Confirm reservation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(SaveItButton, 'Not now'));
+    await tester.pumpAndSettle();
+
+    expect(push.asked, isFalse);
+    expect(tokens.token, isNull);
+    expect(prompts.seen, isTrue);
+  });
+}
+
+Future<void> _pumpCheckout(
+  WidgetTester tester, {
+  required MemoryNotificationPrompt prompts,
+  required _Push push,
+  required MemoryDeviceTokenStore tokens,
+  required String userId,
+}) async {
+  final store = MemoryBasketStore()
+    ..basket = const Basket(
+      restaurantId: 'olive',
+      restaurantName: 'Olive Grove Bakery',
+      lines: [
+        BasketLine(
+          listingId: 'croissant',
+          qty: 1,
+          name: 'Croissant box',
+          price: '15.00',
+        ),
+      ],
+    );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        basketStoreProvider.overrideWithValue(store),
+        passCacheProvider.overrideWithValue(MemoryPassCache()),
+        notificationPromptStoreProvider.overrideWithValue(prompts),
+        pushClientProvider.overrideWithValue(push),
+        deviceTokenStoreProvider.overrideWithValue(tokens),
+        accountIdProvider.overrideWithValue(FixedAccountId(userId)),
+        basketCheckoutSourceProvider.overrideWithValue(
+          const _FixedCheckout(
+            BasketCheckout(
+              address: 'Shams Boutik',
+              windowStart: null,
+              windowEnd: null,
+              pricesIncludeVat: true,
+              maxActiveOrders: 2,
+              activeOrders: 0,
+              maxUnits: 2,
+              availableByListing: {'croissant': 4},
+              signedIn: true,
+            ),
+          ),
+        ),
+        reserveGatewayProvider.overrideWithValue(_Reserved()),
+      ],
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          initialLocation: '/checkout',
+          routes: [
+            GoRoute(
+              path: '/checkout',
+              builder: (context, state) => const CheckoutScreen(),
+            ),
+            GoRoute(
+              path: '/orders/:id',
+              builder: (context, state) =>
+                  const SizedBox(key: Key('order-detail')),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _Push implements PushClient {
+  var asked = false;
+
+  @override
+  Future<bool> requestPermission() async {
+    asked = true;
+    return true;
+  }
+
+  @override
+  Future<String?> token() async => 'fcm-1';
+}
+
+class _Reserved implements ReserveGateway {
+  @override
+  Future<Reservation> reserve({
+    required String restaurantId,
+    required List<BasketLine> lines,
+  }) async {
+    return Reservation(
+      orderId: 'order-1',
+      code: 'K7Q2MX',
+      total: 15,
+      windowStart: DateTime.utc(2026, 11, 23, 12),
+      windowEnd: DateTime.utc(2026, 11, 23, 17),
+    );
+  }
 }
 
 class _FixedCheckout implements BasketCheckoutSource {

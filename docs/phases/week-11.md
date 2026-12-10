@@ -10,7 +10,7 @@
 
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
-| [ ] | T11.1 | Claude Code | `payout_summary` and `payout-report` (PDF and CSV) | BM-11 | Totals match a manual sum of seeded orders |
+| [ ] | T11.1 | Claude Code | `payout_summary` and `payout-report` (PDF and CSV), using BR-21 | BM-11, BR-21 | Collected orders for the Asia/Dubai month only. Commission is one rounding of `sum(total * commission_rate)`, not a sum of per-order amounts. Due is sales minus that commission. A test with two rates in one month matches that single rounding |
 | [ ] | T11.2 | Claude Code | Reports screen with share or download (B-15); restaurant account screen, logout returns to the customer app as a guest (B-16) | BM-11, BM-01 | PDF opens on Android and iPhone |
 | [ ] | T11.3 | Claude Code | Accessibility pass: text scaling, contrast, semantics labels | NF-09 | Checklist in `08-testing.md` §5 passes |
 | [ ] | T11.4 | Claude Code | Performance pass on dev: query plans, image sizes, cold start; load test of 200 users | NF-03, NF-04 | NF-03 targets met |

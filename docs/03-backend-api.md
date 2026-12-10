@@ -78,13 +78,13 @@ An incomplete profile (name, phone, or terms missing) is SI051, before the suspe
 | `pickup_window_context` | — | `{date, opens, closes, is_closed, earliest, latest, starts_at, ends_at}` for the window screen. Times are `HH:MM` in Asia/Dubai. `earliest` and `latest` come from `app_settings`. SI001 unless the caller is a restaurant. | BM-02 |
 | `listing_rules` | — | `{min_discount, date}`. `min_discount` comes from `app_settings`. `date` is `app_today()`. SI001 unless the caller is a restaurant. | SR-01 |
 | `my_listings` | — | Today's listings for the caller, excluding `removed`. Each row includes `badge`: `draft`, `live` (`listing_is_visible`), `sold_out` (nothing left, even if the listing would otherwise be hidden), or `hidden`. | BM-05, BM-06 |
-| `today_summary` | — | `{status, support_email, date, window, live_listings, items_left, reserved, collected}`. `support_email` comes from `app_settings`. `date` is `app_today()`. `window` is null until one is set. Live counts are today's `live` listings only. Reserved and collected count today's window, not earlier days. | B-03 |
+| `today_summary` | — | `{status, support_email, cancellation_warning, date, window, live_listings, items_left, reserved, collected}`. `support_email` comes from `app_settings`. `cancellation_warning` is true when the restaurant is active and its cancellation count is at the warn threshold and below the pause threshold (BR-20). `date` is `app_today()`. `window` is null until one is set. Live counts are today's `live` listings only. Reserved and collected count today's window, not earlier days. | B-03 |
 | `copy_yesterday_listings` | — | Copies yesterday's `live` listings into today as drafts (`name`, category, prices, quantity, photo, tags, `copied_from_id`; `quantity_reserved` 0). Returns today's draft copies. A row already copied today, including one later published or removed, is skipped. SI013 while suspended. | BM-04 |
 | `publish_listings` | `listing_ids uuid[]` | Sets them to `live`. Requires today's window to be set. SI013 while suspended. | BM-03, BM-04, BM-12 |
 | `restaurant_orders` | `status order_status null` | Today's orders, newest first, with customer first name and items | BM-08 |
 | `confirm_pickup` | `code text` | `{order_id, customer_name, items, total}`. Errors SI030–SI034 (SI034 = Too early). Works while the restaurant is suspended. | BM-09, BM-12 |
-| `cancel_order` | `order_id, reason, note null` | Restaurants and admins. Returns stock if the window is still open, then queues `order_cancelled` (push and email). | BM-10, SR-05, AD-04 |
-| `payout_summary` | `month date` | `{orders, sales, commission, due}` plus the rows. Restaurants see only their own; admins can pass `restaurant_id`. | BM-11 |
+| `cancel_order` | `order_id, reason, note null` | Restaurants and admins. Returns stock if the window is still open, then queues `order_cancelled` (push and email). A paused restaurant can still cancel a reserved order. The call then applies BR-20. | BM-10, SR-05, AD-04, BR-20 |
+| `payout_summary` | `month date` | `{orders, sales, commission, due}` plus the rows. Collected orders only, by `collected_at` in Asia/Dubai. `sales` is the sum of totals. `commission` is `round(sum(total * commission_rate), 2)` once for the month. `due` is sales minus commission. Restaurants see only their own; admins can pass `restaurant_id`. | BM-11, BR-21 |
 
 **`set_pickup_window`** writes one window for `app_today()` in Asia/Dubai. The arguments are times on that day. SI011 when the end is not later than the start, because the window would leave today. SI010 when the restaurant is closed today, or the window is outside today's opening hours or outside `pickup_earliest` and `pickup_latest`. When closing is after midnight, the window still has to end on today, so the latest bound is `pickup_latest`. The detail is `{opens, closes, earliest, latest}`. When orders already use today's window, the end can only move later, and the start can change only before the window has started (SI012). With no orders, both times can change. A second call on the same day updates that row.
 
@@ -97,7 +97,7 @@ Listings are created and edited directly on the `listings` table under RLS. A tr
 | Function | Arguments | Req |
 |---|---|---|
 | `admin_set_customer_status` | `user_id, action ('suspend'\|'lift')` | AD-04, SR-04 |
-| `admin_set_restaurant_status` | `restaurant_id, status` | AD-02 |
+| `admin_set_restaurant_status` | `restaurant_id, status` | AD-02. Setting `active` also sets `cancellation_lifted_at` (BR-20) |
 | `admin_search_orders` | `q, date_from, date_to, restaurant_id, status, page` | AD-04 |
 | `admin_search_customers` | `q, status, page` | AD-04 |
 | `admin_export_orders` | `date_from, date_to, restaurant_id null` → rows for CSV | AD-05 |
