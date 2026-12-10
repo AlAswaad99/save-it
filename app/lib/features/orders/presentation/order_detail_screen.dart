@@ -44,12 +44,17 @@ class OrderDetailScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: _body(
-        l10n: l10n,
-        orders: orders,
-        server: server,
-        pass: pass,
-        online: online,
+      body: Stack(
+        children: [
+          const OrdersRefresh(),
+          _body(
+            l10n: l10n,
+            orders: orders,
+            server: server,
+            pass: pass,
+            online: online,
+          ),
+        ],
       ),
     );
   }
