@@ -11,7 +11,7 @@
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
 | [x] | T07.1 | Claude Code | `reserve_order`: locking, limits, suspension, window, code generation, price and commission snapshot, outbox rows | CA-11, SR-06, SR-07 | Behaves exactly as `03-backend-api.md` §3 |
-| [ ] | T07.2 | Claude Code | pgTAP for `reserve_order`: every error code, all-or-nothing, two sessions on the last item | CA-11 | Concurrency test shows exactly one success |
+| [x] | T07.2 | Claude Code | pgTAP for `reserve_order`: every error code, all-or-nothing, two sessions on the last item | CA-11 | Concurrency test shows exactly one success |
 | [ ] | T07.3 | Claude Code | Confirm reservation and stock-changed handling (C-16, C-17) | CA-11, CA-12 | SI005 highlights the right item and updates the stepper |
 | [ ] | T07.4 | Claude Code | Pickup pass: QR, code, countdown, directions (C-19) | CA-13 | QR reads `saveit:v1:{code}`; codes never contain 0, O, 1 or I |
 | [ ] | T07.5 | Claude Code | Offline pass cache and banner | CA-13 | In airplane mode an active pass still opens |
