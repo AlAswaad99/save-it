@@ -486,6 +486,47 @@
   },
   "actionReserve": "Reserve",
   "actionViewOrders": "View my orders",
+  "confirmReservationTitle": "Confirm reservation",
+  "confirmReservation": "Confirm reservation",
+  "pickupWindowLabel": "Pickup window",
+  "itemsLabel": "Items",
+  "pickupTodayRange": "Today, {start} to {end}",
+  "@pickupTodayRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "itemTimes": "{name} × {count}",
+  "@itemTimes": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "noShowWarning": "Please collect during the pickup window. Missed pickups count as no-shows and can pause your reservations.",
+  "stockChanged": "Sorry, {name} now has only {count} left.",
+  "@stockChanged": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "stockChangedGone": "Sorry, {name} is no longer available.",
+  "@stockChangedGone": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "nothingReserved": "Nothing has been reserved yet.",
+  "onlyCountLeft": "Only {count} left",
+  "@onlyCountLeft": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "updateBasket": "Update basket",
+  "reservationsPaused": "Reservations are paused on your account because of missed pickups.",
+  "reservationsPausedContact": "Reservations are paused on your account because of missed pickups. Contact {email}.",
+  "@reservationsPausedContact": {
+    "placeholders": {"email": {"type": "String"}}
+  },
   "offlineLastLoaded": "No internet connection. Showing what was last loaded.",
   "offlineEmptyTitle": "No internet connection",
   "offlineEmptyBody": "Check your connection and try again."
