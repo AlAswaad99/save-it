@@ -1074,6 +1074,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonCustomerRequest => 'Customer request';
 
   @override
+  String missedPickups(int count) {
+    return 'You\'ve missed $count pickups. One more and reservations will be paused.';
+  }
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
   String reservationsPausedContact(String email) {
     return 'Reservations are paused on your account because of missed pickups. Contact $email.';
   }
