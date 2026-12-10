@@ -13,9 +13,13 @@ import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/orders/data/orders_repository.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
+import 'package:save_it/features/orders/domain/customer_order.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
+import 'package:save_it/features/orders/presentation/orders_screen.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
+import 'package:save_it/l10n/app_localizations.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
@@ -26,29 +30,101 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final passes = ref.watch(pickupPassesProvider);
-    final pass = passes.asData?.value[orderId];
+    final orders = ref.watch(customerOrdersProvider);
+    final server = orders.asData?.value.find(orderId);
+    final pass = ref.watch(pickupPassesProvider).asData?.value[orderId];
     final online = ref.watch(onlineProvider).asData?.value ?? true;
+    final showPass = server?.isReserved ?? (pass?.isReserved ?? false);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          pass == null || pass.isReserved
-              ? l10n.pickupPassTitle
-              : l10n.orderDetailsTitle,
-        ),
+        title: Text(showPass ? l10n.pickupPassTitle : l10n.orderDetailsTitle),
         leading: IconButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/orders'),
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: passes.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : pass == null
-          ? Center(child: Text(l10n.ordersPlaceholder))
-          : pass.isReserved
-          ? PickupPassView(pass: pass, offline: !online)
-          : Center(child: Text(l10n.ordersPlaceholder)),
+      body: _body(
+        l10n: l10n,
+        orders: orders,
+        server: server,
+        pass: pass,
+        online: online,
+      ),
+    );
+  }
+
+  Widget _body({
+    required AppLocalizations l10n,
+    required AsyncValue<CustomerOrders> orders,
+    required CustomerOrder? server,
+    required PickupPass? pass,
+    required bool online,
+  }) {
+    if (server != null) {
+      if (server.isReserved) {
+        return PickupPassView(pass: server.toPass(), offline: !online);
+      }
+      return OrderStatusView(order: server);
+    }
+    if (pass != null && pass.isReserved) {
+      return PickupPassView(pass: pass, offline: !online);
+    }
+    if (orders.isLoading || orders.isRefreshing) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Center(child: Text(l10n.ordersPlaceholder));
+  }
+}
+
+class OrderStatusView extends StatelessWidget {
+  const OrderStatusView({required this.order, super.key});
+
+  final CustomerOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reason = cancelReasonText(l10n, order);
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        Text(order.restaurantName, style: AppType.headline),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(formatDubaiDay(order.reservedAt ?? order.windowStart)),
+        const SizedBox(height: AppSpacing.md),
+        if (order.status == 'cancelled') ...[
+          Text(
+            l10n.cancelledByRestaurant(reason),
+            key: const Key('cancel-reason'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.nothingToPay, key: const Key('nothing-to-pay')),
+        ],
+        if (order.status == 'expired') ...[
+          Text(l10n.expiredNoShow, key: const Key('noshow-note')),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.windowEndedAt(formatDubaiTime(order.windowEnd)),
+            key: const Key('window-ended'),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.md),
+        for (final item in order.items)
+          Row(
+            children: [
+              Expanded(child: Text(l10n.itemTimes(item.name, item.quantity))),
+              Text(formatAedCompact(item.lineTotal)),
+            ],
+          ),
+        const Divider(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.toPayAtCounter, style: AppType.label)),
+            Text(formatAedCompact(order.total), style: AppType.headline),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -2,12 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
+import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
-import 'package:save_it/core/widgets/placeholder_body.dart';
+import 'package:save_it/core/theme/app_typography.dart';
+import 'package:save_it/core/utils/dubai_time.dart';
+import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/auth/presentation/sign_in_gate.dart';
+import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/orders/data/orders_repository.dart';
+import 'package:save_it/features/orders/domain/customer_order.dart';
+import 'package:save_it/l10n/app_localizations.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class OrdersScreen extends ConsumerWidget {
@@ -41,7 +49,191 @@ class OrdersScreen extends ConsumerWidget {
                 ],
               ),
             )
-          : PlaceholderBody(message: l10n.ordersPlaceholder),
+          : const OrderHistory(),
     );
   }
+}
+
+class OrderHistory extends ConsumerStatefulWidget {
+  const OrderHistory({super.key});
+
+  @override
+  ConsumerState<OrderHistory> createState() => _OrderHistoryState();
+}
+
+class _OrderHistoryState extends ConsumerState<OrderHistory> {
+  var _past = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final orders = ref.watch(customerOrdersProvider);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.ordersActive)),
+              ButtonSegment(value: true, label: Text(l10n.ordersPast)),
+            ],
+            selected: {_past},
+            onSelectionChanged: (value) => setState(() => _past = value.first),
+          ),
+        ),
+        Expanded(
+          child: orders.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stack) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.ordersLoadFailed),
+                  const SizedBox(height: AppSpacing.sm),
+                  SaveItButton(
+                    label: l10n.retry,
+                    onPressed: () => ref.invalidate(customerOrdersProvider),
+                  ),
+                ],
+              ),
+            ),
+            data: (data) {
+              final rows = _past ? data.past : data.active;
+              if (rows.isEmpty) {
+                return Center(
+                  child: Text(
+                    _past ? l10n.ordersEmptyPast : l10n.ordersPlaceholder,
+                  ),
+                );
+              }
+              final now = ref.watch(clockProvider)();
+              return ListView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                children: [
+                  for (final order in rows)
+                    OrderCard(order: order, now: now, past: _past),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class OrderCard extends StatelessWidget {
+  const OrderCard({
+    required this.order,
+    required this.now,
+    required this.past,
+    super.key,
+  });
+
+  final CustomerOrder order;
+  final DateTime now;
+  final bool past;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final when = past
+        ? formatDubaiDay(order.reservedAt ?? order.windowStart)
+        : sameDubaiDay(order.windowStart, now)
+        ? l10n.todayPickupRange(
+            formatDubaiTime(order.windowStart),
+            formatDubaiTime(order.windowEnd),
+          )
+        : '${formatDubaiDay(order.windowStart)} · ${formatDubaiTime(order.windowStart)} to ${formatDubaiTime(order.windowEnd)}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        child: InkWell(
+          key: Key('order-card-${order.id}'),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          onTap: () => context.push('/orders/${order.id}'),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(order.restaurantName, style: AppType.label),
+                    ),
+                    _StatusChip(status: order.status),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(when, style: AppType.caption),
+                Text(
+                  l10n.orderCardMeta(
+                    order.itemCount,
+                    formatAedCompact(order.total),
+                  ),
+                  style: AppType.caption,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (label, color, onColor) = switch (status) {
+      'collected' => (
+        l10n.statusCollected,
+        AppColors.onSuccess,
+        AppColors.success,
+      ),
+      'cancelled' => (
+        l10n.statusCancelled,
+        AppColors.errorContainer,
+        AppColors.error,
+      ),
+      'expired' => (l10n.statusExpired, AppColors.neutral, AppColors.onNeutral),
+      _ => (l10n.statusReserved, AppColors.onWarning, AppColors.warning),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xxs,
+        ),
+        child: Text(label, style: AppType.caption.copyWith(color: onColor)),
+      ),
+    );
+  }
+}
+
+String cancelReasonText(AppLocalizations l10n, CustomerOrder order) {
+  return switch (order.cancelReason) {
+    'sold_out' => l10n.reasonSoldOut,
+    'closing_early' => l10n.reasonClosingEarly,
+    'customer_request' => l10n.reasonCustomerRequest,
+    'other' => order.cancelNote ?? '',
+    _ => order.cancelNote ?? '',
+  };
 }

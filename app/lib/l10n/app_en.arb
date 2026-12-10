@@ -542,6 +542,41 @@
   },
   "windowClosed": "Closed",
   "offlinePass": "Offline: showing saved pass",
+  "ordersActive": "Active",
+  "ordersPast": "Past",
+  "ordersEmptyPast": "No past orders.",
+  "ordersLoadFailed": "Couldn't load orders.",
+  "retry": "Retry",
+  "todayPickupRange": "Today · {start} to {end}",
+  "@todayPickupRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "orderCardMeta": "{count, plural, one{1 item} other{{count} items}} · {total}",
+  "@orderCardMeta": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "total": {"type": "String"}
+    }
+  },
+  "statusCollected": "COLLECTED",
+  "statusCancelled": "CANCELLED",
+  "statusExpired": "EXPIRED",
+  "cancelledByRestaurant": "Cancelled by restaurant: {reason}",
+  "@cancelledByRestaurant": {
+    "placeholders": {"reason": {"type": "String"}}
+  },
+  "nothingToPay": "There's nothing to pay.",
+  "expiredNoShow": "Not collected in time; counts as a no-show",
+  "windowEndedAt": "The pickup window ended at {time}.",
+  "@windowEndedAt": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "reasonSoldOut": "Sold out",
+  "reasonClosingEarly": "Closing early",
+  "reasonCustomerRequest": "Customer request",
   "reservationsPausedContact": "Reservations are paused on your account because of missed pickups. Contact {email}.",
   "@reservationsPausedContact": {
     "placeholders": {"email": {"type": "String"}}

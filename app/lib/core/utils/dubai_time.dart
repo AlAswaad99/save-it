@@ -26,6 +26,37 @@ const _months = [
   'December',
 ];
 
+const _shortWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const _shortMonths = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// A short Asia/Dubai date such as "Mon 27 Oct".
+String formatDubaiDay(DateTime instant) {
+  final dubai = instant.toUtc().add(dubaiOffset);
+  return '${_shortWeekdays[dubai.weekday - 1]} ${dubai.day} ${_shortMonths[dubai.month - 1]}';
+}
+
+bool sameDubaiDay(DateTime a, DateTime b) {
+  final left = a.toUtc().add(dubaiOffset);
+  final right = b.toUtc().add(dubaiOffset);
+  return left.year == right.year &&
+      left.month == right.month &&
+      left.day == right.day;
+}
+
 /// A calendar date such as "Thursday 29 October", from the date itself.
 String formatDubaiDate(DateTime date) {
   final calendar = DateTime.utc(date.year, date.month, date.day);

@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:save_it/core/network/connectivity.dart';
+import 'package:save_it/core/session/app_session.dart';
+import 'package:save_it/core/session/app_session_controller.dart';
+import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/orders/data/orders_repository.dart';
+import 'package:save_it/features/orders/data/pass_cache.dart';
+import 'package:save_it/features/orders/domain/customer_order.dart';
+import 'package:save_it/features/orders/domain/pickup_pass.dart';
+import 'package:save_it/features/orders/presentation/order_detail_screen.dart';
+import 'package:save_it/features/orders/presentation/orders_screen.dart';
+import 'package:save_it/l10n/app_localizations.dart';
+
+void main() {
+  testWidgets('cancelled shows the reason and expired shows the no-show note', (
+    tester,
+  ) async {
+    final repository = MemoryOrdersRepository()
+      ..active = [_order(id: 'live', status: 'reserved')]
+      ..past = [
+        _order(id: 'gone', status: 'cancelled', cancelReason: 'sold_out'),
+        _order(id: 'missed', status: 'expired'),
+      ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appSessionProvider.overrideWith(_CustomerSession.new),
+          ordersRepositoryProvider.overrideWithValue(repository),
+          passCacheProvider.overrideWithValue(MemoryPassCache()),
+          connectivitySourceProvider.overrideWithValue(
+            const FixedConnectivity(true),
+          ),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 23, 12)),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: '/orders',
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (context, state) => const OrdersScreen(),
+              ),
+              GoRoute(
+                path: '/orders/:id',
+                builder: (context, state) => OrderDetailScreen(
+                  orderId: state.pathParameters['id'] ?? '',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Olive Grove Bakery'), findsOneWidget);
+    expect(find.text('RESERVED'), findsOneWidget);
+    expect(find.text('CANCELLED'), findsNothing);
+
+    await tester.tap(find.text('Past'));
+    await tester.pumpAndSettle();
+    expect(find.text('CANCELLED'), findsOneWidget);
+    expect(find.text('EXPIRED'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('order-card-gone')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancelled by restaurant: Sold out'), findsOneWidget);
+    expect(find.text("There's nothing to pay."), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('order-card-missed')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Not collected in time; counts as a no-show'),
+      findsOneWidget,
+    );
+    expect(find.text('The pickup window ended at 21:00.'), findsOneWidget);
+  });
+}
+
+class _CustomerSession extends AppSessionController {
+  @override
+  AppSession build() => const AppSession.customer(profileComplete: true);
+}
+
+CustomerOrder _order({
+  required String id,
+  required String status,
+  String? cancelReason,
+}) {
+  return CustomerOrder(
+    id: id,
+    code: 'K7Q2MX',
+    status: status,
+    restaurantName: 'Olive Grove Bakery',
+    address: 'Shams Boutik',
+    windowStart: DateTime.utc(2026, 11, 23, 12),
+    windowEnd: DateTime.utc(2026, 11, 23, 17),
+    total: 15,
+    items: const [PassItem(name: 'Croissant box', quantity: 1, lineTotal: 15)],
+    cancelReason: cancelReason,
+    reservedAt: DateTime.utc(2026, 11, 23, 11),
+  );
+}
