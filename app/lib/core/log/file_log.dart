@@ -193,6 +193,12 @@ String _stateText(Object? value) {
   }
 }
 
+/// `save-it-2026-12-01T11-40-17.353850Z.log`. Colons are not used.
+String exportLogFileName(DateTime time) {
+  final stamp = time.toUtc().toIso8601String().replaceAll(':', '-');
+  return 'save-it-$stamp.log';
+}
+
 Future<void> shareFileLog() async {
   final log = FileLog.active;
   if (log == null) {
@@ -202,7 +208,10 @@ Future<void> shareFileLog() async {
   if (!log.file.existsSync()) {
     return;
   }
+  final directory = await getTemporaryDirectory();
+  final copy = File('${directory.path}/${exportLogFileName(DateTime.now())}');
+  await log.file.copy(copy.path);
   await SharePlus.instance.share(
-    ShareParams(files: [XFile(log.file.path)], subject: 'Save It log'),
+    ShareParams(files: [XFile(copy.path)], subject: 'Save It log'),
   );
 }

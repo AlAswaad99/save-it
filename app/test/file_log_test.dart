@@ -46,6 +46,13 @@ void main() {
     );
   });
 
+  test('an export name carries the timestamp', () {
+    expect(
+      exportLogFileName(DateTime.utc(2026, 12, 1, 11, 40, 17, 353, 850)),
+      'save-it-2026-12-01T11-40-17.353850Z.log',
+    );
+  });
+
   test('the log file keeps the newest lines', () async {
     final file = File(
       '${Directory.systemTemp.path}/save-it-log-test-${DateTime.now().microsecondsSinceEpoch}.log',
