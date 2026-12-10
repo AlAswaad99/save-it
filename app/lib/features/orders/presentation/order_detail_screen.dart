@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
@@ -25,7 +26,9 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final pass = ref.watch(pickupPassesProvider)[orderId];
+    final passes = ref.watch(pickupPassesProvider);
+    final pass = passes.asData?.value[orderId];
+    final online = ref.watch(onlineProvider).asData?.value ?? true;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -39,10 +42,12 @@ class OrderDetailScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: pass == null
+      body: passes.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : pass == null
           ? Center(child: Text(l10n.ordersPlaceholder))
           : pass.isReserved
-          ? PickupPassView(pass: pass)
+          ? PickupPassView(pass: pass, offline: !online)
           : Center(child: Text(l10n.ordersPlaceholder)),
     );
   }

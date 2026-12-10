@@ -50,7 +50,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       case ReserveSuccess(:final reservation):
         final loaded = ref.read(basketCheckoutProvider).asData?.value;
         if (loaded != null) {
-          ref
+          await ref
               .read(pickupPassesProvider.notifier)
               .remember(
                 PickupPass.fromBasket(
