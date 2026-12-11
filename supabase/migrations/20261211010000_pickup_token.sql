@@ -489,10 +489,11 @@ begin
       1,
       ceil(extract(epoch from (locked_until - public.app_now())))::int
     );
-    raise exception using
-      errcode = 'P0001',
-      message = 'SI035',
-      detail = jsonb_build_object('retry_after_seconds', retry_after)::text;
+    -- Returned, not raised, so the pause row is not rolled back.
+    return jsonb_build_object(
+      'error', 'SI035',
+      'detail', jsonb_build_object('retry_after_seconds', retry_after)
+    );
   end if;
 
   if locked_until is not null and locked_until <= public.app_now() then
@@ -504,8 +505,8 @@ begin
   end if;
 
   raw := regexp_replace(btrim(coalesce(code, '')), '[[:space:]]+', '', 'g');
-  if raw ~* '^saveit:v1:' then
-    raw := substring(raw from 10);
+  if left(lower(raw), 10) = 'saveit:v1:' then
+    raw := substring(raw from 11);
   end if;
 
   token_hex := null;
@@ -546,7 +547,8 @@ begin
       end
     where locks.restaurant_id = restaurant;
 
-    raise exception using errcode = 'P0001', message = 'SI030';
+    -- Returned, not raised, so this miss survives for the next call.
+    return jsonb_build_object('error', 'SI030');
   end if;
 
   select windows.starts_at, windows.ends_at
@@ -607,7 +609,7 @@ end;
 $$;
 
 comment on function public.confirm_pickup(text) is
-  'Collects a reserved order by the typed code or the QR token. Wrong codes pause the restaurant after pickup_fail_limit.';
+  'Collects a reserved order by the typed code or the QR token. A miss or a pause is returned as {error} so the counter is kept.';
 
 revoke all on function public.confirm_pickup(text) from public, anon;
 grant execute on function public.confirm_pickup(text) to authenticated;

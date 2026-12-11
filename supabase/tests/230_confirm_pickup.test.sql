@@ -9,11 +9,17 @@ as $$
 declare
   msg text;
   detail text;
+  result jsonb;
 begin
   begin
-    perform public.confirm_pickup(p_code);
-    msg := 'ok';
-    detail := '';
+    result := public.confirm_pickup(p_code);
+    if result ? 'error' then
+      msg := result ->> 'error';
+      detail := coalesce(result ->> 'detail', '');
+    else
+      msg := 'ok';
+      detail := '';
+    end if;
   exception
     when others then
       get stacked diagnostics msg = message_text, detail = pg_exception_detail;
