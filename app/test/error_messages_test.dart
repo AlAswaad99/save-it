@@ -37,6 +37,11 @@ void main() {
       'Too many codes were sent. Try again later.',
     );
     expect(
+      messageForCode(l10n, 'SI035', detail: '{"retry_after_seconds":45}'),
+      'Too many wrong codes. Try again in 45 seconds.',
+    );
+    expect(messageForCode(l10n, 'SI035'), l10n.errorSi035);
+    expect(
       messageForCode(
         l10n,
         'SI002',

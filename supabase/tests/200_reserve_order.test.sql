@@ -1,6 +1,6 @@
 -- T07.2. reserve_order error codes, all-or-nothing, and the two-session race.
 begin;
-select plan(42);
+select plan(44);
 
 create function pg_temp.reserve_error(p_restaurant uuid, p_items jsonb)
 returns jsonb
@@ -466,6 +466,21 @@ select ok(
   (select result ->> 'code' ~ '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$' from t_reserve),
   'the code uses the safe alphabet'
 );
+select ok(
+  (select result ->> 'pickup_token' ~ '^[0-9a-f]{32}$' from t_reserve),
+  'the pickup token is 32 hex characters'
+);
+select ok(
+  (
+    select tokens.token_hash = extensions.digest(
+      decode(reserve.result ->> 'pickup_token', 'hex'),
+      'sha256'
+    )
+    from public.order_pickup_tokens as tokens
+    join t_reserve as reserve on tokens.order_id = (reserve.result ->> 'order_id')::uuid
+  ),
+  'only the hash of the pickup token is stored'
+);
 select is(
   (select (result ->> 'total')::numeric from t_reserve),
   15::numeric,
@@ -522,6 +537,7 @@ select is(
   (
     select payload ->> 'subject' = 'You''ve saved it!'
       and payload ->> 'code' = (select result ->> 'code' from t_reserve)
+      and payload ->> 'pickup_token' is null
       and payload ->> 'name' = 'Ada'
     from public.outbox
     where template = 'order_confirmation'

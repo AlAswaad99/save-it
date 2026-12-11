@@ -142,7 +142,7 @@ The window can be edited during the day. If orders exist, `ends_at` can only mov
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
-| code | char(6) unique | alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no 0, O, 1, I); retry on collision |
+| code | char(6) unique | alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no 0, O, 1, I); retry on collision. This is what staff type |
 | customer_id | uuid null | null after account deletion |
 | customer_name | text | first-name snapshot; "Deleted customer" after deletion |
 | restaurant_id | uuid | |
@@ -176,6 +176,8 @@ Key-value configuration, seeded from the signed Business Rules Sheet. There is n
 | restaurant_cancel_warn_count, restaurant_cancel_suspend_count, restaurant_cancel_period_days | `3`, `5`, `30` | BR-20. Rolling days. Warn at 3, pause at 5 |
 | search_radius_m | `10000` | CA-02. Not in the answer sheet; unchanged |
 | support_email | `"contact@arisehub.org"` | BR-19 |
+| pickup_fail_limit | `5` | Wrong `confirm_pickup` codes for one restaurant before a pause |
+| pickup_lock_seconds | `60` | How long that pause lasts |
 | prices_include_vat | `true` | Q-02. The app shows "incl. VAT" |
 
 Do not seed a single `noshow_period_days`. Warning and suspension use different windows.
@@ -187,6 +189,8 @@ The helper `setting(key text) returns jsonb` is `stable`. Business functions rea
 | Table | Purpose |
 |---|---|
 | device_tokens | `(user_id, token unique, platform, updated_at)`: FCM tokens, upserted on login and app start, deleted on logout |
+| order_pickup_tokens | `(order_id, token_hash unique)`: SHA-256 of the 16-byte QR secret. No client access. `reserve_order` returns the secret once |
+| pickup_attempt_locks | `(restaurant_id, failures, locked_until)`: wrong pickup codes for one restaurant. No client access |
 | outbox | `(id, channel, recipient_user_id, template, payload jsonb, state, attempts, next_attempt_at, last_error, created_at, sent_at)` |
 | audit_log | `(id, actor_id, action, target_type, target_id, detail jsonb, created_at)`: admin actions |
 | auth_code_requests | `(id, email, requested_at)`: login-code attempts for the 3-per-hour limit. No client access. `reserve_login_code` is called by the `auth-send-email` function |
