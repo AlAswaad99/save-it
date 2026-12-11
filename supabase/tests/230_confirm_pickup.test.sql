@@ -234,7 +234,7 @@ values (
 insert into public.order_pickup_tokens (order_id, token_hash)
 values (
   'f0810000-0000-0000-0000-0000000000e7',
-  extensions.digest(decode('00112233445566778899aabbccddeeff', 'hex'), 'sha256')
+  extensions.digest(decode(repeat('a', 32), 'hex'), 'sha256')
 );
 
 select throws_ok(
@@ -318,7 +318,7 @@ select is(
 );
 
 select lives_ok(
-  $$select public.confirm_pickup('saveit:v1:00112233445566778899aabbccddeeff')$$,
+  $$select public.confirm_pickup('saveit:v1:' || repeat('a', 32))$$,
   'the QR token collects the order'
 );
 select is(
@@ -327,7 +327,7 @@ select is(
   'the token marks that order collected'
 );
 select is(
-  (pg_temp.pickup_error('saveit:v1:ffffffffffffffffffffffffffffffff') ->> 'code'),
+  (pg_temp.pickup_error('saveit:v1:' || repeat('b', 32)) ->> 'code'),
   'SI030',
   'a wrong token looks unknown'
 );

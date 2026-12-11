@@ -25,12 +25,9 @@ void main() {
     expect(isSafeOrderCode('K1Q2MX'), isFalse);
     expect(isSafeOrderCode('KIQ2MX'), isFalse);
     expect(spacedOrderCode('K7Q2MX'), 'K 7 Q 2 M X');
-    expect(isPickupToken('00112233445566778899aabbccddeeff'), isTrue);
+    expect(isPickupToken('a' * 32), isTrue);
     expect(isPickupToken('K7Q2MX'), isFalse);
-    expect(
-      pickupQrPayload('00112233445566778899aabbccddeeff'),
-      'saveit:v1:00112233445566778899aabbccddeeff',
-    );
+    expect(pickupQrPayload('a' * 32), 'saveit:v1:${'a' * 32}');
   });
 
   test('a refresh keeps the QR secret the server does not return', () {
@@ -41,7 +38,7 @@ void main() {
     );
     expect(refreshed.pickupToken, cached.pickupToken);
     expect(
-      mergePickupToken(cached, 'ffffffffffffffffffffffffffffffff').pickupToken,
+      mergePickupToken(cached, 'b' * 32).pickupToken,
       cached.pickupToken,
     );
   });
@@ -73,7 +70,7 @@ void main() {
       ],
       total: 30,
       pricesIncludeVat: true,
-      pickupToken: '00112233445566778899aabbccddeeff',
+      pickupToken: 'a' * 32,
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -92,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final qr = tester.widget<PickupQrCode>(find.byType(PickupQrCode));
-    expect(qr.payload, 'saveit:v1:00112233445566778899aabbccddeeff');
+    expect(qr.payload, 'saveit:v1:${'a' * 32}');
     final image = tester.widget<QrImageView>(find.byType(QrImageView));
     expect(image.errorCorrectionLevel, QrErrorCorrectLevel.H);
     expect(
@@ -119,7 +116,7 @@ void main() {
     final stored = await cache.read();
     expect(stored, hasLength(1));
     expect(stored.single.code, 'K7Q2MX');
-    expect(stored.single.pickupToken, '00112233445566778899aabbccddeeff');
+    expect(stored.single.pickupToken, 'a' * 32);
   });
 
   testWidgets('an offline phone still opens the saved pass', (tester) async {
@@ -163,7 +160,7 @@ PickupPass _samplePass({String status = 'reserved'}) {
     total: 30,
     pricesIncludeVat: true,
     status: status,
-    pickupToken: '00112233445566778899aabbccddeeff',
+    pickupToken: 'a' * 32,
   );
 }
 
