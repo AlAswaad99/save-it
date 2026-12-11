@@ -31,7 +31,7 @@ declare
 begin
   for i in 1..n loop
     begin
-      perform public.confirm_pickup('NOPE22');
+      perform public.confirm_pickup('NPE222');
     exception
       when others then
         null;
@@ -153,14 +153,14 @@ values
     'reserved', 15, 0.4000, 6, null
   ),
   (
-    'f0810000-0000-0000-0000-0000000000e2', 'INWIND',
+    'f0810000-0000-0000-0000-0000000000e2', 'WNDX22',
     'f0810000-0000-0000-0000-000000000001', 'Ada',
     'f0810000-0000-0000-0000-0000000000b1',
     'f0810000-0000-0000-0000-0000000000d1',
     'reserved', 15, 0.4000, 6, null
   ),
   (
-    'f0810000-0000-0000-0000-0000000000e3', 'GONE22',
+    'f0810000-0000-0000-0000-0000000000e3', 'GNEX22',
     'f0810000-0000-0000-0000-000000000001', 'Ada',
     'f0810000-0000-0000-0000-0000000000b1',
     'f0810000-0000-0000-0000-0000000000d1',
@@ -174,21 +174,21 @@ values
     'cancelled', 15, 0.4000, 6, 'sold_out'
   ),
   (
-    'f0810000-0000-0000-0000-0000000000e5', 'DONE22',
+    'f0810000-0000-0000-0000-0000000000e5', 'DNEX22',
     'f0810000-0000-0000-0000-000000000001', 'Ada',
     'f0810000-0000-0000-0000-0000000000b1',
     'f0810000-0000-0000-0000-0000000000d1',
     'reserved', 15, 0.4000, 6, null
   ),
   (
-    'f0810000-0000-0000-0000-0000000000e6', 'OTHER2',
+    'f0810000-0000-0000-0000-0000000000e6', 'PTHER2',
     'f0810000-0000-0000-0000-000000000001', 'Ada',
     'f0810000-0000-0000-0000-0000000000b2',
     'f0810000-0000-0000-0000-0000000000d2',
     'reserved', 15, 0.4000, 6, null
   ),
   (
-    'f0810000-0000-0000-0000-0000000000e7', 'TOKEN2',
+    'f0810000-0000-0000-0000-0000000000e7', 'TKEN22',
     'f0810000-0000-0000-0000-000000000001', 'Ada',
     'f0810000-0000-0000-0000-0000000000b1',
     'f0810000-0000-0000-0000-0000000000d1',
@@ -209,7 +209,7 @@ values
     'reserved', 15, 0.4000, 6, null
   ),
   (
-    'f0810000-0000-0000-0000-0000000000ea', 'LOCK22',
+    'f0810000-0000-0000-0000-0000000000ea', 'LCK222',
     'f0810000-0000-0000-0000-000000000001', 'Bea',
     'f0810000-0000-0000-0000-0000000000b2',
     'f0810000-0000-0000-0000-0000000000d2',
@@ -232,7 +232,7 @@ values (
 );
 
 select throws_ok(
-  $$select public.confirm_pickup('INWIND')$$,
+  $$select public.confirm_pickup('WNDX22')$$,
   'P0001',
   'SI001',
   'a caller with no session is rejected'
@@ -247,7 +247,7 @@ select set_config(
   true
 );
 select throws_ok(
-  $$select public.confirm_pickup('INWIND')$$,
+  $$select public.confirm_pickup('WNDX22')$$,
   'P0001',
   'SI001',
   'a customer cannot confirm a pickup'
@@ -271,7 +271,7 @@ select is(
 
 select set_config('app.fake_now', '2026-11-23 13:00:00+00', true);
 select is(
-  (pg_temp.pickup_error('GONE22') ->> 'code'),
+  (pg_temp.pickup_error('GNEX22') ->> 'code'),
   'SI032',
   'an expired order stays expired'
 );
@@ -281,18 +281,18 @@ select is(
   'a cancelled order is cancelled'
 );
 select is(
-  (pg_temp.pickup_error('OTHER2') ->> 'code'),
+  (pg_temp.pickup_error('PTHER2') ->> 'code'),
   'SI030',
   'another restaurant''s code looks unknown'
 );
 select is(
-  (pg_temp.pickup_error('NOPE22') ->> 'code'),
+  (pg_temp.pickup_error('NPE222') ->> 'code'),
   'SI030',
   'an unknown code is not found'
 );
 
 select lives_ok(
-  $$select public.confirm_pickup('in wind')$$,
+  $$select public.confirm_pickup('wn dx22')$$,
   'typing ignores spaces and case'
 );
 select is(
@@ -306,7 +306,7 @@ select is(
   'collected_at is the server time'
 );
 select is(
-  (pg_temp.pickup_error('INWIND') ->> 'code'),
+  (pg_temp.pickup_error('WNDX22') ->> 'code'),
   'SI031',
   'a second scan is already collected'
 );
@@ -371,13 +371,13 @@ select lives_ok(
   'five wrong codes reach the limit'
 );
 select is(
-  (pg_temp.pickup_error('LOCK22') ->> 'code'),
+  (pg_temp.pickup_error('LCK222') ->> 'code'),
   'SI035',
   'the next attempt is paused'
 );
 select set_config('app.fake_now', '2026-11-23 13:02:00+00', true);
 select lives_ok(
-  $$select public.confirm_pickup('LOCK22')$$,
+  $$select public.confirm_pickup('LCK222')$$,
   'the pause ends and the typed code works'
 );
 select set_config('app.fake_now', '2026-11-23 18:00:00+00', true);
@@ -390,7 +390,7 @@ select set_config(
   true
 );
 select is(
-  (pg_temp.pickup_error('DONE22') ->> 'code'),
+  (pg_temp.pickup_error('DNEX22') ->> 'code'),
   'SI032',
   'a reserved order is expired once the window has ended'
 );
