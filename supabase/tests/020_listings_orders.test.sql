@@ -1,5 +1,5 @@
 begin;
-select plan(33);
+select plan(35);
 
 select has_table('public', 'pickup_windows', 'pickup_windows exists');
 select has_table('public', 'listings', 'listings exists');
@@ -9,6 +9,8 @@ select has_table('public', 'order_items', 'order_items exists');
 select has_table('public', 'device_tokens', 'device_tokens exists');
 select has_table('public', 'outbox', 'outbox exists');
 select has_table('public', 'audit_log', 'audit_log exists');
+select has_table('public', 'order_pickup_tokens', 'order_pickup_tokens exists');
+select has_table('public', 'pickup_attempt_locks', 'pickup_attempt_locks exists');
 
 select columns_are(
   'public',

@@ -145,6 +145,13 @@
   "errorSi032": "This order has expired.",
   "errorSi033": "This order was cancelled.",
   "errorSi034": "Pickup has not started yet.",
+  "errorSi035": "Too many wrong codes. Wait a minute and try again.",
+  "errorSi035Wait": "Too many wrong codes. Try again in {seconds} seconds.",
+  "@errorSi035Wait": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
   "errorSi040": "Choose a reason for the cancellation.",
   "errorSi041": "This order cannot be cancelled.",
   "errorSi050": "Too many codes were sent. Try again later.",
@@ -527,6 +534,7 @@
   "orderDetailsTitle": "Order details",
   "statusReserved": "RESERVED",
   "showCode": "Show the QR code or tell staff this code",
+  "pickupQrSemantics": "Pickup QR code",
   "directions": "Directions",
   "toPayAtCounter": "To pay at the counter",
   "closesInHours": "Closes in {hours} h {minutes} min",

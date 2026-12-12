@@ -230,6 +230,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorSi034 => 'Pickup has not started yet.';
 
   @override
+  String get errorSi035 => 'Too many wrong codes. Wait a minute and try again.';
+
+  @override
+  String errorSi035Wait(int seconds) {
+    return 'Too many wrong codes. Try again in $seconds seconds.';
+  }
+
+  @override
   String get errorSi040 => 'Choose a reason for the cancellation.';
 
   @override
@@ -988,6 +996,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showCode => 'Show the QR code or tell staff this code';
+
+  @override
+  String get pickupQrSemantics => 'Pickup QR code';
 
   @override
   String get toPayAtCounter => 'To pay at the counter';

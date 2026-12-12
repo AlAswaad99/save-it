@@ -496,6 +496,18 @@ abstract class AppLocalizations {
   /// **'Pickup has not started yet.'**
   String get errorSi034;
 
+  /// No description provided for @errorSi035.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Wait a minute and try again.'**
+  String get errorSi035;
+
+  /// No description provided for @errorSi035Wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Try again in {seconds} seconds.'**
+  String errorSi035Wait(int seconds);
+
   /// No description provided for @errorSi040.
   ///
   /// In en, this message translates to:
@@ -1773,6 +1785,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the QR code or tell staff this code'**
   String get showCode;
+
+  /// No description provided for @pickupQrSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup QR code'**
+  String get pickupQrSemantics;
 
   /// No description provided for @toPayAtCounter.
   ///

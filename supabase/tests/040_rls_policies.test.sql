@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 select policies_are(
   'public',
@@ -41,6 +41,8 @@ select policies_are('public', 'app_settings', array['app_settings_admin_read']);
 select policies_are('public', 'device_tokens', array['device_tokens_own']);
 select policies_are('public', 'outbox', array['outbox_admin_read']);
 select policies_are('public', 'audit_log', array['audit_log_admin_read']);
+select policies_are('public', 'order_pickup_tokens', array[]::name[]);
+select policies_are('public', 'pickup_attempt_locks', array[]::name[]);
 
 select ok(
   (

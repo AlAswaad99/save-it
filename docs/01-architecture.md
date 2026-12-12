@@ -88,7 +88,7 @@ sequenceDiagram
 
 ### 4.2 Pickup (BM-09)
 
-The restaurant scans the QR code or types the code. `confirm_pickup(code)` then checks four things:
+The restaurant scans the QR code or types the six-character code. The QR carries `saveit:v1:` plus a 128-bit token, not the typed code. `confirm_pickup(code)` accepts either. Five wrong codes pause that restaurant for 60 seconds, then it checks four things:
 - the order belongs to the caller's restaurant
 - the order is still `reserved`
 - the current time is within the window (Asia/Dubai)

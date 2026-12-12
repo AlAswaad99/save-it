@@ -11,6 +11,7 @@ import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/dubai_time.dart';
 import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
+import 'package:save_it/core/widgets/save_it_logo.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/orders/data/orders_repository.dart';
@@ -143,9 +144,12 @@ class PickupQrCode extends StatelessWidget {
   Widget build(BuildContext context) {
     return QrImageView(
       data: payload,
-      size: 200,
+      size: 220,
       backgroundColor: AppColors.surface,
-      semanticsLabel: payload,
+      errorCorrectionLevel: QrErrorCorrectLevel.H,
+      embeddedImage: const AssetImage(SaveItLogo.assetPath),
+      embeddedImageStyle: const QrEmbeddedImageStyle(size: Size(64, 84)),
+      semanticsLabel: context.l10n.pickupQrSemantics,
     );
   }
 }
@@ -211,8 +215,10 @@ class PickupPassView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                PickupQrCode(payload: pickupQrPayload(pass.code)),
-                const SizedBox(height: AppSpacing.sm),
+                if (isPickupToken(pass.pickupToken ?? ''))
+                  PickupQrCode(payload: pickupQrPayload(pass.pickupToken!)),
+                if (isPickupToken(pass.pickupToken ?? ''))
+                  const SizedBox(height: AppSpacing.sm),
                 Text(
                   spacedOrderCode(pass.code),
                   key: const Key('pickup-code'),

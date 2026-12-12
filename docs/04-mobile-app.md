@@ -123,8 +123,8 @@ Screens never call Supabase directly.
   - On SI005 or SI006, highlight the item named in `detail.listing_id`, update its available quantity, and show C-17.
   - On SI002, show C-26.
 - **Pickup pass (CA-13):**
-  - The QR payload is `saveit:v1:{code}`.
-  - After a successful reservation and on every orders refresh, the pass is saved to `shared_preferences` under `pass_cache`: active orders only, with code, restaurant name, address, lat/lng, window, items and total.
+  - The QR payload is `saveit:v1:{pickup_token}`. The token is 32 hex characters from `reserve_order` and is not the six-character code. The logo sits in the centre. Error correction is high so the logo can be covered. A pass with no token still shows the typed code.
+  - After a successful reservation and on every orders refresh, the pass is saved to `shared_preferences` under `pass_cache`: active orders only, with code, pickup token, restaurant name, address, lat/lng, window, items and total. A refresh keeps a token the server does not send again.
   - When offline, `/orders/:id` shows the cached pass with the offline banner.
   - The countdown uses the stored `window_end`.
 - **Profile (CA-05):** a signed-in customer updates `full_name` and `phone` on their own `profiles` row. The phone is E.164. A number typed with `+` or `00` keeps that country code. A 9-digit number, or one that starts with 971, is a UAE number. Any other number keeps the country code in the digits. Email stays read-only. Terms, privacy, and the support address from `public_settings` open from the profile. The same screen opens Business mode login.
@@ -143,8 +143,8 @@ Screens never call Supabase directly.
 - **Suspended restaurant (BM-12):** `today_summary` returns the restaurant status. When suspended, show the banner and disable Add listing, Repeat yesterday and Publish; scanning and orders still work.
 - **Scan (BM-09):**
   - `mobile_scanner` with a torch toggle.
-  - Accept only the `saveit:v1:` prefix, and stop scanning after the first match.
-  - Manual entry is case-insensitive and ignores spaces.
+  - Accept only the `saveit:v1:` prefix, and stop scanning after the first match. Send that whole payload to `confirm_pickup`.
+  - Manual entry is the six-character code. It is case-insensitive and ignores spaces.
 - **Reports (BM-11):** call the `payout-report` Edge Function, save the file to temporary storage, and open the share sheet so staff can save or send it.
 - **Accessibility (NF-09):**
   - Text follows the system text size, limited to 1.3× only where the layout would break.

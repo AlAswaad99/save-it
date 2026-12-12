@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:save_it/core/network/connectivity.dart';
+import 'package:save_it/core/widgets/save_it_logo.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
 import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:save_it/features/orders/data/reservation_state.dart';
@@ -22,8 +24,23 @@ void main() {
     expect(isSafeOrderCode('KOQ2MX'), isFalse);
     expect(isSafeOrderCode('K1Q2MX'), isFalse);
     expect(isSafeOrderCode('KIQ2MX'), isFalse);
-    expect(pickupQrPayload('K7Q2MX'), 'saveit:v1:K7Q2MX');
     expect(spacedOrderCode('K7Q2MX'), 'K 7 Q 2 M X');
+    expect(isPickupToken('a' * 32), isTrue);
+    expect(isPickupToken('K7Q2MX'), isFalse);
+    expect(pickupQrPayload('a' * 32), 'saveit:v1:${'a' * 32}');
+  });
+
+  test('a refresh keeps the QR secret the server does not return', () {
+    final cached = _samplePass();
+    final refreshed = mergePickupToken(
+      cached.copyWithPickupToken(null),
+      cached.pickupToken,
+    );
+    expect(refreshed.pickupToken, cached.pickupToken);
+    expect(
+      mergePickupToken(cached, 'b' * 32).pickupToken,
+      cached.pickupToken,
+    );
   });
 
   test('the countdown uses the stored window end', () {
@@ -53,6 +70,7 @@ void main() {
       ],
       total: 30,
       pricesIncludeVat: true,
+      pickupToken: 'a' * 32,
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -71,7 +89,13 @@ void main() {
     await tester.pumpAndSettle();
 
     final qr = tester.widget<PickupQrCode>(find.byType(PickupQrCode));
-    expect(qr.payload, 'saveit:v1:K7Q2MX');
+    expect(qr.payload, 'saveit:v1:${'a' * 32}');
+    final image = tester.widget<QrImageView>(find.byType(QrImageView));
+    expect(image.errorCorrectionLevel, QrErrorCorrectLevel.H);
+    expect(
+      (image.embeddedImage! as AssetImage).assetName,
+      SaveItLogo.assetPath,
+    );
     expect(find.text('K 7 Q 2 M X'), findsOneWidget);
     expect(find.text('Closes in 1 h 20 min'), findsOneWidget);
 
@@ -92,6 +116,7 @@ void main() {
     final stored = await cache.read();
     expect(stored, hasLength(1));
     expect(stored.single.code, 'K7Q2MX');
+    expect(stored.single.pickupToken, 'a' * 32);
   });
 
   testWidgets('an offline phone still opens the saved pass', (tester) async {
@@ -135,6 +160,7 @@ PickupPass _samplePass({String status = 'reserved'}) {
     total: 30,
     pricesIncludeVat: true,
     status: status,
+    pickupToken: 'a' * 32,
   );
 }
 

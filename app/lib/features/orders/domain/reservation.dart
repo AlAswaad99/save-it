@@ -10,6 +10,7 @@ class Reservation {
     required this.total,
     required this.windowStart,
     required this.windowEnd,
+    this.pickupToken = '',
   });
 
   final String orderId;
@@ -18,6 +19,9 @@ class Reservation {
   final DateTime windowStart;
   final DateTime windowEnd;
 
+  /// Hex secret for the QR. Empty when this device never received one.
+  final String pickupToken;
+
   factory Reservation.fromJson(Map<String, dynamic> json) {
     return Reservation(
       orderId: json['order_id'] as String,
@@ -25,6 +29,7 @@ class Reservation {
       total: (json['total'] as num).toDouble(),
       windowStart: DateTime.parse(json['window_start'] as String),
       windowEnd: DateTime.parse(json['window_end'] as String),
+      pickupToken: json['pickup_token'] as String? ?? '',
     );
   }
 }

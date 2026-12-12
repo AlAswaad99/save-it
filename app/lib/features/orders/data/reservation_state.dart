@@ -61,9 +61,14 @@ class PickupPassMemory extends AsyncNotifier<Map<String, PickupPass>> {
   }
 
   Future<void> replaceActive(List<PickupPass> passes) async {
+    final current = state.value ?? await future;
     final active = {
       for (final pass in passes)
-        if (pass.isReserved) pass.orderId: pass,
+        if (pass.isReserved)
+          pass.orderId: mergePickupToken(
+            pass,
+            current[pass.orderId]?.pickupToken,
+          ),
     };
     await ref.read(passCacheProvider).write(active.values.toList());
     state = AsyncData(active);

@@ -29,6 +29,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | SI032 | Order expired | — |
 | SI033 | Order cancelled | `{reason}` |
 | SI034 | Pickup window not started yet | `{starts_at}` |
+| SI035 | Too many wrong pickup codes | `{retry_after_seconds}` |
 | SI040 | Cancel reason required | — |
 | SI041 | Order can't be cancelled in its current status | `{status}` |
 | SI050 | Too many login codes requested | `{retry_after_min}` |
@@ -54,7 +55,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 | Function | Arguments | Returns | Req |
 |---|---|---|---|
 | `complete_profile` | `full_name, phone, accept_terms boolean` | Fills the profile for a new customer (C-13) and queues the `welcome` email. Fails with SI051 unless `accept_terms` is true and the name and E.164 phone are present. A later call updates the name and phone and does not queue the email again. | CA-03 |
-| `reserve_order` | `restaurant_id, items jsonb [{listing_id, quantity}]` | `{order_id, code, total, window_start, window_end}`. All or nothing. Errors SI051, SI002–SI007. Authenticated customers only. | CA-11, SR-06, SR-07 |
+| `reserve_order` | `restaurant_id, items jsonb [{listing_id, quantity}]` | `{order_id, code, pickup_token, total, window_start, window_end}`. All or nothing. `pickup_token` is 32 hex characters and is returned only here. Errors SI051, SI002–SI007. Authenticated customers only. | CA-11, SR-06, SR-07 |
 | `my_orders` | `scope text ('active'\|'past')` | The caller's orders, newest `reserved_at` first. Each row is `{id, code, status, restaurant_name, address, lat, lng, window_start, window_end, total, cancel_reason, cancel_note, reserved_at, items[{name, quantity, line_total}]}`. `active` is `reserved`. `past` is `collected`, `cancelled`, and `expired`. Any other scope is SI001. Authenticated customers only. | CA-14 |
 | `my_status` | — | `{status, noshow_count, warn_at, suspend_at}`. `status` is the profile status. `noshow_count` is expired orders after `suspension_lifted_at` and inside `noshow_suspend_period_days`. `warn_at` and `suspend_at` are the counts from `app_settings` (`noshow_warn_count`, `noshow_suspend_count`). Authenticated customers only. SI001 otherwise. | CA-17, SR-04 |
 
@@ -67,7 +68,7 @@ RPCs raise errors with `raise exception using errcode = 'P0001', message = 'SIxx
 6. Increases `quantity_reserved`.
 7. Queues push `order_confirmed` and email `order_confirmation` to the customer, and push `new_order` to the restaurant user. Those are the template names in `06-notifications.md`.
 
-An incomplete profile (name, phone, or terms missing) is SI051, before the suspension check. SI002's detail is `{support_email}` from `app_settings`. SI003's detail is `{max}`. SI004 is `{listing_id, max}`, SI005 is `{listing_id, available}`, and SI006 is `{listing_id}`. A listing that belongs to another restaurant is SI007. Duplicate `listing_id` values in `items` are added together before those checks. `customer_name` is the first word of the profile name. `total` is the sum of the discounted line totals. `commission_amount` is `round(total * commission_rate, 2)`. The code comes from `generate_order_code` and is retried when it collides. A failed check reserves nothing and queues nothing.
+An incomplete profile (name, phone, or terms missing) is SI051, before the suspension check. SI002's detail is `{support_email}` from `app_settings`. SI003's detail is `{max}`. SI004 is `{listing_id, max}`, SI005 is `{listing_id, available}`, and SI006 is `{listing_id}`. A listing that belongs to another restaurant is SI007. Duplicate `listing_id` values in `items` are added together before those checks. `customer_name` is the first word of the profile name. `total` is the sum of the discounted line totals. `commission_amount` is `round(total * commission_rate, 2)`. The code comes from `generate_order_code` and is retried when it collides. The same insert stores only the SHA-256 of a 16-byte `pickup_token`. The confirmation email carries the six-character code and not the token. A failed check reserves nothing and queues nothing.
 
 ## 4. Restaurant RPCs
 
@@ -82,7 +83,7 @@ An incomplete profile (name, phone, or terms missing) is SI051, before the suspe
 | `copy_yesterday_listings` | — | Copies yesterday's `live` listings into today as drafts (`name`, category, prices, quantity, photo, tags, `copied_from_id`; `quantity_reserved` 0). Returns today's draft copies. A row already copied today, including one later published or removed, is skipped. SI013 while suspended. | BM-04 |
 | `publish_listings` | `listing_ids uuid[]` | Sets them to `live`. Requires today's window to be set. SI013 while suspended. | BM-03, BM-04, BM-12 |
 | `restaurant_orders` | `status order_status null` | Today's orders, newest first, with customer first name and items | BM-08 |
-| `confirm_pickup` | `code text` | `{order_id, customer_name, items, total}`. Errors SI030–SI034 (SI034 = Too early). Works while the restaurant is suspended. | BM-09, BM-12 |
+| `confirm_pickup` | `code text` | `{order_id, customer_name, items, total}` on success. `code` is the six-character code, with spaces ignored, or `saveit:v1:` plus the 32-hex token. An unknown code and another restaurant's code both return `{error: SI030}`. After `pickup_fail_limit` misses the next call returns `{error: SI035, detail: {retry_after_seconds}}` until `pickup_lock_seconds` have passed. Those two are returned, not raised, so the pause is kept. SI031–SI034 are still raised (SI034 = Too early). A success clears the miss count. Works while the restaurant is suspended. | BM-09, BM-12 |
 | `cancel_order` | `order_id, reason, note null` | Restaurants and admins. Returns stock if the window is still open, then queues `order_cancelled` (push and email). A paused restaurant can still cancel a reserved order. The call then applies BR-20. | BM-10, SR-05, AD-04, BR-20 |
 | `payout_summary` | `month date` | `{orders, sales, commission, due}` plus the rows. Collected orders only, by `collected_at` in Asia/Dubai. `sales` is the sum of totals. `commission` is `round(sum(total * commission_rate), 2)` once for the month. `due` is sales minus commission. Restaurants see only their own; admins can pass `restaurant_id`. | BM-11, BR-21 |
 

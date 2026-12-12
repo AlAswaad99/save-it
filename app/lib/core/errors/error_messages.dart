@@ -63,6 +63,9 @@ String messageForCode(
       return l10n.errorSi033;
     case 'SI034':
       return l10n.errorSi034;
+    case 'SI035':
+      final seconds = _int(data, 'retry_after_seconds');
+      return seconds == null ? l10n.errorSi035 : l10n.errorSi035Wait(seconds);
     case 'SI040':
       return l10n.errorSi040;
     case 'SI041':

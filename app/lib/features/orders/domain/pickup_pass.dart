@@ -5,7 +5,23 @@ import 'package:save_it/features/orders/domain/reservation.dart';
 /// Six characters from the order-code alphabet. No 0, O, 1, or I.
 const orderCodeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-String pickupQrPayload(String code) => 'saveit:v1:$code';
+/// 16 random bytes, hex. This is the QR secret, not the typed code.
+final pickupTokenPattern = RegExp(r'^[0-9a-f]{32}$');
+
+String pickupQrPayload(String token) => 'saveit:v1:$token';
+
+bool isPickupToken(String token) => pickupTokenPattern.hasMatch(token);
+
+/// A refresh from the server has no QR secret. Keep the one saved on this phone.
+PickupPass mergePickupToken(PickupPass incoming, String? cachedToken) {
+  if (isPickupToken(incoming.pickupToken ?? '')) {
+    return incoming;
+  }
+  if (!isPickupToken(cachedToken ?? '')) {
+    return incoming;
+  }
+  return incoming.copyWithPickupToken(cachedToken);
+}
 
 String spacedOrderCode(String code) => code.trim().split('').join(' ');
 
@@ -85,10 +101,12 @@ class PickupPass {
     this.status = 'reserved',
     this.cancelReason,
     this.reservedAt,
+    this.pickupToken,
   });
 
   final String orderId;
   final String code;
+  final String? pickupToken;
   final String restaurantName;
   final String address;
   final double? latitude;
@@ -104,6 +122,26 @@ class PickupPass {
 
   bool get isReserved => status == 'reserved';
 
+  PickupPass copyWithPickupToken(String? pickupToken) {
+    return PickupPass(
+      orderId: orderId,
+      code: code,
+      restaurantName: restaurantName,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      windowStart: windowStart,
+      windowEnd: windowEnd,
+      items: items,
+      total: total,
+      pricesIncludeVat: pricesIncludeVat,
+      status: status,
+      cancelReason: cancelReason,
+      reservedAt: reservedAt,
+      pickupToken: pickupToken,
+    );
+  }
+
   factory PickupPass.fromBasket({
     required Reservation reservation,
     required Basket basket,
@@ -118,6 +156,7 @@ class PickupPass {
       longitude: checkout.longitude,
       windowStart: reservation.windowStart,
       windowEnd: reservation.windowEnd,
+      pickupToken: reservation.pickupToken,
       items: [
         for (final line in basket.lines)
           PassItem(
@@ -134,6 +173,7 @@ class PickupPass {
   Map<String, Object?> toJson() => {
     'order_id': orderId,
     'code': code,
+    'pickup_token': pickupToken,
     'restaurant_name': restaurantName,
     'address': address,
     'lat': latitude,
@@ -161,6 +201,7 @@ class PickupPass {
     return PickupPass(
       orderId: json['order_id'] as String? ?? '',
       code: json['code'] as String? ?? '',
+      pickupToken: json['pickup_token'] as String?,
       restaurantName: json['restaurant_name'] as String? ?? '',
       address: json['address'] as String? ?? '',
       latitude: (json['lat'] as num?)?.toDouble(),
