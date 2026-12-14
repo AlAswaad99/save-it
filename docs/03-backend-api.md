@@ -99,13 +99,15 @@ Listings are created and edited directly on the `listings` table under RLS. A tr
 
 | Function | Arguments | Req |
 |---|---|---|
-| `admin_set_customer_status` | `user_id, action ('suspend'\|'lift')` | AD-04, SR-04 |
+| `admin_set_customer_status` | `user_id, action ('suspend'\|'lift')` | AD-04, SR-04. `suspend` sets the customer `suspended`. `lift` sets `active` and `suspension_lifted_at` to `app_now()`. SI001 unless the caller is an admin and the user is a customer. |
 | `admin_set_restaurant_status` | `restaurant_id, status` | AD-02. Setting `active` also sets `cancellation_lifted_at` (BR-20) |
 | `admin_search_orders` | `q, date_from, date_to, restaurant_id, status, page` | AD-04 |
 | `admin_search_customers` | `q, status, page` | AD-04 |
 | `admin_export_orders` | `date_from, date_to, restaurant_id null` → rows for CSV | AD-05 |
 
 Every admin RPC starts with `if not is_admin() then raise 'SI001'` and writes to `audit_log`.
+
+`expire_orders` runs from pg_cron every 5 minutes and is not granted to the API. It sets `reserved` orders whose window `ends_at` is before `app_now()` to `expired`, leaves `quantity_reserved` unchanged, queues push `order_expired` for each order that still has a customer, then calls `refresh_customer_status` for each of those customers. A second run does not queue the same order again. `refresh_customer_status(customer)` counts expired orders after `suspension_lifted_at`. At `noshow_warn_count` inside `noshow_warn_period_days` the status becomes `warned`. At `noshow_suspend_count` inside `noshow_suspend_period_days` it becomes `suspended`. The warning clears when the 7-day count drops. A suspension stays until `admin_set_customer_status` lifts it (BR-10).
 
 ## 6. Edge Functions
 

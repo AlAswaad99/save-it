@@ -17,6 +17,7 @@ Every message is queued in `outbox` in the same transaction as the event that ca
 - **Invalid tokens:** if FCM returns `UNREGISTERED`, the token is deleted.
 - **`reserve_order` payloads:** customer push `order_confirmed` is `{name, order_id, route}` with `route` `/orders/{id}`. Restaurant push `new_order` is `{item_count, total, window_start, window_end, order_id, route}` with `route` `/business/orders/{id}`. `item_count` is the sum of the line quantities. `name` is the customer's first name.
 - **`cancel_order` push:** `order_cancelled` is `{restaurant, reason, order_id, route}` with `route` `/orders/{id}`. `reason` is the cancel-reason value (`sold_out`, `closing_early`, `customer_request`, or `other`).
+- **`expire_orders` push:** `order_expired` is `{restaurant, order_id, route}` with `route` `/orders/{id}`. `restaurant` is the restaurant name.
 
 ## 2. Emails (Resend)
 

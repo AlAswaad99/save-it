@@ -250,7 +250,7 @@ Every policy has a pgTAP test in `supabase/tests/rls_*.test.sql` (see 08-testing
 - **Warning:** if at least `noshow_warn_count` of those orders expired inside `noshow_warn_period_days`, the status becomes `warned`.
 - **Suspension:** if at least `noshow_suspend_count` expired inside `noshow_suspend_period_days`, the status becomes `suspended`.
 
-Lifting a suspension (AD-04) sets `suspension_lifted_at = now()` and the status to `active`. A suspension stays until an admin lifts it (BR-10). It does not end by itself after a week.
+Lifting a suspension (AD-04) sets `suspension_lifted_at = now()` and the status to `active`. A suspension stays until an admin lifts it (BR-10). It does not end by itself after a week. A warning returns to `active` when the 7-day count falls below `noshow_warn_count`. `expire_orders` and `refresh_customer_status` are not granted to the API roles. The job is scheduled with pg_cron every 5 minutes.
 
 `cancel_order` counts the restaurant's cancellations after `cancellation_lifted_at` and inside `restaurant_cancel_period_days`. The count includes a cancel by an admin. It does not include an expiry. At `restaurant_cancel_warn_count` the restaurant is still active and Today shows a warning. At `restaurant_cancel_suspend_count` `cancel_order` sets `restaurants.status` to `suspended`. The warning clears itself when the count falls below the warn threshold. The pause does not. Lifting the pause (`admin_set_restaurant_status` to `active`) sets `cancellation_lifted_at`, so cancellations made while paused do not count again.
 
