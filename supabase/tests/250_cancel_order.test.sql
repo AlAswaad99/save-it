@@ -245,9 +245,9 @@ insert into public.order_items (
 select
   orders.id,
   case
-    when orders.restaurant_id = 'f0840000-0000-0000-0000-0000000000b2'
-      then 'f0840000-0000-0000-0000-0000000000c2'
-    else 'f0840000-0000-0000-0000-0000000000c1'
+    when orders.restaurant_id = 'f0840000-0000-0000-0000-0000000000b2'::uuid
+      then 'f0840000-0000-0000-0000-0000000000c2'::uuid
+    else 'f0840000-0000-0000-0000-0000000000c1'::uuid
   end,
   'Croissant box', 15, 40, 1, 15
 from public.orders
