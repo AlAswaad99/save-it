@@ -9,6 +9,8 @@ import 'package:save_it/core/router/app_shell.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
+import 'package:save_it/features/business/presentation/business_order_detail_screen.dart';
+import 'package:save_it/features/business/presentation/business_orders_screen.dart';
 import 'package:save_it/features/business/presentation/business_section_screen.dart';
 import 'package:save_it/features/business/presentation/enter_code_screen.dart';
 import 'package:save_it/features/business/presentation/pickup_result_screen.dart';
@@ -164,6 +166,11 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
       builder: (context, state) => const RepeatYesterdayScreen(),
     ),
     GoRoute(
+      path: '/business/orders/:id',
+      builder: (context, state) =>
+          BusinessOrderDetailScreen(orderId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
       path: '/business/scan/code',
       builder: (context, state) => const EnterCodeScreen(),
     ),
@@ -211,11 +218,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
           routes: [
             GoRoute(
               path: '/business/orders',
-              builder: (context, state) => BusinessSectionScreen(
-                screenKey: const Key('business-orders'),
-                title: _l10n(context).tabOrders,
-                message: _l10n(context).businessOrdersPending,
-              ),
+              builder: (context, state) => const BusinessOrdersScreen(),
             ),
           ],
         ),

@@ -2151,6 +2151,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orders may be out of date. Scanning needs a connection.'**
   String get bizOfflineBody;
+
+  /// No description provided for @ordersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · newest first'**
+  String get ordersSubtitle;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get filterReserved;
+
+  /// No description provided for @filterCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get filterCollected;
+
+  /// No description provided for @filterCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get filterCancelled;
+
+  /// No description provided for @filterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get filterExpired;
+
+  /// No description provided for @orderCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Order code'**
+  String get orderCode;
+
+  /// No description provided for @reservedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get reservedAt;
+
+  /// No description provided for @reservedTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String reservedTodayAt(String time);
+
+  /// No description provided for @pickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupLabel;
+
+  /// No description provided for @itemsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsHeader;
+
+  /// No description provided for @toCollectAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect at the counter'**
+  String get toCollectAtCounter;
+
+  /// No description provided for @actionMarkCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as collected (enter code)'**
+  String get actionMarkCollected;
+
+  /// No description provided for @noOrdersTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders today'**
+  String get noOrdersTodayTitle;
+
+  /// No description provided for @noOrdersTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders appear here, and you\'ll get a notification for each one.'**
+  String get noOrdersTodayBody;
+
+  /// No description provided for @bizOrdersError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load today\'s orders.'**
+  String get bizOrdersError;
 }
 
 class _AppLocalizationsDelegate

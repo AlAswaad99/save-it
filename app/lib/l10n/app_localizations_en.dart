@@ -1225,4 +1225,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bizOfflineBody =>
       'Orders may be out of date. Scanning needs a connection.';
+
+  @override
+  String get ordersSubtitle => 'Today · newest first';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterReserved => 'Reserved';
+
+  @override
+  String get filterCollected => 'Collected';
+
+  @override
+  String get filterCancelled => 'Cancelled';
+
+  @override
+  String get filterExpired => 'Expired';
+
+  @override
+  String get orderCode => 'Order code';
+
+  @override
+  String get reservedAt => 'Reserved';
+
+  @override
+  String reservedTodayAt(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String get pickupLabel => 'Pickup';
+
+  @override
+  String get itemsHeader => 'Items';
+
+  @override
+  String get toCollectAtCounter => 'To collect at the counter';
+
+  @override
+  String get actionMarkCollected => 'Mark as collected (enter code)';
+
+  @override
+  String get noOrdersTodayTitle => 'No orders today';
+
+  @override
+  String get noOrdersTodayBody =>
+      'New orders appear here, and you\'ll get a notification for each one.';
+
+  @override
+  String get bizOrdersError => 'We couldn\'t load today\'s orders.';
 }

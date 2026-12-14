@@ -665,5 +665,26 @@
   },
   "actionBackToScanner": "Back to scanner",
   "reasonOther": "Other",
-  "bizOfflineBody": "Orders may be out of date. Scanning needs a connection."
+  "bizOfflineBody": "Orders may be out of date. Scanning needs a connection.",
+  "ordersSubtitle": "Today · newest first",
+  "filterAll": "All",
+  "filterReserved": "Reserved",
+  "filterCollected": "Collected",
+  "filterCancelled": "Cancelled",
+  "filterExpired": "Expired",
+  "orderCode": "Order code",
+  "reservedAt": "Reserved",
+  "reservedTodayAt": "Today, {time}",
+  "@reservedTodayAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "pickupLabel": "Pickup",
+  "itemsHeader": "Items",
+  "toCollectAtCounter": "To collect at the counter",
+  "actionMarkCollected": "Mark as collected (enter code)",
+  "noOrdersTodayTitle": "No orders today",
+  "noOrdersTodayBody": "New orders appear here, and you'll get a notification for each one.",
+  "bizOrdersError": "We couldn't load today's orders."
 }
