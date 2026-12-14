@@ -11,7 +11,7 @@
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
 | [x] | T08.1 | Claude Code | `confirm_pickup` with all result types, including Too early; tests | BM-09 | pgTAP covers SI030–SI034 and success |
-| [ ] | T08.2 | Claude Code | Scan, manual code entry and result screens, including Too early (B-12, B-13, B-14) | BM-09 | Scan to Collected in under 2 seconds on your phone |
+| [x] | T08.2 | Claude Code | Scan, manual code entry and result screens, including Too early (B-12, B-13, B-14) | BM-09 | Scan to Collected in under 2 seconds on your phone |
 | [ ] | T08.3 | Claude Code | `restaurant_orders`, orders list with filters, order details (B-09, B-10) | BM-08 | Newest first; filters work |
 | [ ] | T08.4 | Claude Code | `cancel_order` (stock back if window open) and cancel sheet (B-11); tests. Apply BR-20 on that call: rolling 30 days from `app_settings`, warn at 3, pause at 5, ignore cancellations before `cancellation_lifted_at` | BM-10, SR-05, BR-20 | Reason required; stock only returns before the window ends. pgTAP: the 3rd cancel leaves the restaurant active and `today_summary.cancellation_warning` true; the 5th sets `suspended`; a lift then a new cancel does not pause them again |
 | [ ] | T08.5 | Claude Code | `expire_orders` job and `refresh_customer_status` (warn on a rolling 7-day window, suspend on a rolling 30-day window, lifted_at); tests. A suspension stays until an admin lifts it (BR-10) | SR-03, SR-04 | Fake-time tests move a customer to warned then suspended, and a suspension stays until an admin lifts it |

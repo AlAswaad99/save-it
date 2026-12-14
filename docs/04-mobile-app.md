@@ -145,6 +145,7 @@ Screens never call Supabase directly.
   - `mobile_scanner` with a torch toggle.
   - Accept only the `saveit:v1:` prefix, and stop scanning after the first match. Send that whole payload to `confirm_pickup`.
   - Manual entry is the six-character code. It is case-insensitive and ignores spaces.
+  - The result screen shows success, SI030, and SI031–SI035. SI030 and SI035 are the returned `{error}` payloads. SI031–SI034 are the raised errors. Too early uses `starts_at` from SI034.
 - **Reports (BM-11):** call the `payout-report` Edge Function, save the file to temporary storage, and open the share sheet so staff can save or send it.
 - **Accessibility (NF-09):**
   - Text follows the system text size, limited to 1.3× only where the layout would break.

@@ -601,5 +601,69 @@
   },
   "offlineLastLoaded": "No internet connection. Showing what was last loaded.",
   "offlineEmptyTitle": "No internet connection",
-  "offlineEmptyBody": "Check your connection and try again."
+  "offlineEmptyBody": "Check your connection and try again.",
+  "scanTitle": "Scan pickup code",
+  "scanInstruction": "Point the camera at the customer's QR code",
+  "actionEnterCodeInstead": "Enter code instead",
+  "torch": "Torch",
+  "enterCodeTitle": "Enter pickup code",
+  "enterCodeBody": "Type the 6-character code from the customer's pass.",
+  "enterCodeHelp": "Letters and numbers. Not case-sensitive.",
+  "actionConfirmCode": "Confirm code",
+  "pickupResultTitle": "Pickup result",
+  "resultCollected": "Collected",
+  "collectAtCounter": "Collect at the counter",
+  "resultMeta": "{name} · {items}",
+  "@resultMeta": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "items": {"type": "String"}
+    }
+  },
+  "itemCountLabel": "{count, plural, one{1 item} other{{count} items}}",
+  "@itemCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "actionScanNext": "Scan next",
+  "actionDone": "Done",
+  "resultTooEarlyTitle": "Pick up starts at {time}. Come back again soon!",
+  "@resultTooEarlyTitle": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "resultInvalidTitle": "Invalid code",
+  "resultInvalidBody": "No order at {restaurant} matches \"{code}\". Check the code and try again.",
+  "@resultInvalidBody": {
+    "placeholders": {
+      "restaurant": {"type": "String"},
+      "code": {"type": "String"}
+    }
+  },
+  "resultInvalidQr": "No order at {restaurant} matches this QR code. Check it and try again.",
+  "@resultInvalidQr": {
+    "placeholders": {
+      "restaurant": {"type": "String"}
+    }
+  },
+  "resultDuplicateTitle": "Already collected",
+  "resultCollectedAt": "Collected at {time}. Don't hand over again.",
+  "@resultCollectedAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "resultExpiredTitle": "Expired",
+  "resultCancelledTitle": "Cancelled",
+  "resultCancelledBody": "This order was cancelled: {reason}. Don't hand it over.",
+  "@resultCancelledBody": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "actionBackToScanner": "Back to scanner",
+  "reasonOther": "Other",
+  "bizOfflineBody": "Orders may be out of date. Scanning needs a connection."
 }

@@ -1989,6 +1989,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check your connection and try again.'**
   String get offlineEmptyBody;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pickup code'**
+  String get scanTitle;
+
+  /// No description provided for @scanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the customer\'s QR code'**
+  String get scanInstruction;
+
+  /// No description provided for @actionEnterCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code instead'**
+  String get actionEnterCodeInstead;
+
+  /// No description provided for @torch.
+  ///
+  /// In en, this message translates to:
+  /// **'Torch'**
+  String get torch;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pickup code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @enterCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the 6-character code from the customer\'s pass.'**
+  String get enterCodeBody;
+
+  /// No description provided for @enterCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters and numbers. Not case-sensitive.'**
+  String get enterCodeHelp;
+
+  /// No description provided for @actionConfirmCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm code'**
+  String get actionConfirmCode;
+
+  /// No description provided for @pickupResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup result'**
+  String get pickupResultTitle;
+
+  /// No description provided for @resultCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get resultCollected;
+
+  /// No description provided for @collectAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect at the counter'**
+  String get collectAtCounter;
+
+  /// No description provided for @resultMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {items}'**
+  String resultMeta(String name, String items);
+
+  /// No description provided for @itemCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 item} other{{count} items}}'**
+  String itemCountLabel(int count);
+
+  /// No description provided for @actionScanNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan next'**
+  String get actionScanNext;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get actionDone;
+
+  /// No description provided for @resultTooEarlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up starts at {time}. Come back again soon!'**
+  String resultTooEarlyTitle(String time);
+
+  /// No description provided for @resultInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid code'**
+  String get resultInvalidTitle;
+
+  /// No description provided for @resultInvalidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No order at {restaurant} matches \"{code}\". Check the code and try again.'**
+  String resultInvalidBody(String restaurant, String code);
+
+  /// No description provided for @resultInvalidQr.
+  ///
+  /// In en, this message translates to:
+  /// **'No order at {restaurant} matches this QR code. Check it and try again.'**
+  String resultInvalidQr(String restaurant);
+
+  /// No description provided for @resultDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already collected'**
+  String get resultDuplicateTitle;
+
+  /// No description provided for @resultCollectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected at {time}. Don\'t hand over again.'**
+  String resultCollectedAt(String time);
+
+  /// No description provided for @resultExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get resultExpiredTitle;
+
+  /// No description provided for @resultCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get resultCancelledTitle;
+
+  /// No description provided for @resultCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled: {reason}. Don\'t hand it over.'**
+  String resultCancelledBody(String reason);
+
+  /// No description provided for @actionBackToScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to scanner'**
+  String get actionBackToScanner;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reasonOther;
+
+  /// No description provided for @bizOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders may be out of date. Scanning needs a connection.'**
+  String get bizOfflineBody;
 }
 
 class _AppLocalizationsDelegate
