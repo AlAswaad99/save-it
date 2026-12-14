@@ -139,7 +139,7 @@ Screens never call Supabase directly.
   - Take a photo or choose one from the gallery.
   - Compress to max 1200 px, JPEG quality 80, then upload to `listing-photos/{restaurant_id}/{uuid}.jpg`.
   - Listings without a photo show a default image by category.
-- **Delete account (CA-05):** if `delete-account` returns SI060, show the active-order dialog with "View order".
+- **Delete account (CA-05):** Profile asks for confirmation (C-24), then calls `delete-account`. SI060 opens the active-order dialog, and View order opens `/orders/{order_id}`. After a deletion the app signs out to Explore. Past orders keep their amounts and show "Deleted customer".
 - **Suspended restaurant (BM-12):** `today_summary` returns the restaurant status. When suspended, show the banner and disable Add listing, Repeat yesterday and Publish; scanning and orders still work.
 - **Orders (BM-08, BM-10):** today's orders, newest first, filtered by status. A reserved order opens the cancel sheet. The reason is required, and Other needs a note. Today shows `cancellation_warning` as a banner. The banner does not name the counts; those stay in `app_settings`.
 - **Scan (BM-09):**

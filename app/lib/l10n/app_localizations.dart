@@ -2272,6 +2272,48 @@ abstract class AppLocalizations {
   /// **'Cancellations are adding up. Another one can pause the restaurant.'**
   String get cancellationWarningBody;
 
+  /// No description provided for @actionDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get actionDeleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your name, email and phone number. Past orders are kept without your details for restaurant reports. This can\'t be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an active order.'**
+  String get deleteBlockedTitle;
+
+  /// No description provided for @deleteBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete your account after it\'s collected or the pickup window ends.'**
+  String get deleteBlockedBody;
+
+  /// No description provided for @actionViewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get actionViewOrder;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
   /// No description provided for @noOrdersTodayTitle.
   ///
   /// In en, this message translates to:

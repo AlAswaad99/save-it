@@ -1294,6 +1294,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cancellations are adding up. Another one can pause the restaurant.';
 
   @override
+  String get actionDeleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently removes your name, email and phone number. Past orders are kept without your details for restaurant reports. This can\'t be undone.';
+
+  @override
+  String get deleteBlockedTitle => 'You have an active order.';
+
+  @override
+  String get deleteBlockedBody =>
+      'You can delete your account after it\'s collected or the pickup window ends.';
+
+  @override
+  String get actionViewOrder => 'View order';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
   String get noOrdersTodayTitle => 'No orders today';
 
   @override

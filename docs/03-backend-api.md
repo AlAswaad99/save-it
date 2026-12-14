@@ -118,7 +118,7 @@ Every admin RPC starts with `if not is_admin() then raise 'SI001'` and writes to
 | `admin-create-restaurant` | Admin web | Creates the auth user (email, role `restaurant`), the profile, the restaurant row and its opening hours, all or nothing | AD-02 |
 | `admin-create-admin` | Admin web | Creates an admin user with a temporary password. Deactivating an admin bans the auth user and sets `profiles.is_active = false`. | AD-01 |
 | `admin-reset-password` | Admin web | Sets a new temporary password for another admin and returns it once (SI070 for yourself). Admins change their own password through Supabase Auth after re-entering the current one (A-12, minimum 12 characters). | AD-01 |
-| `delete-account` | Customer app | Refuses with SI060 while the caller has a Reserved order. Otherwise anonymises their orders and deletes their device tokens, profile and auth user. | CA-05 |
+| `delete-account` | Customer app | Calls `delete_own_account` with the caller's JWT. SI060 `{order_id}` while a Reserved order exists (the newest one). Otherwise sets `customer_name` to "Deleted customer" and `customer_id` null, then deletes the auth user. The profile and device tokens go with the user. Totals, commission, status and items stay. | CA-05, NF-11 |
 | `payout-report` | App and admin | `?month=YYYY-MM&format=pdf\|csv[&restaurant_id=]`: builds the file from `payout_summary` (pdf-lib) and returns it | BM-11 |
 
 All functions check the caller's JWT and role, except `auth-send-email` and `dispatch`, which check a shared secret or the hook signature.

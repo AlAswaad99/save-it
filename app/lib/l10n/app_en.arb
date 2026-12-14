@@ -701,6 +701,13 @@
   "actionKeepOrder": "Keep order",
   "cancelOtherHint": "Add a note for the customer",
   "cancellationWarningBody": "Cancellations are adding up. Another one can pause the restaurant.",
+  "actionDeleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This permanently removes your name, email and phone number. Past orders are kept without your details for restaurant reports. This can't be undone.",
+  "deleteBlockedTitle": "You have an active order.",
+  "deleteBlockedBody": "You can delete your account after it's collected or the pickup window ends.",
+  "actionViewOrder": "View order",
+  "actionClose": "Close",
   "noOrdersTodayTitle": "No orders today",
   "noOrdersTodayBody": "New orders appear here, and you'll get a notification for each one.",
   "bizOrdersError": "We couldn't load today's orders."
