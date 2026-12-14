@@ -1122,4 +1122,207 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineEmptyBody => 'Check your connection and try again.';
+
+  @override
+  String get scanTitle => 'Scan pickup code';
+
+  @override
+  String get scanInstruction => 'Point the camera at the customer\'s QR code';
+
+  @override
+  String get actionEnterCodeInstead => 'Enter code instead';
+
+  @override
+  String get torch => 'Torch';
+
+  @override
+  String get enterCodeTitle => 'Enter pickup code';
+
+  @override
+  String get enterCodeBody =>
+      'Type the 6-character code from the customer\'s pass.';
+
+  @override
+  String get enterCodeHelp => 'Letters and numbers. Not case-sensitive.';
+
+  @override
+  String get actionConfirmCode => 'Confirm code';
+
+  @override
+  String get pickupResultTitle => 'Pickup result';
+
+  @override
+  String get resultCollected => 'Collected';
+
+  @override
+  String get collectAtCounter => 'Collect at the counter';
+
+  @override
+  String resultMeta(String name, String items) {
+    return '$name · $items';
+  }
+
+  @override
+  String itemCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actionScanNext => 'Scan next';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String resultTooEarlyTitle(String time) {
+    return 'Pick up starts at $time. Come back again soon!';
+  }
+
+  @override
+  String get resultInvalidTitle => 'Invalid code';
+
+  @override
+  String resultInvalidBody(String restaurant, String code) {
+    return 'No order at $restaurant matches \"$code\". Check the code and try again.';
+  }
+
+  @override
+  String resultInvalidQr(String restaurant) {
+    return 'No order at $restaurant matches this QR code. Check it and try again.';
+  }
+
+  @override
+  String get resultDuplicateTitle => 'Already collected';
+
+  @override
+  String resultCollectedAt(String time) {
+    return 'Collected at $time. Don\'t hand over again.';
+  }
+
+  @override
+  String get resultExpiredTitle => 'Expired';
+
+  @override
+  String get resultCancelledTitle => 'Cancelled';
+
+  @override
+  String resultCancelledBody(String reason) {
+    return 'This order was cancelled: $reason. Don\'t hand it over.';
+  }
+
+  @override
+  String get actionBackToScanner => 'Back to scanner';
+
+  @override
+  String get reasonOther => 'Other';
+
+  @override
+  String get bizOfflineBody =>
+      'Orders may be out of date. Scanning needs a connection.';
+
+  @override
+  String get ordersSubtitle => 'Today · newest first';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterReserved => 'Reserved';
+
+  @override
+  String get filterCollected => 'Collected';
+
+  @override
+  String get filterCancelled => 'Cancelled';
+
+  @override
+  String get filterExpired => 'Expired';
+
+  @override
+  String get orderCode => 'Order code';
+
+  @override
+  String get reservedAt => 'Reserved';
+
+  @override
+  String reservedTodayAt(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String get pickupLabel => 'Pickup';
+
+  @override
+  String get itemsHeader => 'Items';
+
+  @override
+  String get toCollectAtCounter => 'To collect at the counter';
+
+  @override
+  String get actionMarkCollected => 'Mark as collected (enter code)';
+
+  @override
+  String get actionCancelOrder => 'Cancel order';
+
+  @override
+  String cancelOrderTitle(String name) {
+    return 'Cancel $name\'s order?';
+  }
+
+  @override
+  String get reasonRequired => 'Reason (required)';
+
+  @override
+  String cancelNotifyNote(String name) {
+    return '$name will be notified with this reason by push and email.';
+  }
+
+  @override
+  String get actionKeepOrder => 'Keep order';
+
+  @override
+  String get cancelOtherHint => 'Add a note for the customer';
+
+  @override
+  String get cancellationWarningBody =>
+      'Cancellations are adding up. Another one can pause the restaurant.';
+
+  @override
+  String get actionDeleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently removes your name, email and phone number. Past orders are kept without your details for restaurant reports. This can\'t be undone.';
+
+  @override
+  String get deleteBlockedTitle => 'You have an active order.';
+
+  @override
+  String get deleteBlockedBody =>
+      'You can delete your account after it\'s collected or the pickup window ends.';
+
+  @override
+  String get actionViewOrder => 'View order';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get noOrdersTodayTitle => 'No orders today';
+
+  @override
+  String get noOrdersTodayBody =>
+      'New orders appear here, and you\'ll get a notification for each one.';
+
+  @override
+  String get bizOrdersError => 'We couldn\'t load today\'s orders.';
 }

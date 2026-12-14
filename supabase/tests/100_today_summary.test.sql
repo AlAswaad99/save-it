@@ -188,6 +188,7 @@ select is(
   jsonb_build_object(
     'status', 'active',
     'support_email', public.setting('support_email') #>> '{}',
+    'cancellation_warning', false,
     'date', '2026-11-23',
     'window', jsonb_build_object(
       'id', (select id from public.pickup_windows where date = date '2026-11-23'),

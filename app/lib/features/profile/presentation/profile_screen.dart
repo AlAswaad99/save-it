@@ -13,6 +13,7 @@ import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_card.dart';
 import 'package:save_it/features/auth/presentation/sign_in_gate.dart';
 import 'package:save_it/features/profile/data/account_directory.dart';
+import 'package:save_it/features/profile/data/delete_account.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/features/profile/domain/account_profile.dart';
 import 'package:save_it/l10n/context_l10n.dart';
@@ -73,9 +74,8 @@ class _GuestProfile extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           SaveItButton(
             label: l10n.actionContinueWithEmail,
-            onPressed: () => unawaited(
-              SignInGate.show(context, returnTo: '/profile'),
-            ),
+            onPressed: () =>
+                unawaited(SignInGate.show(context, returnTo: '/profile')),
           ),
           const SizedBox(height: AppSpacing.md),
           SaveItButton(
@@ -108,9 +108,7 @@ class _SignedInProfile extends ConsumerWidget {
     final account = ref.watch(accountProfileProvider);
     return account.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => _SignedInFrame(
-        child: Text(l10n.errorSi001),
-      ),
+      error: (error, stack) => _SignedInFrame(child: Text(l10n.errorSi001)),
       data: (profile) => _SignedInFrame(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -152,6 +150,13 @@ class _SignedInProfile extends ConsumerWidget {
                 label: l10n.businessModeEntry,
                 onTap: () => context.push('/business/login'),
               ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SaveItButton(
+              key: const Key('delete-account'),
+              label: l10n.actionDeleteAccount,
+              variant: SaveItButtonVariant.text,
+              onPressed: () => unawaited(_confirmDelete(context, ref)),
             ),
             if (fileLog) ...[
               const SizedBox(height: AppSpacing.md),
@@ -230,15 +235,13 @@ class _IdentityCard extends StatelessWidget {
                 ),
                 Text(
                   profile.email,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
                 Text(
                   formatPhone(profile.phone),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -285,9 +288,8 @@ class _LinkRow extends StatelessWidget {
                   if (detail != null && detail!.isNotEmpty)
                     Text(
                       detail!,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: AppColors.textSecondary),
                     ),
                 ],
               ),
@@ -298,4 +300,70 @@ class _LinkRow extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.deleteAccountTitle),
+      content: Text(l10n.deleteAccountBody),
+      actions: [
+        TextButton(
+          key: const Key('delete-account-close'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.actionClose),
+        ),
+        TextButton(
+          key: const Key('delete-account-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.actionDeleteAccount),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+
+  final blocked = await ref.read(deleteAccountGatewayProvider).deleteAccount();
+  if (!context.mounted) {
+    return;
+  }
+  if (blocked != null) {
+    await _showActiveOrder(context, blocked);
+    return;
+  }
+
+  await ref.read(appSessionProvider.notifier).signOut();
+  if (context.mounted) {
+    context.go('/explore');
+  }
+}
+
+Future<void> _showActiveOrder(BuildContext context, String orderId) {
+  final l10n = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.deleteBlockedTitle),
+      content: Text(l10n.deleteBlockedBody),
+      actions: [
+        TextButton(
+          key: const Key('delete-blocked-close'),
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(l10n.actionClose),
+        ),
+        TextButton(
+          key: const Key('delete-blocked-view'),
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            context.push('/orders/$orderId');
+          },
+          child: Text(l10n.actionViewOrder),
+        ),
+      ],
+    ),
+  );
 }

@@ -13,6 +13,7 @@ import 'package:save_it/features/orders/data/reserve_gateway.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/orders/presentation/checkout_screen.dart';
+import 'package:save_it/features/orders/presentation/order_detail_screen.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 
 void main() {
@@ -146,6 +147,33 @@ void main() {
     expect(tokens.token, isNull);
     expect(prompts.seen, isTrue);
   });
+
+  testWidgets('confirming a reservation opens the pickup pass', (tester) async {
+    final prompts = MemoryNotificationPrompt();
+    final push = _Push();
+    final tokens = MemoryDeviceTokenStore();
+    await _pumpCheckout(
+      tester,
+      prompts: prompts,
+      push: push,
+      tokens: tokens,
+      userId: 'user-1',
+      showPass: true,
+    );
+
+    await tester.ensureVisible(
+      find.widgetWithText(SaveItButton, 'Confirm reservation'),
+    );
+    await tester.tap(find.widgetWithText(SaveItButton, 'Confirm reservation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(SaveItButton, 'Not now'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('K 7 Q 2 M X'), findsOneWidget);
+    expect(find.text('Pickup pass'), findsOneWidget);
+    final qr = tester.widget<PickupQrCode>(find.byType(PickupQrCode));
+    expect(qr.payload, 'saveit:v1:${'a' * 32}');
+  });
 }
 
 Future<void> _pumpCheckout(
@@ -154,6 +182,7 @@ Future<void> _pumpCheckout(
   required _Push push,
   required MemoryDeviceTokenStore tokens,
   required String userId,
+  bool showPass = false,
 }) async {
   final store = MemoryBasketStore()
     ..basket = const Basket(
@@ -206,8 +235,11 @@ Future<void> _pumpCheckout(
             ),
             GoRoute(
               path: '/orders/:id',
-              builder: (context, state) =>
-                  const SizedBox(key: Key('order-detail')),
+              builder: (context, state) => showPass
+                  ? OrderDetailScreen(
+                      orderId: state.pathParameters['id'] ?? '',
+                    )
+                  : const SizedBox(key: Key('order-detail')),
             ),
           ],
         ),
@@ -239,6 +271,7 @@ class _Reserved implements ReserveGateway {
     return Reservation(
       orderId: 'order-1',
       code: 'K7Q2MX',
+      pickupToken: 'a' * 32,
       total: 15,
       windowStart: DateTime.utc(2026, 11, 23, 12),
       windowEnd: DateTime.utc(2026, 11, 23, 17),

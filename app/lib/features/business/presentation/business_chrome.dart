@@ -6,9 +6,10 @@ import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class BusinessHeader extends StatelessWidget {
-  const BusinessHeader({required this.restaurantName, super.key});
+  const BusinessHeader({required this.restaurantName, this.onBack, super.key});
 
   final String restaurantName;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +27,13 @@ class BusinessHeader extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (onBack != null)
+                IconButton(
+                  onPressed: onBack,
+                  icon: const Icon(Icons.arrow_back),
+                  color: AppColors.onPrimary,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,22 +78,23 @@ class BusinessHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              Semantics(
-                button: true,
-                label: l10n.businessAccount,
-                child: IconButton(
-                  onPressed: () => context.push('/business/account'),
-                  icon: const Icon(Icons.person_outline),
-                  color: AppColors.onPrimary,
-                  style: IconButton.styleFrom(
-                    side: const BorderSide(color: AppColors.onPrimary),
-                    minimumSize: const Size(
-                      AppSpacing.minTouchTarget,
-                      AppSpacing.minTouchTarget,
+              if (onBack == null)
+                Semantics(
+                  button: true,
+                  label: l10n.businessAccount,
+                  child: IconButton(
+                    onPressed: () => context.push('/business/account'),
+                    icon: const Icon(Icons.person_outline),
+                    color: AppColors.onPrimary,
+                    style: IconButton.styleFrom(
+                      side: const BorderSide(color: AppColors.onPrimary),
+                      minimumSize: const Size(
+                        AppSpacing.minTouchTarget,
+                        AppSpacing.minTouchTarget,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

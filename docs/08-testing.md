@@ -19,7 +19,9 @@ The test creates a listing with 1 item left and opens two database sessions as t
 
 ## 3. Time-dependent tests
 
-Business functions read the time through `app_now()`, which wraps `now()`. Tests override it using a session setting (`set local app.fake_now = '…'`), so expiry, reminders, windows and overnight hours can be tested without waiting.
+Business functions read the time through `app_now()`, which wraps `now()`. Tests override it using a session setting (`set local app.fake_now = '…'`), so expiry, reminders, windows and overnight hours can be tested without waiting. That test clock wins over `dev_hold_date`.
+
+On the dev database only, set `dev_hold_date` to a date (for example today) so listings and reserved orders stay on that day instead of rolling over at midnight. The time of day still follows Asia/Dubai, so the pickup window still opens and closes, and an order still expires after the window ends. Set the value back to `null` when you are finished. Do not set it on prod.
 
 ## 4. End-to-end checklist (dev, before the M2 demo and the beta; on Android and the iOS TestFlight dev build)
 

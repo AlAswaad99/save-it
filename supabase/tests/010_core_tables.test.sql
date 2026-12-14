@@ -80,7 +80,8 @@ select columns_are(
     'status',
     'terms_accepted_at',
     'created_at',
-    'updated_at'
+    'updated_at',
+    'cancellation_lifted_at'
   ]
 );
 select col_is_fk('public', 'restaurants', 'area_id', 'restaurants.area_id references areas');

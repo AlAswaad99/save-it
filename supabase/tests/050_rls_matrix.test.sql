@@ -289,7 +289,7 @@ select is(public.rls_exec('anon', null, $$select count(*)::text from public.orde
 select is(public.rls_exec('anon', null, $$select count(*)::text from public.app_settings$$), '0', 'anon cannot read app_settings directly');
 select is(public.rls_exec('authenticated', '11111111-1111-1111-1111-111111111111', $$select count(*)::text from public.app_settings$$), '0', 'a customer cannot read app_settings directly');
 select is(public.rls_exec('authenticated', '33333333-3333-3333-3333-333333333333', $$select count(*)::text from public.app_settings$$), '0', 'a restaurant cannot read app_settings directly');
-select is(public.rls_exec('authenticated', '55555555-5555-5555-5555-555555555555', $$select count(*)::text from public.app_settings$$), '17', 'an admin can read app_settings');
+select is(public.rls_exec('authenticated', '55555555-5555-5555-5555-555555555555', $$select count(*)::text from public.app_settings$$), '21', 'an admin can read app_settings');
 select is(public.rls_exec('anon', null, $$select count(*)::text from public.order_pickup_tokens$$), '42501', 'anon cannot read pickup tokens');
 select is(public.rls_exec('authenticated', '11111111-1111-1111-1111-111111111111', $$select count(*)::text from public.order_pickup_tokens$$), '42501', 'a customer cannot read pickup tokens');
 select is(public.rls_exec('authenticated', '33333333-3333-3333-3333-333333333333', $$select count(*)::text from public.order_pickup_tokens$$), '42501', 'a restaurant cannot read pickup tokens');

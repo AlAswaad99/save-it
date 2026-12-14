@@ -129,7 +129,7 @@ The window can be edited during the day. If orders exist, `ends_at` can only mov
 | category_id | smallint | |
 | original_price, discounted_price | numeric(10,2) | the trigger enforces `discounted_price <= original_price * (1 - min_discount)` (SR-01) |
 | quantity | int > 0 | |
-| quantity_reserved | int ≥ 0 | changed only by RPCs; check `quantity >= quantity_reserved` (BM-05) |
+| quantity_reserved | int ≥ 0 | changed only by RPCs; check `quantity >= quantity_reserved` (BM-05). A decrease that changes nothing else is `cancel_order` giving stock back, and it is allowed while the restaurant is paused |
 | photo_path | text null | `listing-photos/{restaurant_id}/{uuid}.jpg` |
 | status | listing_status | |
 | copied_from_id | uuid null | set by "Repeat yesterday" (BM-04) |
@@ -179,6 +179,7 @@ Key-value configuration, seeded from the signed Business Rules Sheet. There is n
 | pickup_fail_limit | `5` | Wrong `confirm_pickup` codes for one restaurant before a pause |
 | pickup_lock_seconds | `60` | How long that pause lasts |
 | prices_include_vat | `true` | Q-02. The app shows "incl. VAT" |
+| dev_hold_date | `null` | Testing only. A date keeps the business day on that date while the time of day follows the real Dubai clock. Leave `null` in prod. Set it by hand on the dev project, never in a migration |
 
 Do not seed a single `noshow_period_days`. Warning and suspension use different windows.
 
@@ -208,8 +209,8 @@ The helper `setting(key text) returns jsonb` is `stable`. Business functions rea
 
 | Function | Returns | Notes |
 |---|---|---|
-| `app_now()` | timestamptz | `now()`, unless tests override it with `set local app.fake_now` |
-| `app_today()` | date | today in Asia/Dubai, based on `app_now()` |
+| `app_now()` | timestamptz | `now()`, unless tests override it with `set local app.fake_now`. On the dev project, `dev_hold_date` keeps an earlier day and uses the real Dubai time of day. A test clock wins over the hold |
+| `app_today()` | date | the Dubai date of `app_now()` |
 | `app_role()` | user_role | from the JWT claim, falling back to `profiles` |
 | `is_admin()` | boolean | |
 | `my_restaurant_id()` | uuid | the restaurant whose `user_id = auth.uid()` |
@@ -250,7 +251,7 @@ Every policy has a pgTAP test in `supabase/tests/rls_*.test.sql` (see 08-testing
 - **Warning:** if at least `noshow_warn_count` of those orders expired inside `noshow_warn_period_days`, the status becomes `warned`.
 - **Suspension:** if at least `noshow_suspend_count` expired inside `noshow_suspend_period_days`, the status becomes `suspended`.
 
-Lifting a suspension (AD-04) sets `suspension_lifted_at = now()` and the status to `active`. A suspension stays until an admin lifts it (BR-10). It does not end by itself after a week.
+Lifting a suspension (AD-04) sets `suspension_lifted_at = now()` and the status to `active`. A suspension stays until an admin lifts it (BR-10). It does not end by itself after a week. A warning returns to `active` when the 7-day count falls below `noshow_warn_count`. `expire_orders` and `refresh_customer_status` are not granted to the API roles. The job is scheduled with pg_cron every 5 minutes.
 
 `cancel_order` counts the restaurant's cancellations after `cancellation_lifted_at` and inside `restaurant_cancel_period_days`. The count includes a cancel by an admin. It does not include an expiry. At `restaurant_cancel_warn_count` the restaurant is still active and Today shows a warning. At `restaurant_cancel_suspend_count` `cancel_order` sets `restaurants.status` to `suspended`. The warning clears itself when the count falls below the warn threshold. The pause does not. Lifting the pause (`admin_set_restaurant_status` to `active`) sets `cancellation_lifted_at`, so cancellations made while paused do not count again.
 

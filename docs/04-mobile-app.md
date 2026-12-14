@@ -139,12 +139,14 @@ Screens never call Supabase directly.
   - Take a photo or choose one from the gallery.
   - Compress to max 1200 px, JPEG quality 80, then upload to `listing-photos/{restaurant_id}/{uuid}.jpg`.
   - Listings without a photo show a default image by category.
-- **Delete account (CA-05):** if `delete-account` returns SI060, show the active-order dialog with "View order".
+- **Delete account (CA-05):** Profile asks for confirmation (C-24), then calls `delete-account`. SI060 opens the active-order dialog, and View order opens `/orders/{order_id}`. After a deletion the app signs out to Explore. Past orders keep their amounts and show "Deleted customer".
 - **Suspended restaurant (BM-12):** `today_summary` returns the restaurant status. When suspended, show the banner and disable Add listing, Repeat yesterday and Publish; scanning and orders still work.
+- **Orders (BM-08, BM-10):** today's orders, newest first, filtered by status. A reserved order opens the cancel sheet. The reason is required, and Other needs a note. Today shows `cancellation_warning` as a banner. The banner does not name the counts; those stay in `app_settings`.
 - **Scan (BM-09):**
   - `mobile_scanner` with a torch toggle.
   - Accept only the `saveit:v1:` prefix, and stop scanning after the first match. Send that whole payload to `confirm_pickup`.
   - Manual entry is the six-character code. It is case-insensitive and ignores spaces.
+  - The result screen shows success, SI030, and SI031–SI035. SI030 and SI035 are the returned `{error}` payloads. SI031–SI034 are the raised errors. Too early uses `starts_at` from SI034.
 - **Reports (BM-11):** call the `payout-report` Edge Function, save the file to temporary storage, and open the share sheet so staff can save or send it.
 - **Accessibility (NF-09):**
   - Text follows the system text size, limited to 1.3× only where the layout would break.

@@ -116,7 +116,7 @@ Business events insert rows into `outbox`, in the same transaction as the change
 ## 5. Time and "today"
 
 - **Single time zone:** all business rules use Gulf Standard Time (`Asia/Dubai`, UTC+4, no daylight saving). This covers "today" for listings and pickup windows, the expiry check and report months.
-- **`app_today()`** returns `(now() at time zone 'Asia/Dubai')::date`. It is used by every rule that needs today's date.
+- **`app_today()`** is the Dubai date of `app_now()`. `app_now()` is `now()`, unless a test sets `app.fake_now`, or the dev project sets `dev_hold_date` to keep an earlier day at the real Dubai time. It is used by every rule that needs today's date.
 - **Pickup windows** store full `timestamptz` start and end times, so comparisons never depend on the phone's clock.
 - **Overnight opening hours:** if `closes_at` is earlier than `opens_at` (for example 12:00–01:00), the restaurant closes after midnight. A pickup window is still the same calendar day, and it must sit inside the BR-04 bounds (16:00–23:30 Asia/Dubai).
 
