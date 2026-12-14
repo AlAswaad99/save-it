@@ -56,6 +56,39 @@ void main() {
     expect(find.text('Items left'), findsOneWidget);
     expect(find.text('Reserved orders'), findsOneWidget);
     expect(find.text('Collected'), findsOneWidget);
+    expect(find.byKey(const Key('cancellation-warning')), findsNothing);
+  });
+
+  testWidgets('three cancellations warn without pausing the restaurant', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      BusinessHome(
+        restaurantName: 'Olive Grove Bakery',
+        summary: TodaySummary(
+          status: 'active',
+          supportEmail: 'contact@arisehub.org',
+          date: DateTime.utc(2026, 10, 29),
+          windowStart: null,
+          windowEnd: null,
+          liveListings: 0,
+          itemsLeft: 0,
+          reserved: 0,
+          collected: 0,
+          cancellationWarning: true,
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('cancellation-warning')), findsOneWidget);
+    expect(
+      find.text(
+        'Cancellations are adding up. Another one can pause the restaurant.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('business-paused')), findsNothing);
   });
 
   testWidgets('counts and the window match today_summary', (tester) async {

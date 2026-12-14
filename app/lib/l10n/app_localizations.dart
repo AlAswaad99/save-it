@@ -2230,6 +2230,48 @@ abstract class AppLocalizations {
   /// **'Mark as collected (enter code)'**
   String get actionMarkCollected;
 
+  /// No description provided for @actionCancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get actionCancelOrder;
+
+  /// No description provided for @cancelOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {name}\'s order?'**
+  String cancelOrderTitle(String name);
+
+  /// No description provided for @reasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get reasonRequired;
+
+  /// No description provided for @cancelNotifyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be notified with this reason by push and email.'**
+  String cancelNotifyNote(String name);
+
+  /// No description provided for @actionKeepOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get actionKeepOrder;
+
+  /// No description provided for @cancelOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note for the customer'**
+  String get cancelOtherHint;
+
+  /// No description provided for @cancellationWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellations are adding up. Another one can pause the restaurant.'**
+  String get cancellationWarningBody;
+
   /// No description provided for @noOrdersTodayTitle.
   ///
   /// In en, this message translates to:

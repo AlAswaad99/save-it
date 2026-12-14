@@ -684,6 +684,23 @@
   "itemsHeader": "Items",
   "toCollectAtCounter": "To collect at the counter",
   "actionMarkCollected": "Mark as collected (enter code)",
+  "actionCancelOrder": "Cancel order",
+  "cancelOrderTitle": "Cancel {name}'s order?",
+  "@cancelOrderTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "reasonRequired": "Reason (required)",
+  "cancelNotifyNote": "{name} will be notified with this reason by push and email.",
+  "@cancelNotifyNote": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "actionKeepOrder": "Keep order",
+  "cancelOtherHint": "Add a note for the customer",
+  "cancellationWarningBody": "Cancellations are adding up. Another one can pause the restaurant.",
   "noOrdersTodayTitle": "No orders today",
   "noOrdersTodayBody": "New orders appear here, and you'll get a notification for each one.",
   "bizOrdersError": "We couldn't load today's orders."

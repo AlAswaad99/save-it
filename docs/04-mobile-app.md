@@ -141,6 +141,7 @@ Screens never call Supabase directly.
   - Listings without a photo show a default image by category.
 - **Delete account (CA-05):** if `delete-account` returns SI060, show the active-order dialog with "View order".
 - **Suspended restaurant (BM-12):** `today_summary` returns the restaurant status. When suspended, show the banner and disable Add listing, Repeat yesterday and Publish; scanning and orders still work.
+- **Orders (BM-08, BM-10):** today's orders, newest first, filtered by status. A reserved order opens the cancel sheet. The reason is required, and Other needs a note. Today shows `cancellation_warning` as a banner. The banner does not name the counts; those stay in `app_settings`.
 - **Scan (BM-09):**
   - `mobile_scanner` with a torch toggle.
   - Accept only the `saveit:v1:` prefix, and stop scanning after the first match. Send that whole payload to `confirm_pickup`.

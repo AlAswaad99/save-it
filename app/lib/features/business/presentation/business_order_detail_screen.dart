@@ -11,6 +11,7 @@ import 'package:save_it/core/widgets/save_it_card.dart';
 import 'package:save_it/core/widgets/save_it_empty_state.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_loading_state.dart';
+import 'package:save_it/features/business/presentation/cancel_order_sheet.dart';
 import 'package:save_it/features/business/data/restaurant_orders.dart';
 import 'package:save_it/features/business/domain/restaurant_order.dart';
 import 'package:save_it/features/business/presentation/business_chrome.dart';
@@ -145,10 +146,22 @@ class _Detail extends StatelessWidget {
         if (order.isReserved)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: SaveItButton(
-              key: const Key('mark-collected'),
-              label: l10n.actionMarkCollected,
-              onPressed: () => context.push('/business/scan/code'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SaveItButton(
+                  key: const Key('mark-collected'),
+                  label: l10n.actionMarkCollected,
+                  onPressed: () => context.push('/business/scan/code'),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                SaveItButton(
+                  key: const Key('cancel-order'),
+                  label: l10n.actionCancelOrder,
+                  variant: SaveItButtonVariant.secondary,
+                  onPressed: () => CancelOrderSheet.show(context, order),
+                ),
+              ],
             ),
           ),
       ],

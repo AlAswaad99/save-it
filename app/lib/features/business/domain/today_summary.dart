@@ -10,6 +10,7 @@ class TodaySummary {
     required this.itemsLeft,
     required this.reserved,
     required this.collected,
+    this.cancellationWarning = false,
   });
 
   final String status;
@@ -21,6 +22,7 @@ class TodaySummary {
   final int itemsLeft;
   final int reserved;
   final int collected;
+  final bool cancellationWarning;
 
   bool get windowSet => windowStart != null && windowEnd != null;
 
@@ -44,6 +46,7 @@ class TodaySummary {
       itemsLeft: _count(json['items_left']),
       reserved: _count(json['reserved']),
       collected: _count(json['collected']),
+      cancellationWarning: json['cancellation_warning'] == true,
     );
   }
 }

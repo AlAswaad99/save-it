@@ -1268,6 +1268,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionMarkCollected => 'Mark as collected (enter code)';
 
   @override
+  String get actionCancelOrder => 'Cancel order';
+
+  @override
+  String cancelOrderTitle(String name) {
+    return 'Cancel $name\'s order?';
+  }
+
+  @override
+  String get reasonRequired => 'Reason (required)';
+
+  @override
+  String cancelNotifyNote(String name) {
+    return '$name will be notified with this reason by push and email.';
+  }
+
+  @override
+  String get actionKeepOrder => 'Keep order';
+
+  @override
+  String get cancelOtherHint => 'Add a note for the customer';
+
+  @override
+  String get cancellationWarningBody =>
+      'Cancellations are adding up. Another one can pause the restaurant.';
+
+  @override
   String get noOrdersTodayTitle => 'No orders today';
 
   @override

@@ -129,7 +129,7 @@ The window can be edited during the day. If orders exist, `ends_at` can only mov
 | category_id | smallint | |
 | original_price, discounted_price | numeric(10,2) | the trigger enforces `discounted_price <= original_price * (1 - min_discount)` (SR-01) |
 | quantity | int > 0 | |
-| quantity_reserved | int ≥ 0 | changed only by RPCs; check `quantity >= quantity_reserved` (BM-05) |
+| quantity_reserved | int ≥ 0 | changed only by RPCs; check `quantity >= quantity_reserved` (BM-05). A decrease that changes nothing else is `cancel_order` giving stock back, and it is allowed while the restaurant is paused |
 | photo_path | text null | `listing-photos/{restaurant_id}/{uuid}.jpg` |
 | status | listing_status | |
 | copied_from_id | uuid null | set by "Repeat yesterday" (BM-04) |

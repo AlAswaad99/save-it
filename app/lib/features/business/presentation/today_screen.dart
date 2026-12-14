@@ -76,6 +76,9 @@ class _TodayBody extends StatelessWidget {
               if (paused) ...[
                 const SizedBox(height: AppSpacing.md),
                 _PausedBanner(email: summary.supportEmail),
+              ] else if (summary.cancellationWarning) ...[
+                const SizedBox(height: AppSpacing.md),
+                const _CancellationWarning(),
               ],
               const SizedBox(height: AppSpacing.md),
               if (summary.windowSet)
@@ -237,6 +240,18 @@ class _PausedBanner extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _CancellationWarning extends StatelessWidget {
+  const _CancellationWarning();
+
+  @override
+  Widget build(BuildContext context) {
+    return SaveItCard(
+      key: const Key('cancellation-warning'),
+      child: Text(context.l10n.cancellationWarningBody, style: AppType.body),
     );
   }
 }

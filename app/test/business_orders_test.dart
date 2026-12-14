@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:save_it/core/errors/app_exception.dart';
 import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/features/business/data/business_home.dart';
+import 'package:save_it/features/business/data/cancel_order.dart';
 import 'package:save_it/features/business/data/restaurant_orders.dart';
 import 'package:save_it/features/business/domain/restaurant_order.dart';
 import 'package:save_it/features/business/domain/today_summary.dart';
@@ -66,6 +68,103 @@ void main() {
     expect(find.text("We couldn't load today's orders."), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
+
+  testWidgets('sold out cancels and other needs a note', (tester) async {
+    final gateway = RecordingCancel();
+    await _pump(
+      tester,
+      orders: MemoryRestaurantOrders([_sara]),
+      cancel: gateway,
+    );
+    await tester.tap(find.byKey(const Key('restaurant-order-newer')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cancel-order')));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Cancel Sara's order?"), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Cancel order'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.byKey(const Key('cancel-reason-sold_out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cancel-order-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(gateway.orderId, 'newer');
+    expect(gateway.reason, 'sold_out');
+    expect(gateway.note, isNull);
+    expect(find.text("Cancel Sara's order?"), findsNothing);
+  });
+
+  testWidgets('other stays closed until a note is entered', (tester) async {
+    final gateway = RecordingCancel();
+    await _pump(
+      tester,
+      orders: MemoryRestaurantOrders([_sara]),
+      cancel: gateway,
+    );
+    await tester.tap(find.byKey(const Key('restaurant-order-newer')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cancel-order')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cancel-reason-other')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Cancel order'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('cancel-note')),
+      'Short of stock',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('cancel-order-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(gateway.reason, 'other');
+    expect(gateway.note, 'Short of stock');
+  });
+
+  testWidgets(
+    'keep order does not cancel, and a status error stays on the sheet',
+    (tester) async {
+      final gateway = RecordingCancel()..error = const AppException('SI041');
+      await _pump(
+        tester,
+        orders: MemoryRestaurantOrders([_sara]),
+        cancel: gateway,
+      );
+      await tester.tap(find.byKey(const Key('restaurant-order-newer')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cancel-order')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cancel-order-keep')));
+      await tester.pumpAndSettle();
+      expect(gateway.calls, 0);
+      expect(find.text('Mark as collected (enter code)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('cancel-order')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cancel-reason-sold_out')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cancel-order-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('This order cannot be cancelled.'), findsOneWidget);
+      expect(find.text("Cancel Sara's order?"), findsOneWidget);
+    },
+  );
 }
 
 final _sara = RestaurantOrder(
@@ -123,6 +222,30 @@ class MemoryRestaurantOrders implements RestaurantOrdersRepository {
   }
 }
 
+class RecordingCancel implements CancelOrderGateway {
+  String? orderId;
+  String? reason;
+  String? note;
+  Object? error;
+  int calls = 0;
+
+  @override
+  Future<void> cancel({
+    required String orderId,
+    required String reason,
+    String? note,
+  }) async {
+    calls += 1;
+    this.orderId = orderId;
+    this.reason = reason;
+    this.note = note;
+    final failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+  }
+}
+
 class BrokenRestaurantOrders implements RestaurantOrdersRepository {
   const BrokenRestaurantOrders();
 
@@ -135,6 +258,7 @@ class BrokenRestaurantOrders implements RestaurantOrdersRepository {
 Future<void> _pump(
   WidgetTester tester, {
   required RestaurantOrdersRepository orders,
+  CancelOrderGateway? cancel,
 }) async {
   final router = GoRouter(
     initialLocation: '/business/orders',
@@ -160,6 +284,9 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         restaurantOrdersRepositoryProvider.overrideWithValue(orders),
+        cancelOrderGatewayProvider.overrideWithValue(
+          cancel ?? RecordingCancel(),
+        ),
         businessHomeProvider.overrideWith((ref) async => _home),
         connectivitySourceProvider.overrideWithValue(
           const FixedConnectivity(true),
