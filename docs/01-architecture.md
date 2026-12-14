@@ -128,7 +128,7 @@ Business events insert rows into `outbox`, in the same transaction as the change
 - **Writes:** clients can write directly only to their own profile fields, their device tokens, and their restaurant's listings and pickup windows (restaurant role), all limited by RLS. Everything else goes through RPCs.
 - **Google key:** the Google Places key is restricted to the Places API (New) and kept server-side in Next.js. The app has no Google key.
 - **Admin passwords:** at least 12 characters, handled by Supabase Auth.
-- **Audit log:** admin actions are written to `audit_log`: suspend, lift, cancel, create restaurant, create admin.
+- **Audit log:** admin actions are written to `audit_log`: suspend, lift, cancel, create restaurant, create admin, deactivate admin, reset admin password.
 - **Personal data:** only what Section 7 of the SRS lists. Account deletion anonymises orders: `customer_id` becomes null and the snapshot name becomes "Deleted customer".
 
 ## 7. Environments

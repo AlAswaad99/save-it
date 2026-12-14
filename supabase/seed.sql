@@ -149,6 +149,28 @@ from (
 ) as sample (id, full_name, phone)
 where profile.id = sample.id;
 
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+  || case
+    when id = 'a0000000-0000-4000-8000-000000000001'::uuid
+      then '{"role":"admin","user_role":"admin"}'::jsonb
+    when id = 'a0000000-0000-4000-8000-000000000002'::uuid
+      then '{"role":"customer","user_role":"customer"}'::jsonb
+    else '{"role":"restaurant","user_role":"restaurant"}'::jsonb
+  end
+where id in (
+  'a0000000-0000-4000-8000-000000000001',
+  'a0000000-0000-4000-8000-000000000002',
+  'a0000000-0000-4000-8000-000000000011',
+  'a0000000-0000-4000-8000-000000000012',
+  'a0000000-0000-4000-8000-000000000013',
+  'a0000000-0000-4000-8000-000000000014',
+  'a0000000-0000-4000-8000-000000000015',
+  'a0000000-0000-4000-8000-000000000016',
+  'a0000000-0000-4000-8000-000000000017',
+  'a0000000-0000-4000-8000-000000000018'
+);
+
 insert into public.restaurants (
   id, user_id, name, address, location, phone, login_email, area_id, status, terms_accepted_at, logo_path
 )
