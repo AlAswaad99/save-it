@@ -179,6 +179,7 @@ Key-value configuration, seeded from the signed Business Rules Sheet. There is n
 | pickup_fail_limit | `5` | Wrong `confirm_pickup` codes for one restaurant before a pause |
 | pickup_lock_seconds | `60` | How long that pause lasts |
 | prices_include_vat | `true` | Q-02. The app shows "incl. VAT" |
+| dev_hold_date | `null` | Testing only. A date keeps the business day on that date while the time of day follows the real Dubai clock. Leave `null` in prod. Set it by hand on the dev project, never in a migration |
 
 Do not seed a single `noshow_period_days`. Warning and suspension use different windows.
 
@@ -208,8 +209,8 @@ The helper `setting(key text) returns jsonb` is `stable`. Business functions rea
 
 | Function | Returns | Notes |
 |---|---|---|
-| `app_now()` | timestamptz | `now()`, unless tests override it with `set local app.fake_now` |
-| `app_today()` | date | today in Asia/Dubai, based on `app_now()` |
+| `app_now()` | timestamptz | `now()`, unless tests override it with `set local app.fake_now`. On the dev project, `dev_hold_date` keeps an earlier day and uses the real Dubai time of day. A test clock wins over the hold |
+| `app_today()` | date | the Dubai date of `app_now()` |
 | `app_role()` | user_role | from the JWT claim, falling back to `profiles` |
 | `is_admin()` | boolean | |
 | `my_restaurant_id()` | uuid | the restaurant whose `user_id = auth.uid()` |
