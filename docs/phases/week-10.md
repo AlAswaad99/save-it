@@ -15,7 +15,7 @@
 | [x] | T10.3 | Claude Code | CSV export (A-07): items sold per restaurant and period | AD-05 | Opens correctly in Excel with the agreed columns |
 | [x] | T10.4 | Claude Code | `dispatch`: FCM HTTP v1, Resend, retries, invalid-token cleanup, idempotency | CA-15, CA-16, BM-07 | Failed sends retry; nothing is sent twice |
 | [x] | T10.5 | Claude Code | Outbox triggers for all events, `send_reminders` job, welcome email after Complete your profile | CA-15, CA-16, BM-07 | Every row in `06-notifications.md` fires on dev |
-| [ ] | T10.6 | Claude Code | Email templates: welcome, confirmation, cancellation, restyled login code | CA-16 | Render correctly in Gmail and Outlook |
+| [x] | T10.6 | Claude Code | Email templates: welcome, confirmation, cancellation, restyled login code | CA-16 | Render correctly in Gmail and Outlook |
 | [ ] | T10.7 | Claude Code | App push handling: foreground display, tap opens the right screen, Android 13 permission; APNs key in Firebase | CA-15, BM-07 | Each notification type opens the right screen from a killed app on Android and iPhone |
 
 ## Friday update to Miss Reid

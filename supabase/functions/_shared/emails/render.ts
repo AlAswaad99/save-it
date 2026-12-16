@@ -1,8 +1,9 @@
+import { orderCancellationEmail } from "./order_cancellation.ts";
+import { orderConfirmationEmail } from "./order_confirmation.ts";
 import { welcomeEmail } from "./welcome.ts";
 
 type Rendered = { subject: string; text: string; html: string };
 
-/** Enough HTML to send. T10.6 replaces the order templates with the branded layout. */
 export function renderEmail(
   template: string,
   payload: Record<string, unknown>,
@@ -20,79 +21,42 @@ export function renderEmail(
     });
   }
   if (template === "order_confirmation") {
-    return confirmation(payload, text);
+    return orderConfirmationEmail({
+      name: text("name"),
+      code: text("code"),
+      restaurantName: text("restaurant_name"),
+      address: text("address"),
+      directionsUrl: text("directions_url"),
+      windowStart: text("window_start"),
+      windowEnd: text("window_end"),
+      items: itemLines(payload.items),
+      total: text("total"),
+      supportEmail: fallbackSupport,
+      subject: text("subject"),
+    });
   }
   if (template === "order_cancellation") {
-    return cancellation(payload, text, fallbackSupport);
+    return orderCancellationEmail({
+      restaurant: text("restaurant"),
+      reason: text("reason"),
+      note: text("note"),
+      items: itemLines(payload.items),
+      supportEmail: fallbackSupport,
+    });
   }
   return null;
 }
 
-function confirmation(
-  payload: Record<string, unknown>,
-  text: (key: string) => string,
-): Rendered {
-  const items = itemLines(payload.items);
-  const body = [
-    `Hi ${text("name")},`,
-    "",
-    `Your code is ${text("code")}.`,
-    text("restaurant_name"),
-    text("address"),
-    text("directions_url") ? `Directions: ${text("directions_url")}` : "",
-    `Pickup: ${text("window_start")} to ${text("window_end")}`,
-    "",
-    ...items,
-    "",
-    `Total to pay at the counter: AED ${text("total")}`,
-    "",
-    "You are now with many others who have joined this good sustainability act of helping to reduce food waste in the UAE whilst saving money too - it's a win win!",
-  ].filter((line) => line !== undefined);
-  return {
-    subject: text("subject") || "You've saved it!",
-    text: body.join("\n"),
-    html: `<p>${escapeHtml(body.join("\n")).replaceAll("\n", "<br>")}</p>`,
-  };
-}
-
-function cancellation(
-  payload: Record<string, unknown>,
-  text: (key: string) => string,
-  support: string,
-): Rendered {
-  const items = itemLines(payload.items);
-  const note = text("note");
-  const lines = [
-    `${text("restaurant")} cancelled this order.`,
-    `Reason: ${text("reason")}`,
-    note ? `Note: ${note}` : "",
-    ...items,
-    "",
-    "We're sorry this order was cancelled.",
-    "Open the Save It app to explore other restaurants.",
-    "",
-    `Support: ${support}`,
-  ].filter((line) => line !== "");
-  return {
-    subject: "Order cancelled",
-    text: lines.join("\n"),
-    html: `<p>${escapeHtml(lines.join("\n")).replaceAll("\n", "<br>")}</p>`,
-  };
-}
-
-function itemLines(value: unknown): string[] {
+function itemLines(value: unknown): { name: string; quantity: string; lineTotal: string }[] {
   if (!Array.isArray(value)) {
     return [];
   }
   return value.map((item) => {
     const row = item as { name?: unknown; quantity?: unknown; line_total?: unknown };
-    return `${row.name ?? ""} × ${row.quantity ?? ""} (AED ${row.line_total ?? ""})`;
+    return {
+      name: row.name === null || row.name === undefined ? "" : String(row.name),
+      quantity: row.quantity === null || row.quantity === undefined ? "" : String(row.quantity),
+      lineTotal: row.line_total === null || row.line_total === undefined ? "" : String(row.line_total),
+    };
   });
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }

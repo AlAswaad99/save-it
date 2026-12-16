@@ -29,8 +29,8 @@ Every message is queued in `outbox` in the same transaction as the event that ca
 | `order_cancellation` | `cancel_order` | Restaurant, reason, items, apology line, link to explore other restaurants. The outbox payload is `{restaurant, reason, note, items, order_id, explore_route}`. `items` is `[{name, quantity, line_total}]`. `explore_route` is `/explore`. `note` is null unless the reason is `other`. The apology line is in the template | CA-16 |
 
 - **Sender:** `Save It <no-reply@arisehub.org>` once `arisehub.org` is verified in Resend (SPF, DKIM, DMARC). The dev project has no verified domain, so its `RESEND_FROM` secret is `Save It <onboarding@resend.dev>`, and Resend will deliver those messages only to the address on the Resend account. The support address in the footer is `contact@arisehub.org`.
-- **Format:** templates are plain responsive HTML in `supabase/functions/_shared/emails/`, each with a plain-text version.
-- **Look:** brand colours, the logo, and the support email in the footer.
+- **Format:** templates are plain responsive HTML in `supabase/functions/_shared/emails/`, each with a plain-text version. They share `layout.ts`: tables, inline CSS, and a fixed 480px width for Outlook.
+- **Look:** brand colours `#F7F3EC`, `#5B7B3A`, and `#1C1B19`, the Save It wordmark, and the support email in the footer. The logo PNGs are several hundred kilobytes, so the email uses the wordmark rather than an image. `explore_route` is the in-app path `/explore`, so the cancellation mail tells the reader to open Explore in the app.
 
 ## 3. Sending
 
