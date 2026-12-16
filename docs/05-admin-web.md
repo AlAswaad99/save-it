@@ -33,9 +33,9 @@ admin/
 | Account menu (top bar) | Supabase Auth | "Change password" dialog (A-12): current password, new password (min 12), confirm; and "Log out" |
 | Restaurants | `restaurants` table (admin RLS) | Search by name, area or login email; status filter; pagination of 25 |
 | New / edit restaurant | `admin-create-restaurant` Edge Function, or a table update for edits | Name, logo upload to `restaurant-logos`, area dropdown, address search and map pin, opening hours (7 rows, each with a Closed toggle), manager email (the login), manager phone, status. BR-13 documents (trade licence, Emirates ID, ADAFSA permit, and the rest of that list) are checked offline. The admin does not upload them |
-| Orders | `admin_search_orders` | Filters for date range, restaurant and status. The side panel shows the timeline and a Cancel button that calls `cancel_order` with a reason. |
-| Export | `/api/export/orders` | Streams CSV with the columns: order code, date, restaurant, items, quantities, total, status. Commission is not a column on each order. It is calculated once on the monthly payout report (BR-21) |
-| Customers | `admin_search_customers` | Shows the no-show count and status. Suspend and lift go through `admin_set_customer_status`. |
+| Orders | `admin_search_orders` | Search by code, customer name, email and phone. Filters for the Dubai date range, restaurant and status. The side panel shows the timeline and a Cancel button that calls `cancel_order` with a reason. Commission is shown when the order is collected. |
+| Export | `/api/export/orders` | `GET` with `from`, `to`, and optional `restaurant`. The signed-in admin calls `admin_export_orders`. The response is a UTF-8 CSV with a BOM and CRLF, so Excel opens it. Columns: order code, date, restaurant, items, quantities, total, status. Commission is not a column. It is calculated once on the monthly payout report (BR-21) |
+| Customers | `admin_search_customers` | Shows the no-show count and status. The count is expired orders after `suspension_lifted_at`, inside `noshow_suspend_period_days`. Suspend and lift go through `admin_set_customer_status`. A lift restarts that count from that moment. |
 | Admins | `profiles where role = admin` | Add uses `admin-create-admin`; row actions Deactivate and Reset password (`admin-reset-password`), hidden on your own row |
 
 There is no dashboard with charts and no settings page (excluded from the lean package). After login, the admin lands on Restaurants.
@@ -62,5 +62,5 @@ The key is restricted to the Places API (New), with a daily quota cap of 500 req
   - Pull requests get preview deployments.
   - `main` deploys to the dev environment.
   - The `production` branch deploys to production, using prod Supabase.
-- **Environment variables:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the public client key; `NEXT_PUBLIC_SUPABASE_ANON_KEY` is still accepted), `SUPABASE_SERVICE_ROLE_KEY` (server only, used for the CSV export route) and `GOOGLE_PLACES_KEY`.
+- **Environment variables:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the public client key; `NEXT_PUBLIC_SUPABASE_ANON_KEY` is still accepted), `SUPABASE_SERVICE_ROLE_KEY` (server only) and `GOOGLE_PLACES_KEY`. The CSV route uses the admin session, not the service role, so `admin_export_orders` can check the caller.
 - **Domain:** for example `admin.<client-domain>`, set up in T12.3.
