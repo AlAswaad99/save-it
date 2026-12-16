@@ -10,7 +10,7 @@
 
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
-| [ ] | T10.1 | Claude Code | Customers list and details; suspend and lift (A-08, A-09) | AD-04, SR-04 | Lifting restarts no-show counting from that moment |
+| [x] | T10.1 | Claude Code | Customers list and details; suspend and lift (A-08, A-09) | AD-04, SR-04 | Lifting restarts no-show counting from that moment |
 | [ ] | T10.2 | Claude Code | Orders list, filters, side panel, cancel with reason (A-05, A-06) | AD-04 | Search by code, name, email and phone works |
 | [ ] | T10.3 | Claude Code | CSV export (A-07): items sold per restaurant and period | AD-05 | Opens correctly in Excel with the agreed columns |
 | [ ] | T10.4 | Claude Code | `dispatch`: FCM HTTP v1, Resend, retries, invalid-token cleanup, idempotency | CA-15, CA-16, BM-07 | Failed sends retry; nothing is sent twice |

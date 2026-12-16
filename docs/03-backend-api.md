@@ -105,7 +105,7 @@ Listings are created and edited directly on the `listings` table under RLS. A tr
 | `admin_deactivate_admin` | `target_id` | AD-01. Sets `profiles.is_active` false for another admin and writes `deactivate_admin`. SI070 for yourself. The edge function also bans the auth user |
 | `admin_note_password_reset` | `target_id` | AD-01. Writes `reset_admin_password` for another active admin. SI070 for yourself |
 | `admin_search_orders` | `q, date_from, date_to, restaurant_id, status, page` | AD-04 |
-| `admin_search_customers` | `q, status, page` | AD-04 |
+| `admin_search_customers` | `q, status, page` | AD-04. Returns `{page, page_size, total, rows}`. Each row is `{id, full_name, email, phone, status, order_count, noshow_count}`. `page_size` is 25. `status` is `active`, `warned`, `suspended`, or null for all. `noshow_count` is expired orders after `suspension_lifted_at` and inside `noshow_suspend_period_days`. A lift sets that timestamp, so earlier no-shows drop out of the count. Search matches name, email, or phone. SI001 unless the caller is an admin, or `status` is not one of those values |
 | `admin_export_orders` | `date_from, date_to, restaurant_id null` → rows for CSV | AD-05 |
 
 Every admin RPC starts with `if not is_admin() then raise 'SI001'` and writes to `audit_log`.
