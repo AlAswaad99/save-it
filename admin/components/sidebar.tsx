@@ -8,7 +8,7 @@ import { cn } from "cn";
 
 const items: { href: string; label: string; icon: LucideIcon; ready: boolean }[] = [
   { href: "/restaurants", label: "Restaurants", icon: Store, ready: true },
-  { href: "/orders", label: "Orders", icon: ClipboardList, ready: false },
+  { href: "/orders", label: "Orders", icon: ClipboardList, ready: true },
   { href: "/customers", label: "Customers", icon: Users, ready: true },
   { href: "/admins", label: "Admins", icon: Shield, ready: true },
 ];

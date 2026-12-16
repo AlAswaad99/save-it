@@ -45,6 +45,15 @@ export function formatDateTime(value: string): string {
   return `${parts.day} ${parts.month} ${parts.time}`;
 }
 
+export function formatWindow(start: string, end: string): string {
+  const from = dubaiParts(start);
+  const to = dubaiParts(end);
+  if (from.day === to.day && from.month === to.month && from.year === to.year) {
+    return `${from.day} ${from.month}, ${from.time} to ${to.time}`;
+  }
+  return `${formatDateTime(start)} to ${formatDateTime(end)}`;
+}
+
 export function formatPhone(phone: string | null): string {
   if (!phone) {
     return "–";
