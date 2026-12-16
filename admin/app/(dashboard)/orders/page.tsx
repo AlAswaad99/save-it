@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
+import { ExportOrdersButton } from "@/components/export-orders-button";
 import { OrderFilters, orderHref, type RestaurantOption } from "@/components/order-filters";
 import { OrderPanel } from "@/components/order-panel";
 import { Pager } from "@/components/pager";
@@ -77,7 +78,15 @@ export default async function OrdersPage({
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Orders</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Orders</h1>
+        <ExportOrdersButton
+          restaurants={restaurants}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          restaurantId={filters.restaurantId}
+        />
+      </div>
       <div className="mt-6">
         <OrderFilters restaurants={restaurants} {...filters} />
       </div>

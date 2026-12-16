@@ -1,0 +1,45 @@
+export type OrderCsvRow = {
+  code: string;
+  date: string;
+  restaurant: string;
+  items: string;
+  quantities: string;
+  total: string;
+  status: string;
+};
+
+const columns: Array<keyof OrderCsvRow> = [
+  "code",
+  "date",
+  "restaurant",
+  "items",
+  "quantities",
+  "total",
+  "status",
+];
+
+const headers = [
+  "order code",
+  "date",
+  "restaurant",
+  "items",
+  "quantities",
+  "total",
+  "status",
+];
+
+/** UTF-8 CSV with a BOM and CRLF, so Excel opens the agreed columns. */
+export function ordersCsv(rows: OrderCsvRow[]): string {
+  const lines = [
+    headers.map(csvCell).join(","),
+    ...rows.map((row) => columns.map((column) => csvCell(row[column] ?? "")).join(",")),
+  ];
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
+function csvCell(value: string): string {
+  if (/[",\r\n]/.test(value)) {
+    return `"${value.replaceAll('"', '""')}"`;
+  }
+  return value;
+}
