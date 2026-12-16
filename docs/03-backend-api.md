@@ -101,6 +101,9 @@ Listings are created and edited directly on the `listings` table under RLS. A tr
 |---|---|---|
 | `admin_set_customer_status` | `user_id, action ('suspend'\|'lift')` | AD-04, SR-04. `suspend` sets the customer `suspended`. `lift` sets `active` and `suspension_lifted_at` to `app_now()`. SI001 unless the caller is an admin and the user is a customer. |
 | `admin_set_restaurant_status` | `restaurant_id, status` | AD-02. Setting `active` also sets `cancellation_lifted_at` (BR-20) |
+| `admin_register_admin` | `target_id, full_name` | AD-01. Promotes an auth user whose `app_metadata.role` is `admin`, and writes `create_admin`. SI001 for yourself, a blank name, or anyone else |
+| `admin_deactivate_admin` | `target_id` | AD-01. Sets `profiles.is_active` false for another admin and writes `deactivate_admin`. SI070 for yourself. The edge function also bans the auth user |
+| `admin_note_password_reset` | `target_id` | AD-01. Writes `reset_admin_password` for another active admin. SI070 for yourself |
 | `admin_search_orders` | `q, date_from, date_to, restaurant_id, status, page` | AD-04 |
 | `admin_search_customers` | `q, status, page` | AD-04 |
 | `admin_export_orders` | `date_from, date_to, restaurant_id null` → rows for CSV | AD-05 |
@@ -116,8 +119,8 @@ Every admin RPC starts with `if not is_admin() then raise 'SI001'` and writes to
 | `auth-send-email` | Supabase Auth (Send Email Hook) | Sends the login-code email through Resend. Enforces 3 codes per email per hour (SI050). Verifies the hook signature. A limit or failure is returned as HTTP 200 with `{error: {http_code, message}}`, which is the only shape Auth will pass on to the app. | CA-04, BM-01 |
 | `dispatch` | pg_cron through pg_net | Drains `outbox`: FCM HTTP v1 for push (removes invalid tokens), Resend for email. Retries with backoff, up to 5 attempts. | CA-15, CA-16, BM-07 |
 | `admin-create-restaurant` | Admin web | Creates the auth user (email, role `restaurant`), the profile, the restaurant row and its opening hours, all or nothing | AD-02 |
-| `admin-create-admin` | Admin web | Creates an admin user with a temporary password. Deactivating an admin bans the auth user and sets `profiles.is_active = false`. | AD-01 |
-| `admin-reset-password` | Admin web | Sets a new temporary password for another admin and returns it once (SI070 for yourself). Admins change their own password through Supabase Auth after re-entering the current one (A-12, minimum 12 characters). | AD-01 |
+| `admin-create-admin` | Admin web | `{action: "create", full_name, email, password}` creates the auth user (`app_metadata.role = admin`, password at least 12 characters) and calls `admin_register_admin`. `{action: "deactivate", user_id}` calls `admin_deactivate_admin` and bans the auth user. SI070 for yourself. `email_in_use` when the email already exists | AD-01 |
+| `admin-reset-password` | Admin web | `{user_id}` calls `admin_note_password_reset` and returns `{password}` once (SI070 for yourself). Admins change their own password through Supabase Auth after re-entering the current one (A-12, minimum 12 characters). | AD-01 |
 | `delete-account` | Customer app | Calls `delete_own_account` with the caller's JWT. SI060 `{order_id}` while a Reserved order exists (the newest one). Otherwise sets `customer_name` to "Deleted customer" and `customer_id` null, then deletes the auth user. The profile and device tokens go with the user. Totals, commission, status and items stay. | CA-05, NF-11 |
 | `payout-report` | App and admin | `?month=YYYY-MM&format=pdf\|csv[&restaurant_id=]`: builds the file from `payout_summary` (pdf-lib) and returns it | BM-11 |
 

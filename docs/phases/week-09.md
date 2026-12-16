@@ -10,8 +10,8 @@
 
 | Done | ID | Who | Task | SRS | Done when |
 |---|---|---|---|---|---|
-| [ ] | T09.1 | Claude Code | Admin login, role guard, admins page with create (temporary password), deactivate and reset password; change own password (A-01, A-10, A-12) | AD-01, NF-05 | Non-admins blocked; deactivated admins cannot log in; admins cannot reset or deactivate themselves |
-| [ ] | T09.2 | Claude Code | Restaurants list with search by name, area or login email, and status filter (A-02) | AD-02 | Pagination and search work |
+| [x] | T09.1 | Claude Code | Admin login, role guard, admins page with create (temporary password), deactivate and reset password; change own password (A-01, A-10, A-12) | AD-01, NF-05 | Non-admins blocked; deactivated admins cannot log in; admins cannot reset or deactivate themselves |
+| [x] | T09.2 | Claude Code | Restaurants list with search by name, area or login email, and status filter (A-02) | AD-02 | Pagination and search work |
 | [ ] | T09.3 | Claude Code | Places proxy routes and `address-search` (UAE only, 3 characters, 300 ms, session tokens, field mask) | AD-03, NF-10 | One selection = one autocomplete session + one details call in Google Cloud metrics |
 | [ ] | T09.4 | Claude Code | Restaurant form: logo, area, address search, opening hours with Closed toggles, login email (unique), phone; `admin-create-restaurant` (A-03) | AD-02 | A new restaurant can log in to Business mode immediately |
 | [ ] | T09.5 | Claude Code | Suspend and unsuspend restaurants with audit log (A-04) | AD-02, BM-12 | Suspended restaurant disappears from Explore; its reserved orders can still be collected |
