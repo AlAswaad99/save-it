@@ -31,3 +31,7 @@ Every message is queued in `outbox` in the same transaction as the event that ca
 - **Sender:** `Save It <no-reply@arisehub.org>` once `arisehub.org` is verified in Resend (SPF, DKIM, DMARC). The dev project has no verified domain, so its `RESEND_FROM` secret is `Save It <onboarding@resend.dev>`, and Resend will deliver those messages only to the address on the Resend account. The support address in the footer is `contact@arisehub.org`.
 - **Format:** templates are plain responsive HTML in `supabase/functions/_shared/emails/`, each with a plain-text version.
 - **Look:** brand colours, the logo, and the support email in the footer.
+
+## 3. Sending
+
+`dispatch_outbox` runs every minute. It does nothing until vault has `dispatch_url` (the `dispatch` function URL) and `dispatch_secret`. The edge function checks that same secret in `DISPATCH_SECRET`, and reads `FCM_SERVICE_ACCOUNT` (the Firebase service-account JSON), `RESEND_API_KEY`, and `RESEND_FROM`. A push with no device token is marked sent. An email uses the outbox id as the Resend idempotency key, so a retry does not deliver it twice.
