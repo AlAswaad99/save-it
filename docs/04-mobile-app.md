@@ -133,8 +133,8 @@ Screens never call Supabase directly.
 - **Push (CA-15, BM-07):**
   - Ask for permission after the first reservation (C-18). The choice is remembered in `shared_preferences` as `notification_prompt_seen`, so the prompt is not shown again. Allow saves the FCM token. Not now does not ask the operating system. Restaurants are asked at first login.
   - Save the FCM token with `device_tokens`; delete it on logout.
-  - While the app is open, show notifications with `flutter_local_notifications`.
-  - Tapping a notification opens the screen named in its data payload: `{route: "/orders/<id>"}` or `{route: "/business/orders/<id>"}`.
+  - While the app is open, show notifications with `flutter_local_notifications` on the Android channel `orders` ("Orders", high importance). That channel is also the FCM default, so a background message uses it. The plugin does not ask for permission when it starts. The prompt after the first reservation calls `FirebaseMessaging.requestPermission`, which is the Android 13 notification permission.
+  - Tapping a notification, including one that opened the app from a killed state, opens the screen named in its data payload: `{route: "/orders/<id>"}` or `{route: "/business/orders/<id>"}`. Any other route is ignored.
 - **Photos (BM-03):**
   - Take a photo or choose one from the gallery.
   - Compress to max 1200 px, JPEG quality 80, then upload to `listing-photos/{restaurant_id}/{uuid}.jpg`.
