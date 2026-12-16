@@ -112,6 +112,8 @@ Every admin RPC starts with `if not is_admin() then raise 'SI001'` and writes to
 
 `expire_orders` runs from pg_cron every 5 minutes and is not granted to the API. It sets `reserved` orders whose window `ends_at` is before `app_now()` to `expired`, leaves `quantity_reserved` unchanged, queues push `order_expired` for each order that still has a customer, then calls `refresh_customer_status` for each of those customers. A second run does not queue the same order again. `refresh_customer_status(customer)` counts expired orders after `suspension_lifted_at`. At `noshow_warn_count` inside `noshow_warn_period_days` the status becomes `warned`. At `noshow_suspend_count` inside `noshow_suspend_period_days` it becomes `suspended`. The warning clears when the 7-day count drops. A suspension stays until `admin_set_customer_status` lifts it (BR-10).
 
+`send_reminders` runs from pg_cron every 5 minutes and is not granted to the API. For each `reserved` order with a customer, no `reminder_sent_at`, and a window end inside `reminder_minutes` and still in the future, it queues push `pickup_reminder` (`{restaurant, end, order_id, route}`, route `/orders/{id}`) and sets `reminder_sent_at`. A second run does not queue that order again. The welcome email is queued by `complete_profile` the first time a customer accepts the terms.
+
 ## 6. Edge Functions
 
 | Function | Called by | Purpose | Req |
