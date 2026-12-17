@@ -658,6 +658,12 @@ abstract class AppLocalizations {
   /// **'Current location'**
   String get currentLocation;
 
+  /// No description provided for @currentLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location isn\'t available. Choose an area.'**
+  String get currentLocationUnavailable;
+
   /// No description provided for @areasLoadError.
   ///
   /// In en, this message translates to:
