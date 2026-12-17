@@ -9,10 +9,10 @@ export type Place = {
 };
 type Prediction = { placeId: string; text: { text: string } };
 
-export function AddressSearch({ saved }: { saved?: Place }) {
+export function AddressSearch({ current }: { current?: string }) {
   const token = useRef("");
   const pending = useRef<AbortController | null>(null);
-  const [place, setPlace] = useState(saved);
+  const [place, setPlace] = useState<Place>();
   const [options, setOptions] = useState<Prediction[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -74,12 +74,12 @@ export function AddressSearch({ saved }: { saved?: Place }) {
 
   return <div className="space-y-2">
     <label htmlFor="address">UAE address</label>
-    <input id="address" type="search" autoComplete="off" value={query} readOnly={loading}
-      className="w-full rounded-xl border px-3 py-2" required={!place} pattern="^$"
+    <input id="address" type="search" autoComplete="off" value={query}
+      className="w-full rounded-xl border px-3 py-2" required={!place && !current} pattern="^$"
       title="Select an address from the results or clear your search."
-      placeholder={place ? "Search to change address" : "Type at least 3 characters"}
+      placeholder={place || current ? "Search to change address" : "Type at least 3 characters"}
       onFocus={() => { token.current ||= crypto.randomUUID(); }}
-      onChange={event => search(event.target.value)} />
+      onChange={event => { if (!loading) search(event.target.value); }} />
     {options.length > 0 && <div className="rounded-xl border p-2">
       {options.map(option => <button type="button" key={option.placeId}
         className="block w-full rounded-lg p-2 text-left hover:bg-accent"
@@ -87,6 +87,7 @@ export function AddressSearch({ saved }: { saved?: Place }) {
       <small className="block text-right">Google Maps</small>
     </div>}
     <div role="status">{loading ? "Loading address…" : message}</div>
+    {!place && current && <p>{current}</p>}
     {place && <div className="rounded-xl bg-accent p-3">
       {place.formattedAddress}
       <p className="text-xs">{place.location.latitude}, {place.location.longitude} · Google Maps</p>

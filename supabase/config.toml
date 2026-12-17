@@ -68,6 +68,9 @@ verify_jwt = true
 [functions.admin-create-admin]
 verify_jwt = true
 
+[functions.admin-create-restaurant]
+verify_jwt = true
+
 [functions.admin-reset-password]
 verify_jwt = true
 
