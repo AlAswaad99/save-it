@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Lock, Plus, SearchX } from "lucide-react";
 import { RestaurantFilters, restaurantHref } from "@/components/restaurant-filters";
 import { requireAdmin } from "@/lib/require-admin";
+import { RestaurantStatusAction } from "@/components/restaurant-status-action";
 
 export const instant = false;
 
@@ -72,9 +73,7 @@ export default async function RestaurantsPage({
                     <Link href={`/restaurants/${restaurant.id}`} className="font-semibold text-primary">
                       Edit
                     </Link>
-                    {restaurant.status === "active" ? (
-                      <span className="font-semibold text-destructive">Suspend</span>
-                    ) : null}
+                    <RestaurantStatusAction id={restaurant.id} name={restaurant.name} status={restaurant.status} />
                   </span>
                 </td>
               </tr>

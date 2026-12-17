@@ -14,8 +14,12 @@
 | [x] | T09.2 | Claude Code | Restaurants list with search by name, area or login email, and status filter (A-02) | AD-02 | Pagination and search work |
 | [x] | T09.3 | Claude Code | Places proxy routes and `address-search` (UAE only, 3 characters, 300 ms, session tokens, field mask) | AD-03, NF-10 | One selection = one autocomplete session + one details call in Google Cloud metrics |
 | [x] | T09.4 | Claude Code | Restaurant form: logo, area, address search, opening hours with Closed toggles, login email (unique), phone; `admin-create-restaurant` (A-03) | AD-02 | A new restaurant can log in to Business mode immediately |
-| [ ] | T09.5 | Claude Code | Suspend and unsuspend restaurants with audit log (A-04) | AD-02, BM-12 | Suspended restaurant disappears from Explore; its reserved orders can still be collected |
+| [x] | T09.5 | Claude Code | Suspend and unsuspend restaurants with audit log (A-04) | AD-02, BM-12 | Suspended restaurant disappears from Explore; its reserved orders can still be collected |
 | [ ] | T09.6 | You | Check the admin in Chrome, Safari and Edge on the dev deployment | NF-02 | No layout or function issues |
+
+### Verification still needed on dev
+
+T09.3–T09.5 are implemented. The Places session check used a mock. Confirm session and details counts in Google Cloud. After deploying the migrations and Edge Function, create a restaurant with a logo, sign in with its email code on a device, and confirm the suspension and pickup flows alongside T09.6.
 
 ## Friday update to Miss Reid
 
