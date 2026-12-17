@@ -47,6 +47,6 @@ final businessHomeRepositoryProvider = Provider<BusinessHomeRepository>(
   SupabaseBusinessHomeRepository.new,
 );
 
-final businessHomeProvider = FutureProvider<BusinessHome>(
+final businessHomeProvider = FutureProvider.autoDispose<BusinessHome>(
   (ref) => ref.watch(businessHomeRepositoryProvider).load(),
 );

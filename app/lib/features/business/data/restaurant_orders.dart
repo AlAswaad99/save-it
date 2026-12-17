@@ -38,7 +38,7 @@ final restaurantOrdersRepositoryProvider = Provider<RestaurantOrdersRepository>(
 );
 
 /// Null loads every status. A status value is the filter.
-final restaurantOrdersProvider =
-    FutureProvider.family<List<RestaurantOrder>, String?>((ref, status) {
+final restaurantOrdersProvider = FutureProvider.autoDispose
+    .family<List<RestaurantOrder>, String?>((ref, status) {
       return ref.watch(restaurantOrdersRepositoryProvider).load(status);
     });

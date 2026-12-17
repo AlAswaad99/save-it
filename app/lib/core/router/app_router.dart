@@ -11,7 +11,8 @@ import 'package:save_it/features/business/presentation/business_chrome.dart';
 import 'package:save_it/features/business/presentation/business_login_screen.dart';
 import 'package:save_it/features/business/presentation/business_order_detail_screen.dart';
 import 'package:save_it/features/business/presentation/business_orders_screen.dart';
-import 'package:save_it/features/business/presentation/business_section_screen.dart';
+import 'package:save_it/features/business/presentation/reports_screen.dart';
+import 'package:save_it/features/business/presentation/restaurant_account_screen.dart';
 import 'package:save_it/features/business/presentation/enter_code_screen.dart';
 import 'package:save_it/features/business/presentation/pickup_result_screen.dart';
 import 'package:save_it/features/business/presentation/scan_screen.dart';
@@ -180,10 +181,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/business/account',
-      builder: (context, state) => BusinessPushedScreen(
-        screenKey: const Key('business-account'),
-        title: _l10n(context).businessAccount,
-      ),
+      builder: (context, state) => const RestaurantAccountScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
@@ -226,11 +224,7 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
           routes: [
             GoRoute(
               path: '/business/reports',
-              builder: (context, state) => BusinessSectionScreen(
-                screenKey: const Key('business-reports'),
-                title: _l10n(context).tabReports,
-                message: _l10n(context).businessReportsPending,
-              ),
+              builder: (context, state) => const ReportsScreen(),
             ),
           ],
         ),
