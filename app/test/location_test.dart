@@ -128,6 +128,72 @@ void main() {
     expect(find.text('Corniche'), findsWidgets);
   });
 
+  testWidgets('current location replaces a chosen area', (tester) async {
+    final store = MemoryOriginStore()
+      ..origin = SearchOrigin(
+        latitude: corniche.location.latitude,
+        longitude: corniche.location.longitude,
+        isGps: false,
+        fixedAt: DateTime.utc(2026, 11, 23, 12),
+        areaId: corniche.id,
+        areaName: corniche.name,
+      );
+    final device = FakeDeviceLocation(
+      point: const GeoPoint(latitude: 24.6, longitude: 54.6),
+    );
+    await openApp(
+      tester,
+      origin: store,
+      device: device,
+      areas: _FixedAreas([corniche]),
+      clock: () => DateTime.utc(2026, 11, 23, 12),
+    );
+
+    await tester.tap(find.byKey(const Key('explore-location')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('current-location')), findsOneWidget);
+
+    await tester.tap(find.text('Current location'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show restaurants'));
+    await tester.pumpAndSettle();
+
+    expect(store.origin?.isGps, isTrue);
+    expect(store.origin?.areaName, isNull);
+    expect(find.text('Current location'), findsOneWidget);
+  });
+
+  testWidgets('a denied current location stays on the area list', (
+    tester,
+  ) async {
+    final store = MemoryOriginStore()
+      ..origin = SearchOrigin(
+        latitude: corniche.location.latitude,
+        longitude: corniche.location.longitude,
+        isGps: false,
+        fixedAt: DateTime.utc(2026, 11, 23, 12),
+        areaId: corniche.id,
+        areaName: corniche.name,
+      );
+    await openApp(
+      tester,
+      origin: store,
+      device: FakeDeviceLocation(granted: false),
+      areas: _FixedAreas([corniche]),
+    );
+
+    await tester.tap(find.byKey(const Key('explore-location')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Current location'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show restaurants'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('current-location-error')), findsOneWidget);
+    expect(find.text('Choose your area'), findsOneWidget);
+    expect(store.origin?.isGps, isFalse);
+  });
+
   testWidgets('a GPS origin older than 10 minutes refreshes on resume', (
     tester,
   ) async {

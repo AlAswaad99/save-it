@@ -206,6 +206,7 @@
   "areasHeader": "Abu Dhabi areas",
   "actionShowRestaurants": "Show restaurants",
   "currentLocation": "Current location",
+  "currentLocationUnavailable": "Current location isn't available. Choose an area.",
   "areasLoadError": "The area list could not be loaded.",
   "actionContinue": "Continue",
   "actionContinueWithEmail": "Continue with email",

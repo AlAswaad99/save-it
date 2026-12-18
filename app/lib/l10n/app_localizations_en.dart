@@ -322,6 +322,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentLocation => 'Current location';
 
   @override
+  String get currentLocationUnavailable =>
+      'Current location isn\'t available. Choose an area.';
+
+  @override
   String get areasLoadError => 'The area list could not be loaded.';
 
   @override
