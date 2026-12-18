@@ -5,7 +5,7 @@ import 'package:save_it/core/errors/app_exception.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_text_field.dart';
-import 'package:save_it/features/profile/data/account_directory.dart';
+import 'package:save_it/features/profile/application/account_profile_controller.dart';
 import 'package:save_it/features/profile/domain/account_profile.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 

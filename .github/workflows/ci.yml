@@ -16,8 +16,14 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build
+      - name: Check handwritten Dart formatting
+        run: |
+          find lib test tool -name '*.dart' ! -name '*.g.dart' ! -name '*.freezed.dart' ! -name 'app_localizations*.dart' -print0 |
+            xargs -0 dart format --output=none --set-exit-if-changed
+      - run: dart tool/check_architecture.dart
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --coverage
+      - run: dart tool/check_coverage.dart
 
   admin:
     runs-on: ubuntu-latest
@@ -31,8 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-
-      - run: node --experimental-strip-types --test lib/orders-csv.test.mjs
+      - run: pnpm test
+      - run: pnpm build
 
   edge:
     runs-on: ubuntu-latest

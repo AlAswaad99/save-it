@@ -25,33 +25,7 @@ class PreferencesWalkthroughStore implements WalkthroughStore {
 }
 
 /// In-memory stand-in for widget tests.
-class MemoryWalkthroughStore implements WalkthroughStore {
-  MemoryWalkthroughStore({this.seen = false});
-
-  bool seen;
-
-  @override
-  Future<bool> readSeen() async => seen;
-
-  @override
-  Future<void> writeSeen() async {
-    seen = true;
-  }
-}
 
 final walkthroughStoreProvider = Provider<WalkthroughStore>(
   (ref) => PreferencesWalkthroughStore(),
 );
-
-class WalkthroughSeen extends AsyncNotifier<bool> {
-  @override
-  Future<bool> build() => ref.watch(walkthroughStoreProvider).readSeen();
-
-  Future<void> markSeen() async {
-    await ref.read(walkthroughStoreProvider).writeSeen();
-    state = const AsyncData(true);
-  }
-}
-
-final walkthroughSeenProvider =
-    AsyncNotifierProvider<WalkthroughSeen, bool>(WalkthroughSeen.new);

@@ -1,6 +1,7 @@
+import { isUuid } from "@/lib/validation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CustomerStatusButton } from "@/components/customer-status-button";
+import { CustomerStatusButton } from "@/features/customers/customer-status-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatAed, formatDate, formatDateTime, formatPhone } from "@/lib/format";
 import { requireAdmin } from "@/lib/require-admin";
@@ -36,7 +37,7 @@ export default async function CustomerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+  if (!isUuid(id)) {
     notFound();
   }
 

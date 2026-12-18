@@ -13,7 +13,7 @@ import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/features/auth/presentation/sign_in_gate.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
-import 'package:save_it/features/orders/data/orders_repository.dart';
+import 'package:save_it/features/orders/application/orders_controller.dart';
 import 'package:save_it/features/orders/domain/customer_order.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 import 'package:save_it/l10n/context_l10n.dart';
@@ -140,12 +140,18 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
                   children: [
                     for (final order in rows)
                       OrderCard(order: order, now: now, past: _past),
-                    if (_past && ref.read(pastOrdersProvider.notifier).more)
+                    if (_past && data.hasMore)
                       TextButton(
-                        onPressed: ref
-                            .read(pastOrdersProvider.notifier)
-                            .nextPage,
-                        child: Text(l10n.ordersLoadMore),
+                        onPressed: data.loadingMore
+                            ? null
+                            : ref.read(pastOrdersProvider.notifier).nextPage,
+                        child: data.loadingMore
+                            ? const CircularProgressIndicator()
+                            : Text(
+                                data.pageFailed
+                                    ? l10n.retry
+                                    : l10n.ordersLoadMore,
+                              ),
                       ),
                   ],
                 );

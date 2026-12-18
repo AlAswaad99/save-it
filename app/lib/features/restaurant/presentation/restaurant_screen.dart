@@ -13,15 +13,15 @@ import 'package:save_it/core/widgets/cached_storage_image.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_offline_banner.dart';
-import 'package:save_it/features/basket/data/basket_store.dart';
+import 'package:save_it/features/basket/application/basket_controller.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
 import 'package:save_it/features/basket/presentation/basket_bar.dart';
 import 'package:save_it/features/basket/presentation/different_restaurant_dialog.dart';
-import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/location/application/search_origin_controller.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
-import 'package:save_it/features/restaurant/data/restaurant_repository.dart';
-import 'package:save_it/features/restaurant/presentation/item_sheet.dart';
+import 'package:save_it/features/restaurant/application/restaurant_controller.dart';
 import 'package:save_it/features/restaurant/domain/restaurant_page.dart';
+import 'package:save_it/features/restaurant/presentation/item_sheet.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class RestaurantScreen extends ConsumerWidget {
@@ -40,20 +40,22 @@ class RestaurantScreen extends ConsumerWidget {
         return;
       }
       unawaited(
-        ref.read(basketProvider.notifier).reconcile(
-          restaurantId: restaurantId,
-          maxUnits: data.menu.maxUnits,
-          availableByListing: {
-            for (final listing in data.menu.listings)
-              listing.id: listing.available,
-          },
-        ),
+        ref
+            .read(basketProvider.notifier)
+            .reconcile(
+              restaurantId: restaurantId,
+              maxUnits: data.menu.maxUnits,
+              availableByListing: {
+                for (final listing in data.menu.listings)
+                  listing.id: listing.available,
+              },
+            ),
       );
     });
     final online = ref.watch(onlineProvider).asData?.value ?? true;
     final cached = ref.watch(restaurantCacheProvider)[restaurantId];
-    final data = page.asData?.value ??
-        (page.hasError || page.isLoading ? cached : null);
+    final data =
+        page.asData?.value ?? (page.hasError || page.isLoading ? cached : null);
     final showBar =
         data != null &&
         basket != null &&
@@ -61,10 +63,7 @@ class RestaurantScreen extends ConsumerWidget {
         basket.restaurantId == data.detail.id;
     return Scaffold(
       bottomNavigationBar: showBar
-          ? BasketBar(
-              basket: basket,
-              onView: () => context.push('/basket'),
-            )
+          ? BasketBar(basket: basket, onView: () => context.push('/basket'))
           : null,
       body: Column(
         children: [
@@ -114,11 +113,9 @@ Future<void> _addListing(
     name: listing.name,
     price: listing.price.toStringAsFixed(2),
   );
-  final added = await ref.read(basketProvider.notifier).tryAdd(
-    restaurantId: detail.id,
-    restaurantName: detail.name,
-    line: line,
-  );
+  final added = await ref
+      .read(basketProvider.notifier)
+      .tryAdd(restaurantId: detail.id, restaurantName: detail.name, line: line);
   if (added || !context.mounted) {
     return;
   }
@@ -132,11 +129,13 @@ Future<void> _addListing(
   if (!clear || !context.mounted) {
     return;
   }
-  await ref.read(basketProvider.notifier).replaceWith(
-    restaurantId: detail.id,
-    restaurantName: detail.name,
-    line: line,
-  );
+  await ref
+      .read(basketProvider.notifier)
+      .replaceWith(
+        restaurantId: detail.id,
+        restaurantName: detail.name,
+        line: line,
+      );
 }
 
 class _Body extends ConsumerWidget {
@@ -149,9 +148,8 @@ class _Body extends ConsumerWidget {
     final l10n = context.l10n;
     final detail = data.detail;
     final origin = ref.watch(searchOriginProvider).value;
-    final distance = origin == null ||
-            detail.latitude == null ||
-            detail.longitude == null
+    final distance =
+        origin == null || detail.latitude == null || detail.longitude == null
         ? null
         : formatDistance(
             metresBetween(
@@ -165,7 +163,8 @@ class _Body extends ConsumerWidget {
       if (detail.address != null && detail.address!.isNotEmpty) detail.address,
       if (detail.areaName != null) detail.areaName,
     ].join(', ');
-    final hours = detail.isClosed || detail.opensAt == null || detail.closesAt == null
+    final hours =
+        detail.isClosed || detail.opensAt == null || detail.closesAt == null
         ? l10n.closedToday
         : l10n.openingHoursToday(detail.opensAt!, detail.closesAt!);
     final window = detail.windowStart != null && detail.windowEnd != null
@@ -217,12 +216,15 @@ class _Body extends ConsumerWidget {
                     key: const Key('directions'),
                     label: l10n.directions,
                     variant: SaveItButtonVariant.secondary,
-                    onPressed: detail.latitude == null || detail.longitude == null
+                    onPressed:
+                        detail.latitude == null || detail.longitude == null
                         ? null
-                        : () => ref.read(externalLinksProvider).openDirections(
-                            latitude: detail.latitude!,
-                            longitude: detail.longitude!,
-                          ),
+                        : () => ref
+                              .read(externalLinksProvider)
+                              .openDirections(
+                                latitude: detail.latitude!,
+                                longitude: detail.longitude!,
+                              ),
                   ),
                 ],
               ),

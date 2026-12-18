@@ -10,15 +10,15 @@ import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/dubai_time.dart';
 import 'package:save_it/core/utils/money.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
-import 'package:save_it/features/basket/data/basket_checkout.dart';
-import 'package:save_it/features/basket/data/basket_store.dart';
+import 'package:save_it/features/basket/application/basket_checkout_provider.dart';
+import 'package:save_it/features/basket/application/basket_controller.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
+import 'package:save_it/features/basket/domain/basket_checkout.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
-import 'package:save_it/features/orders/data/reservation_state.dart';
-import 'package:save_it/features/orders/data/checkout_controller.dart';
-
-import 'package:save_it/features/orders/presentation/notification_prompt_dialog.dart';
+import 'package:save_it/features/orders/application/checkout_controller.dart';
+import 'package:save_it/features/orders/application/reservation_state.dart';
 import 'package:save_it/features/orders/domain/reservation.dart';
+import 'package:save_it/features/orders/presentation/notification_prompt_dialog.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
@@ -29,20 +29,18 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
-  var _busy = false;
   String? _error;
 
   Future<void> _confirm(Basket basket) async {
     final restaurantId = basket.restaurantId;
-    if (restaurantId == null || _busy) {
+    if (restaurantId == null || ref.read(checkoutControllerProvider)) {
       return;
     }
     setState(() {
-      _busy = true;
       _error = null;
     });
     final outcome = await ref
-        .read(checkoutControllerProvider)
+        .read(checkoutControllerProvider.notifier)
         .confirm(basket)
         .catchError((Object _) => const ReserveRejected('SI001'));
     if (!mounted) {
@@ -69,7 +67,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           return;
         }
         setState(() {
-          _busy = false;
           _error = messageForCode(context.l10n, code, detail: detail);
         });
     }
@@ -99,7 +96,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   : _Body(
                       basket: basket,
                       checkout: data,
-                      busy: _busy,
+                      busy: ref.watch(checkoutControllerProvider),
                       error: _error,
                       onConfirm: () => unawaited(_confirm(basket)),
                     ),

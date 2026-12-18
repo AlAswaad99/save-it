@@ -1,39 +1,28 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
 
-class CustomerOrder {
-  const CustomerOrder({
-    required this.id,
-    required this.code,
-    required this.status,
-    required this.restaurantName,
-    required this.address,
-    required this.windowStart,
-    required this.windowEnd,
-    required this.total,
-    required this.items,
-    this.latitude,
-    this.longitude,
-    this.cancelReason,
-    this.cancelNote,
-    this.reservedAt,
-    this.serverTime,
-  });
+part 'customer_order.freezed.dart';
 
-  final String id;
-  final String code;
-  final String status;
-  final String restaurantName;
-  final String address;
-  final double? latitude;
-  final double? longitude;
-  final DateTime windowStart;
-  final DateTime windowEnd;
-  final double total;
-  final String? cancelReason;
-  final String? cancelNote;
-  final DateTime? reservedAt;
-  final DateTime Function()? serverTime;
-  final List<PassItem> items;
+@Freezed(toStringOverride: false, fromJson: false, toJson: false)
+abstract class CustomerOrder with _$CustomerOrder {
+  const CustomerOrder._();
+  const factory CustomerOrder({
+    required String id,
+    required String code,
+    required String status,
+    required String restaurantName,
+    required String address,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    required double total,
+    required List<PassItem> items,
+    double? latitude,
+    double? longitude,
+    String? cancelReason,
+    String? cancelNote,
+    DateTime? reservedAt,
+    DateTime Function()? serverTime,
+  }) = _CustomerOrder;
 
   bool get isReserved => status == 'reserved';
 
@@ -92,13 +81,16 @@ class CustomerOrder {
   }
 }
 
-class CustomerOrders {
-  const CustomerOrders({required this.active, required this.past});
-
-  const CustomerOrders.empty() : active = const [], past = const [];
-
-  final List<CustomerOrder> active;
-  final List<CustomerOrder> past;
+@freezed
+abstract class CustomerOrders with _$CustomerOrders {
+  const CustomerOrders._();
+  const factory CustomerOrders({
+    @Default([]) List<CustomerOrder> active,
+    @Default([]) List<CustomerOrder> past,
+    @Default(false) bool hasMore,
+    @Default(false) bool loadingMore,
+    @Default(false) bool pageFailed,
+  }) = _CustomerOrders;
 
   CustomerOrder? find(String id) {
     for (final order in active) {

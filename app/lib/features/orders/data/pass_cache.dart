@@ -1,11 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:save_it/core/session/app_session_controller.dart';
-import 'package:save_it/core/session/app_session.dart';
-import 'package:save_it/core/supabase/supabase_client_provider.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:save_it/core/session/app_session.dart';
+import 'package:save_it/core/session/app_session_controller.dart';
+import 'package:save_it/core/supabase/supabase_client_provider.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

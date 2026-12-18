@@ -6,18 +6,15 @@ import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
-import 'package:save_it/features/discovery/data/discovery_repository.dart';
+import 'package:save_it/features/discovery/application/discovery_controller.dart';
+import 'package:save_it/features/discovery/data/supabase_discovery_repository.dart';
 import 'package:save_it/features/discovery/domain/discovery_filter.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
-import 'package:save_it/features/location/data/origin_store.dart';
+import 'package:save_it/features/location/application/search_origin_controller.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class FiltersSheet extends ConsumerStatefulWidget {
-  const FiltersSheet({
-    required this.categories,
-    required this.tags,
-    super.key,
-  });
+  const FiltersSheet({required this.categories, required this.tags, super.key});
 
   final List<MenuCategory> categories;
   final List<DietaryTag> tags;
@@ -102,7 +99,9 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
           ),
           Row(
             children: [
-              Expanded(child: Text(l10n.filterCategory, style: AppType.headline)),
+              Expanded(
+                child: Text(l10n.filterCategory, style: AppType.headline),
+              ),
               Text(
                 l10n.filterChooseOne,
                 style: AppType.body.copyWith(color: AppColors.textSecondary),
@@ -129,7 +128,9 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              Expanded(child: Text(l10n.filterDietary, style: AppType.headline)),
+              Expanded(
+                child: Text(l10n.filterDietary, style: AppType.headline),
+              ),
               Text(
                 l10n.filterChooseAny,
                 style: AppType.body.copyWith(color: AppColors.textSecondary),
@@ -164,9 +165,8 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
                 child: SaveItButton(
                   label: l10n.actionClear,
                   variant: SaveItButtonVariant.secondary,
-                  onPressed: () => _update(
-                    DiscoveryFilter(query: _draft.query),
-                  ),
+                  onPressed: () =>
+                      _update(DiscoveryFilter(query: _draft.query)),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -179,7 +179,9 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
                   onPressed: count == null
                       ? null
                       : () {
-                          ref.read(discoveryFilterProvider.notifier).apply(_draft);
+                          ref
+                              .read(discoveryFilterProvider.notifier)
+                              .apply(_draft);
                           Navigator.of(context).pop();
                         },
                 ),

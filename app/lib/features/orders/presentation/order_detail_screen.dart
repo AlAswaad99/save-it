@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:save_it/core/network/connectivity.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
@@ -14,8 +13,7 @@ import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_logo.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/location/data/origin_store.dart';
-import 'package:save_it/features/orders/data/orders_repository.dart';
-import 'package:save_it/features/orders/data/reservation_state.dart';
+import 'package:save_it/features/orders/application/order_detail_provider.dart';
 import 'package:save_it/features/orders/domain/customer_order.dart';
 import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:save_it/features/orders/presentation/orders_screen.dart';
@@ -31,16 +29,10 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final orders = ref.watch(customerOrdersProvider);
-    final active = orders.asData?.value.find(orderId);
-    final server =
-        active ??
-        (orders.hasValue
-            ? ref.watch(finishedOrderProvider(orderId)).asData?.value
-            : null);
-    final pass = ref.watch(pickupPassesProvider).asData?.value[orderId];
-    final online = ref.watch(onlineProvider).asData?.value ?? true;
-    final showPass = server?.isReserved ?? (pass?.isReserved ?? false);
+    final (:orders, :server, :pass, :online) = ref.watch(
+      orderDetailProvider(orderId),
+    );
+    final showPass = pass?.isReserved ?? false;
     return Scaffold(
       appBar: AppBar(
         title: Text(showPass ? l10n.pickupPassTitle : l10n.orderDetailsTitle),
@@ -72,19 +64,14 @@ class OrderDetailScreen extends ConsumerWidget {
     required PickupPass? pass,
     required bool online,
   }) {
-    if (server != null) {
-      if (server.isReserved) {
-        return PickupPassView(
-          pass: mergePickupToken(server.toPass(), pass?.pickupToken),
-          serverTime: server.serverTime,
-          offline: !online,
-        );
-      }
-      return OrderStatusView(order: server);
-    }
     if (pass != null && pass.isReserved) {
-      return PickupPassView(pass: pass, offline: !online);
+      return PickupPassView(
+        pass: pass,
+        serverTime: server?.serverTime,
+        offline: !online,
+      );
     }
+    if (server != null) return OrderStatusView(order: server);
     if (orders.isLoading || orders.isRefreshing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -163,26 +150,6 @@ class PickupQrCode extends StatelessWidget {
   }
 }
 
-final _windowEnd = Provider.autoDispose
-    .family<void, ({DateTime end, DateTime Function()? serverTime})>((
-      ref,
-      view,
-    ) {
-      final now = view.serverTime?.call() ?? ref.read(clockProvider)();
-      final left = view.end.difference(now);
-      if (left <= Duration.zero) return;
-      final timer = Timer(left, () {
-        ref.invalidate(customerOrdersProvider);
-        ref.invalidate(finishedOrderProvider);
-        ref.invalidate(pastOrdersProvider);
-      });
-      ref.onDispose(timer.cancel);
-    });
-
-final _minuteTick = StreamProvider.autoDispose(
-  (ref) => Stream<int>.periodic(const Duration(minutes: 1), (tick) => tick),
-);
-
 class PickupPassView extends ConsumerWidget {
   final DateTime Function()? serverTime;
   const PickupPassView({
@@ -198,8 +165,8 @@ class PickupPassView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    ref.watch(_minuteTick);
-    ref.watch(_windowEnd((end: pass.windowEnd, serverTime: serverTime)));
+    ref.watch(minuteTickProvider);
+    ref.watch(windowEndProvider((end: pass.windowEnd, serverTime: serverTime)));
     final now = serverTime?.call() ?? ref.watch(clockProvider)();
     final countdown = windowCountdown(pass.windowEnd, now);
     final countdownText = countdown.closed

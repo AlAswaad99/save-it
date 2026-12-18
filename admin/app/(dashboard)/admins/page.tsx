@@ -1,4 +1,4 @@
-import { AdminsManager, type AdminRow } from "@/components/admins-manager";
+import { AdminsManager, type AdminRow } from "@/features/admins/admins-manager";
 import { requireAdmin } from "@/lib/require-admin";
 
 export const instant = false;

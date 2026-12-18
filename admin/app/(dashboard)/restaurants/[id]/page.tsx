@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
-import { RestaurantForm } from "@/components/restaurant-form";
+import { RestaurantForm } from "@/features/restaurants/restaurant-form";
 
 export const instant = false;
 

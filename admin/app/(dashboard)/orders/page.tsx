@@ -1,35 +1,16 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import { ExportOrdersButton } from "@/components/export-orders-button";
-import { OrderFilters, orderHref, type RestaurantOption } from "@/components/order-filters";
-import { OrderPanel } from "@/components/order-panel";
+import { ExportOrdersButton } from "@/features/orders/export-orders-button";
+import { OrderFilters, orderHref } from "@/features/orders/order-filters";
+import { OrderPanel } from "@/features/orders/order-panel";
 import { Pager } from "@/components/pager";
 import { StatusPill } from "@/components/status-pill";
-import { codeInMessage, formatAed, formatDateTime } from "@/lib/format";
-import { messageForCode } from "@/lib/errors";
+import { formatAed, formatDateTime } from "@/lib/format";
+import { isDate, isUuid } from "@/lib/validation";
+import { listOrders, listRestaurants } from "@/features/orders/queries";
 import { requireAdmin } from "@/lib/require-admin";
 
 export const instant = false;
-
-type OrderRow = {
-  id: string;
-  code: string;
-  reserved_at: string;
-  restaurant_id: string;
-  restaurant_name: string;
-  customer_name: string;
-  item_count: number;
-  total: string | number;
-  commission_amount: string | number;
-  status: string;
-};
-
-type OrderSearch = {
-  page: number;
-  page_size: number;
-  total: number;
-  rows: OrderRow[];
-};
 
 const orderStatuses = ["reserved", "collected", "cancelled", "expired"] as const;
 
@@ -154,63 +135,6 @@ export default async function OrdersPage({
   );
 }
 
-async function listRestaurants(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-): Promise<RestaurantOption[]> {
-  const { data } = await supabase.from("restaurants").select("id, name").order("name");
-  return (data ?? []) as RestaurantOption[];
-}
-
-async function listOrders(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  input: {
-    query: string;
-    status: string;
-    dateFrom: string;
-    dateTo: string;
-    restaurantId: string;
-    page: number;
-  },
-) {
-  if (input.dateFrom && input.dateTo && input.dateFrom > input.dateTo) {
-    return emptyOrders(input.page, null);
-  }
-  const { data, error } = await supabase.rpc("admin_search_orders", {
-    q: input.query,
-    date_from: input.dateFrom || null,
-    date_to: input.dateTo || null,
-    restaurant_id: input.restaurantId === "all" ? null : input.restaurantId,
-    status: input.status === "all" ? null : input.status,
-    page: input.page,
-  });
-  const result = (data ?? null) as OrderSearch | null;
-  const rows = result?.rows ?? [];
-  const total = result?.total ?? 0;
-  const pageSize = result?.page_size ?? 25;
-  const page = result?.page ?? input.page;
-  return {
-    rows,
-    total,
-    page,
-    pageCount: Math.max(1, Math.ceil(total / pageSize)),
-    from: total === 0 ? 0 : (page - 1) * pageSize + 1,
-    to: Math.min((page - 1) * pageSize + rows.length, total),
-    error: error ? messageForCode(codeInMessage(error.message)) : null,
-  };
-}
-
-function emptyOrders(page: number, error: string | null) {
-  return {
-    rows: [] as OrderRow[],
-    total: 0,
-    page,
-    pageCount: 1,
-    from: 0,
-    to: 0,
-    error,
-  };
-}
-
 function EmptyState({ filtered, query }: { filtered: boolean; query: string }) {
   return (
     <div className="flex flex-col items-center px-6 py-16 text-center">
@@ -235,12 +159,4 @@ function EmptyState({ filtered, query }: { filtered: boolean; query: string }) {
       ) : null}
     </div>
   );
-}
-
-function isDate(value: string | undefined): value is string {
-  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
-}
-
-function isUuid(value: string | undefined): value is string {
-  return Boolean(value && /^[0-9a-f-]{36}$/i.test(value));
 }

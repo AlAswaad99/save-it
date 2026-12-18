@@ -9,7 +9,11 @@ import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class RestaurantCard extends StatelessWidget {
-  const RestaurantCard({required this.restaurant, required this.onTap, super.key});
+  const RestaurantCard({
+    required this.restaurant,
+    required this.onTap,
+    super.key,
+  });
 
   final NearbyRestaurant restaurant;
   final VoidCallback onTap;
@@ -65,10 +69,7 @@ class RestaurantCard extends StatelessWidget {
                         _Initials(name: restaurant.name),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: Text(
-                            restaurant.name,
-                            style: AppType.headline,
-                          ),
+                          child: Text(restaurant.name, style: AppType.headline),
                         ),
                         Text(
                           distance,
@@ -101,7 +102,10 @@ class RestaurantCard extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.textSecondary,
+                        ),
                       ],
                     ),
                   ],

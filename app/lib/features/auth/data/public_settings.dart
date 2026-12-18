@@ -23,15 +23,6 @@ class SupabasePublicSettings implements PublicSettings {
   }
 }
 
-class FixedPublicSettings implements PublicSettings {
-  const FixedPublicSettings(this.email);
-
-  final String email;
-
-  @override
-  Future<String> supportEmail() async => email;
-}
-
 final publicSettingsProvider = Provider<PublicSettings>(
   SupabasePublicSettings.new,
 );

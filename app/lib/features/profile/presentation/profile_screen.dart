@@ -12,8 +12,8 @@ import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_card.dart';
 import 'package:save_it/features/auth/presentation/sign_in_gate.dart';
-import 'package:save_it/features/profile/data/account_directory.dart';
-import 'package:save_it/features/profile/data/delete_account.dart';
+import 'package:save_it/features/profile/application/account_profile_controller.dart';
+import 'package:save_it/features/profile/application/delete_account.dart';
 import 'package:save_it/features/profile/data/external_links.dart';
 import 'package:save_it/features/profile/domain/account_profile.dart';
 import 'package:save_it/l10n/context_l10n.dart';
@@ -327,7 +327,7 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     return;
   }
 
-  final blocked = await ref.read(deleteAccountGatewayProvider).deleteAccount();
+  final blocked = await ref.read(deleteAccountProvider)();
   if (!context.mounted) {
     return;
   }
@@ -336,7 +336,6 @@ Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     return;
   }
 
-  await ref.read(appSessionProvider.notifier).signOut();
   if (context.mounted) {
     context.go('/explore');
   }

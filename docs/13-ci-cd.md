@@ -34,52 +34,13 @@ Codemagic keeps its own secrets in environment variable groups: `saveit_dev` and
 
 ## 2. `ci.yml`: checks
 
-```yaml
-name: CI
-on:
-  pull_request:
-  push:
-    branches: [main]
+[The CI workflow](../.github/workflows/ci.yml) runs on pull requests and pushes to dev, prod and main.
 
-jobs:
-  app:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: app } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.9
-          cache: true
-      - run: flutter pub get
-      - run: dart run build_runner build
-      - run: flutter analyze
-      - run: flutter test
+- Flutter regenerates models, checks handwritten Dart formatting and layer boundaries, runs analysis and tests, and checks coverage. The floor is 75% of reported lines excluding generated model and localization code.
+- Admin runs lint, type checking, validation, CSV and component tests, and a production build.
+- Edge Functions run Deno tests. Database checks apply migrations to a temporary stack and run pgTAP.
 
-  admin:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: admin } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-        with: { package_json_file: admin/package.json }
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: pnpm, cache-dependency-path: admin/pnpm-lock.yaml }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-
-  db:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
-        with: { version: latest }
-      - run: supabase db start        # temporary Postgres in the runner, migrations applied
-      - run: supabase test db         # pgTAP tests in supabase/tests
-```
-
-Docker exists on GitHub's Ubuntu runners, so the database tests run there even though your PC never runs a local stack.
+See [engineering conventions](engineering-standards.md) for local checks.
 
 ## 3. `deploy-backend.yml`: migrations and functions
 

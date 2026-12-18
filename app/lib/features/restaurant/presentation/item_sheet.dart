@@ -61,10 +61,8 @@ class ItemSheet extends StatefulWidget {
 class _ItemSheetState extends State<ItemSheet> {
   late int _qty;
 
-  int get _cap => stepperCap(
-    limit: widget.maxUnits,
-    available: widget.listing.available,
-  );
+  int get _cap =>
+      stepperCap(limit: widget.maxUnits, available: widget.listing.available);
 
   @override
   void initState() {
@@ -127,7 +125,9 @@ class _ItemSheetState extends State<ItemSheet> {
                     Text(l10n.quantity, style: AppType.label),
                     Text(
                       l10n.maxPerOrder(widget.maxUnits),
-                      style: AppType.body.copyWith(color: AppColors.textSecondary),
+                      style: AppType.body.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -140,7 +140,9 @@ class _ItemSheetState extends State<ItemSheet> {
               Text('$_qty', key: const Key('stepper-qty')),
               IconButton(
                 key: const Key('stepper-plus'),
-                onPressed: _qty >= _cap ? null : () => setState(() => _qty += 1),
+                onPressed: _qty >= _cap
+                    ? null
+                    : () => setState(() => _qty += 1),
                 icon: const Icon(Icons.add),
               ),
             ],

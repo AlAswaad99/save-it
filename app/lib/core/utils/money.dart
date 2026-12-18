@@ -9,9 +9,7 @@ String formatAed(num amount) {
 /// A price on a card or basket total. Whole amounts drop the cents.
 String formatAedCompact(num amount) {
   final whole = amount == amount.roundToDouble();
-  final text = whole
-      ? amount.toStringAsFixed(0)
-      : amount.toStringAsFixed(2);
+  final text = whole ? amount.toStringAsFixed(0) : amount.toStringAsFixed(2);
   return 'AED $text';
 }
 

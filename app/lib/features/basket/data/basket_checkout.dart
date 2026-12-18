@@ -2,47 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
-import 'package:save_it/features/basket/data/basket_store.dart';
 import 'package:save_it/features/basket/domain/basket.dart';
-
-class BasketCheckout {
-  const BasketCheckout({
-    this.address,
-    this.latitude,
-    this.longitude,
-    this.windowStart,
-    this.windowEnd,
-    required this.pricesIncludeVat,
-    required this.maxActiveOrders,
-    required this.activeOrders,
-    required this.maxUnits,
-    required this.availableByListing,
-    required this.signedIn,
-  });
-
-  final String? address;
-  final double? latitude;
-  final double? longitude;
-  final DateTime? windowStart;
-  final DateTime? windowEnd;
-  final bool pricesIncludeVat;
-  final int maxActiveOrders;
-  final int activeOrders;
-  final int maxUnits;
-  final Map<String, int> availableByListing;
-  final bool signedIn;
-
-  bool get atLimit => signedIn && activeOrders >= maxActiveOrders;
-
-  int capFor(String listingId) {
-    final available = availableByListing[listingId];
-    if (available == null) {
-      return maxUnits;
-    }
-    final cap = available < maxUnits ? available : maxUnits;
-    return cap < 0 ? 0 : cap;
-  }
-}
+import 'package:save_it/features/basket/domain/basket_checkout.dart';
 
 abstract class BasketCheckoutSource {
   Future<BasketCheckout> load(Basket basket);
@@ -117,11 +78,3 @@ DateTime? _time(Object? value) {
 final basketCheckoutSourceProvider = Provider<BasketCheckoutSource>(
   SupabaseBasketCheckout.new,
 );
-
-final basketCheckoutProvider = FutureProvider<BasketCheckout?>((ref) async {
-  final basket = await ref.watch(basketProvider.future);
-  if (basket.isEmpty) {
-    return null;
-  }
-  return ref.watch(basketCheckoutSourceProvider).load(basket);
-});

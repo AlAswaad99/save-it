@@ -1,5 +1,6 @@
+import { isDate, validRestaurantFilter } from "@/lib/validation";
 import { NextResponse } from "next/server";
-import { ordersCsv, validRestaurantFilter, type OrderCsvRow } from "@/lib/orders-csv";
+import { ordersCsv, type OrderCsvRow } from "@/lib/orders-csv";
 import { requireAdmin } from "@/lib/require-admin";
 
 export async function GET(request: Request) {
@@ -54,8 +55,4 @@ export async function GET(request: Request) {
       "Content-Disposition": `attachment; filename="save-it-orders-${dateFrom}-${dateTo}.csv"`,
     },
   });
-}
-
-function isDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }

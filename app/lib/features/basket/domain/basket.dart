@@ -2,7 +2,10 @@
 class Basket {
   const Basket({this.restaurantId, this.restaurantName, this.lines = const []});
 
-  const Basket.empty() : restaurantId = null, restaurantName = null, lines = const [];
+  const Basket.empty()
+    : restaurantId = null,
+      restaurantName = null,
+      lines = const [];
 
   final String? restaurantId;
   final String? restaurantName;

@@ -154,10 +154,8 @@ abstract class Listing with _$Listing {
 
 @freezed
 abstract class ListingTag with _$ListingTag {
-  const factory ListingTag({
-    required String listingId,
-    required int tagId,
-  }) = _ListingTag;
+  const factory ListingTag({required String listingId, required int tagId}) =
+      _ListingTag;
 
   factory ListingTag.fromJson(Map<String, dynamic> json) =>
       _$ListingTagFromJson(json);

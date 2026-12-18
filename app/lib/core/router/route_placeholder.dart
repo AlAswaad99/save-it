@@ -14,9 +14,7 @@ class RoutePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Text(title, key: screenKey),
-      ),
+      body: Center(child: Text(title, key: screenKey)),
     );
   }
 }
