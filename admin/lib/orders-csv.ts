@@ -43,8 +43,3 @@ function csvCell(value: string): string {
   }
   return value;
 }
-
-export function validRestaurantFilter(values: string[]) {
-  return values.length === 0 || (values.length === 1 &&
-    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(values[0]));
-}

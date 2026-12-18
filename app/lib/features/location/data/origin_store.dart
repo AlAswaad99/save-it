@@ -34,18 +34,6 @@ class PreferencesOriginStore implements OriginStore {
   }
 }
 
-class MemoryOriginStore implements OriginStore {
-  SearchOrigin? origin;
-
-  @override
-  Future<SearchOrigin?> read() async => origin;
-
-  @override
-  Future<void> write(SearchOrigin origin) async {
-    this.origin = origin;
-  }
-}
-
 final originStoreProvider = Provider<OriginStore>(
   (ref) => PreferencesOriginStore(),
 );
@@ -53,18 +41,3 @@ final originStoreProvider = Provider<OriginStore>(
 typedef Now = DateTime Function();
 
 final clockProvider = Provider<Now>((ref) => DateTime.now);
-
-class SearchOriginController extends AsyncNotifier<SearchOrigin?> {
-  @override
-  Future<SearchOrigin?> build() => ref.watch(originStoreProvider).read();
-
-  Future<void> save(SearchOrigin origin) async {
-    await ref.read(originStoreProvider).write(origin);
-    state = AsyncData(origin);
-  }
-}
-
-final searchOriginProvider =
-    AsyncNotifierProvider<SearchOriginController, SearchOrigin?>(
-      SearchOriginController.new,
-    );

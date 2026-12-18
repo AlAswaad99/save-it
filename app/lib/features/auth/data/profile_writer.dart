@@ -41,23 +41,6 @@ class SupabaseProfileWriter implements ProfileWriter {
   }
 }
 
-class FakeProfileWriter implements ProfileWriter {
-  String? fullName;
-  String? phone;
-  var accepted = false;
-
-  @override
-  Future<void> complete({
-    required String fullName,
-    required String phone,
-    required bool acceptTerms,
-  }) async {
-    this.fullName = fullName;
-    this.phone = phone;
-    accepted = acceptTerms;
-  }
-}
-
 final profileWriterProvider = Provider<ProfileWriter>(
   SupabaseProfileWriter.new,
 );

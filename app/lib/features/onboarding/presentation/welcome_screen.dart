@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
-import 'package:save_it/features/onboarding/data/walkthrough_store.dart';
+import 'package:save_it/features/onboarding/application/walkthrough_controller.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
 class WalkthroughSlide {

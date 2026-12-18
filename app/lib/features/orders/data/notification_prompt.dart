@@ -26,18 +26,6 @@ class PreferencesNotificationPrompt implements NotificationPromptStore {
   }
 }
 
-class MemoryNotificationPrompt implements NotificationPromptStore {
-  bool seen = false;
-
-  @override
-  Future<bool> hasSeen() async => seen;
-
-  @override
-  Future<void> markSeen() async {
-    seen = true;
-  }
-}
-
 final notificationPromptStoreProvider = Provider<NotificationPromptStore>(
   (ref) => PreferencesNotificationPrompt(),
 );
@@ -108,23 +96,6 @@ class SupabaseDeviceTokenStore implements DeviceTokenStore {
   }
 }
 
-class MemoryDeviceTokenStore implements DeviceTokenStore {
-  String? userId;
-  String? token;
-  String? platform;
-
-  @override
-  Future<void> save({
-    required String userId,
-    required String token,
-    required String platform,
-  }) async {
-    this.userId = userId;
-    this.token = token;
-    this.platform = platform;
-  }
-}
-
 final deviceTokenStoreProvider = Provider<DeviceTokenStore>(
   SupabaseDeviceTokenStore.new,
 );
@@ -140,13 +111,6 @@ class SupabaseAccountId implements AccountId {
 
   @override
   String? get userId => _ref.read(supabaseClientProvider)?.auth.currentUser?.id;
-}
-
-class FixedAccountId implements AccountId {
-  const FixedAccountId(this.userId);
-
-  @override
-  final String? userId;
 }
 
 final accountIdProvider = Provider<AccountId>(SupabaseAccountId.new);

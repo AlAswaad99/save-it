@@ -1,9 +1,9 @@
-import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/supabase/supabase_client_provider.dart';
 import 'package:save_it/features/auth/data/session_account.dart';
+import 'package:save_it/features/orders/data/pass_cache.dart';
 
 /// Supabase auth as the app session sees it.
 ///

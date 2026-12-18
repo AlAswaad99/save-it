@@ -9,6 +9,8 @@ This is the technical plan for building the Save it Lean Package: an iOS and And
 | Timeline | 12 weeks, Monday 16 November 2026 to Friday 5 February 2027 |
 | Owner | Daniel Terefe |
 
+See [engineering conventions](engineering-standards.md) for layer boundaries and verification commands.
+
 ## How to use this plan
 
 1. **Get the context:** read `01-architecture.md` once.

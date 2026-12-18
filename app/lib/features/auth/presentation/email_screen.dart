@@ -75,7 +75,10 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Text(l10n.emailHeading, style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            l10n.emailHeading,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.emailBody),
           const SizedBox(height: AppSpacing.lg),

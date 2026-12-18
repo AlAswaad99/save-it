@@ -39,23 +39,6 @@ class GeolocatorDeviceLocation implements DeviceLocation {
   }
 }
 
-class FakeDeviceLocation implements DeviceLocation {
-  FakeDeviceLocation({this.granted = true, this.point});
-
-  bool granted;
-  GeoPoint? point;
-  var requests = 0;
-
-  @override
-  Future<bool> requestPermission() async => granted;
-
-  @override
-  Future<GeoPoint?> currentPosition({required Duration timeout}) async {
-    requests += 1;
-    return point;
-  }
-}
-
 final deviceLocationProvider = Provider<DeviceLocation>(
   (ref) => GeolocatorDeviceLocation(),
 );

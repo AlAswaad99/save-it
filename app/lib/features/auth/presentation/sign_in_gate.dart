@@ -37,10 +37,7 @@ class SignInGate extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.signUpGateBody,
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.signUpGateBody, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.lg),
           SaveItButton(
             label: l10n.actionContinueWithEmail,

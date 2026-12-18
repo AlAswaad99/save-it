@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/widgets/save_it_badge.dart';

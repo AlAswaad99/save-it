@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Lock, Plus, SearchX } from "lucide-react";
-import { RestaurantFilters, restaurantHref } from "@/components/restaurant-filters";
+import { RestaurantFilters, restaurantHref } from "@/features/restaurants/restaurant-filters";
 import { requireAdmin } from "@/lib/require-admin";
-import { RestaurantStatusAction } from "@/components/restaurant-status-action";
+import { RestaurantStatusAction } from "@/features/restaurants/restaurant-status-action";
 
 export const instant = false;
 

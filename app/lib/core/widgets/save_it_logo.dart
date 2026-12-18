@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:save_it/l10n/context_l10n.dart';
 
 /// The supplied mark, `docs/businessrules-and-contents/La Logo.png`.

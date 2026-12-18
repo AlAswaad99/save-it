@@ -82,8 +82,7 @@ class RestaurantListing {
       tags: [
         if (rawTags is List)
           for (final tag in rawTags)
-            if (tag is Map)
-              DietaryTag.fromJson(Map<String, dynamic>.from(tag)),
+            if (tag is Map) DietaryTag.fromJson(Map<String, dynamic>.from(tag)),
       ],
       originalPrice: (json['original_price'] as num?)?.toDouble() ?? 0,
       price: (json['discounted_price'] as num?)?.toDouble() ?? 0,
@@ -127,12 +126,7 @@ DateTime? _time(Object? value) {
   return DateTime.tryParse(value);
 }
 
-double metresBetween(
-  double lat1,
-  double lng1,
-  double lat2,
-  double lng2,
-) {
+double metresBetween(double lat1, double lng1, double lat2, double lng2) {
   const earth = 6371000.0;
   double rad(double degrees) => degrees * math.pi / 180;
   final dLat = rad(lat2 - lat1);

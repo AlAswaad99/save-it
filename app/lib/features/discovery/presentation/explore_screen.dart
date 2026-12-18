@@ -8,23 +8,20 @@ import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
 import 'package:save_it/core/utils/money.dart';
+import 'package:save_it/core/widgets/save_it_button.dart';
+import 'package:save_it/core/widgets/save_it_empty_state.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_offline_banner.dart';
-import 'package:save_it/features/discovery/data/discovery_repository.dart';
+import 'package:save_it/features/discovery/application/discovery_controller.dart';
+import 'package:save_it/features/discovery/domain/discovery_repository.dart';
 import 'package:save_it/features/discovery/domain/nearby_restaurant.dart';
 import 'package:save_it/features/discovery/presentation/explore_skeleton.dart';
 import 'package:save_it/features/discovery/presentation/filters_sheet.dart';
 import 'package:save_it/features/discovery/presentation/restaurant_card.dart';
-import 'package:save_it/core/widgets/save_it_button.dart';
-import 'package:save_it/core/widgets/save_it_empty_state.dart';
-import 'package:save_it/features/location/data/device_location.dart';
-import 'package:save_it/features/location/data/origin_store.dart';
-import 'package:save_it/features/location/domain/search_origin.dart';
+import 'package:save_it/features/location/application/search_origin_controller.dart';
 import 'package:save_it/features/location/presentation/location_sheet.dart';
-import 'package:save_it/features/orders/data/customer_status.dart';
+import 'package:save_it/features/orders/application/customer_status_controller.dart';
 import 'package:save_it/l10n/context_l10n.dart';
-
-const gpsRefreshAfter = Duration(minutes: 10);
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -55,7 +52,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_refreshGpsIfStale());
+      unawaited(ref.read(searchOriginProvider.notifier).refreshGpsIfStale());
     }
   }
 
@@ -67,33 +64,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     _sheetOpen = true;
     await LocationSheet.show(context);
     _sheetOpen = false;
-  }
-
-  Future<void> _refreshGpsIfStale() async {
-    final origin = ref.read(searchOriginProvider).value;
-    if (origin == null || !origin.isGps) {
-      return;
-    }
-    final age = ref.read(clockProvider)().toUtc().difference(origin.fixedAt);
-    if (age < gpsRefreshAfter) {
-      return;
-    }
-    final point = await ref
-        .read(deviceLocationProvider)
-        .currentPosition(timeout: locationTimeout);
-    if (point == null || !mounted) {
-      return;
-    }
-    await ref
-        .read(searchOriginProvider.notifier)
-        .save(
-          SearchOrigin(
-            latitude: point.latitude,
-            longitude: point.longitude,
-            isGps: true,
-            fixedAt: ref.read(clockProvider)().toUtc(),
-          ),
-        );
   }
 
   Future<void> _refresh() async {

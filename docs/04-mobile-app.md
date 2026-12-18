@@ -19,7 +19,7 @@ Use the latest stable versions at project start, and pin them in `pubspec.lock`.
 | QR | `qr_flutter` (show), `mobile_scanner` (scan) |
 | Push | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` (to show notifications while the app is open) |
 | Crashes | `firebase_crashlytics` |
-| Local storage | `shared_preferences` (basket, area, cached pickup passes) |
+| Local storage | `shared_preferences` (basket, area), `flutter_secure_storage` (account-scoped pickup passes) |
 | Connectivity | `connectivity_plus` |
 | Files | `path_provider`, `share_plus` (report download) |
 | Formatting, l10n | `intl`, `flutter_localizations` (`gen-l10n`) |
@@ -52,14 +52,18 @@ app/lib/
     ├── basket/                 # basket state + screen, confirm reservation
     ├── orders/                 # orders list, details, pickup pass, offline cache
     ├── profile/                # profile, edit, delete account, legal
+    ├── notifications/          # push handling and route validation
     └── business/
-        ├── today/  window/  listings/  orders/  scan/  reports/  account/
+        ├── shared/             # shared business UI
+        └── today/  pickup_window/  listings/  orders/  scan/  reports/  account/
 ```
 
-Each feature folder contains:
-- `data/`: repositories that call Supabase and return models
-- `domain/`: freezed models
-- `presentation/`: screens, widgets, and Riverpod controllers
+Use the [engineering conventions](engineering-standards.md) for each feature. Create layers as needed.
+
+- `domain/` holds immutable values, models and repository contracts.
+- `data/` implements the contracts and provides storage, gateways and adapter providers.
+- `application/` coordinates operations with Riverpod controllers, queries and mappers.
+- `presentation/` renders screens and widgets, handles navigation and keeps temporary UI state.
 
 Screens never call Supabase directly.
 
@@ -124,9 +128,11 @@ Screens never call Supabase directly.
   - On SI002, show C-26.
 - **Pickup pass (CA-13):**
   - The QR payload is `saveit:v1:{pickup_token}`. The token is 32 hex characters from `reserve_order` and is not the six-character code. The logo sits in the centre. Error correction is high so the logo can be covered. A pass with no token still shows the typed code.
-  - After a successful reservation and on every orders refresh, the pass is saved to `shared_preferences` under `pass_cache`: active orders only, with code, pickup token, restaurant name, address, lat/lng, window, items and total. A refresh keeps a token the server does not send again.
+  - After a successful reservation and on every orders refresh, the app stores the pass in account-scoped secure storage. It keeps active orders only, with code, pickup token, restaurant name, address, lat/lng, window, items and total. A refresh keeps a token the server does not send again.
   - When offline, `/orders/:id` shows the cached pass with the offline banner.
-  - The countdown uses the stored `window_end`.
+  - The countdown uses the stored `window_end` and server time when available. Refresh status at closing.
+  - The active list loads independently. The Past tab uses `my_orders_page` with a timestamp and ID cursor. A failed page keeps existing rows and offers a retry.
+  - Legacy tokens become available only after matching an active order ID and code returned for this customer.
 - **Profile (CA-05):** a signed-in customer updates `full_name` and `phone` on their own `profiles` row. The phone is E.164. A number typed with `+` or `00` keeps that country code. A 9-digit number, or one that starts with 971, is a UAE number. Any other number keeps the country code in the digits. Email stays read-only. Terms, privacy, and the support address from `public_settings` open from the profile. The same screen opens Business mode login.
 - **Business login (BM-01):** the code is sent with sign-up disabled. A customer email is signed out after the code and does not stay in Business mode. The first restaurant login stays on `/business/terms` until `accept_restaurant_terms`. The terms page stays empty until Arise sends the document.
 - **Session (CA-04):** Supabase refreshes tokens automatically. The 30-day inactivity timeout is configured in Supabase Auth (Pro). When the session expires, the app returns to the guest state and keeps the basket.

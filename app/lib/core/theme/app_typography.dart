@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:save_it/core/theme/app_colors.dart';
 
 /// Titillium Web, regular (400), semibold (600) and bold (700) only.

@@ -1,26 +1,22 @@
 import 'dart:convert';
 
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:save_it/core/errors/app_exception.dart';
 
+part 'reservation.freezed.dart';
+
 /// A successful `reserve_order` result.
-class Reservation {
-  const Reservation({
-    required this.orderId,
-    required this.code,
-    required this.total,
-    required this.windowStart,
-    required this.windowEnd,
-    this.pickupToken = '',
-  });
-
-  final String orderId;
-  final String code;
-  final double total;
-  final DateTime windowStart;
-  final DateTime windowEnd;
-
-  /// Hex secret for the QR. Empty when this device never received one.
-  final String pickupToken;
+@Freezed(toStringOverride: false, fromJson: false, toJson: false)
+abstract class Reservation with _$Reservation {
+  const Reservation._();
+  const factory Reservation({
+    required String orderId,
+    required String code,
+    required double total,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    @Default('') String pickupToken,
+  }) = _Reservation;
 
   factory Reservation.fromJson(Map<String, dynamic> json) {
     return Reservation(

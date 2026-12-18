@@ -18,7 +18,10 @@ admin/
 │       ├── places/details/route.ts
 │       └── export/orders/route.ts        CSV stream (AD-05)
 ├── components/ui/                        shadcn components
-├── components/                           data-table, opening-hours-editor, address-search, confirm-dialog
+├── components/                           shared navigation, pagination, status and login UI
+├── features/                             admins, customers, orders, restaurants
+├── lib/validation.ts                     UUID, date and export filter checks
+├── tests/                                rendered component tests
 ├── lib/supabase/{server,client}.ts       @supabase/ssr
 ├── lib/errors.ts                         SIxxx → messages
 └── proxy.ts                              refresh session; redirect to /login unless role = admin and active

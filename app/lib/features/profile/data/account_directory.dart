@@ -70,42 +70,6 @@ class SupabaseAccountDirectory implements AccountDirectory {
   }
 }
 
-class MemoryAccountDirectory implements AccountDirectory {
-  MemoryAccountDirectory(this.profile);
-
-  AccountProfile profile;
-  String? savedName;
-  String? savedPhone;
-
-  @override
-  Future<AccountProfile> load() async => profile;
-
-  @override
-  Future<void> update({required String fullName, required String phone}) async {
-    savedName = fullName;
-    savedPhone = phone;
-    profile = profile.copyWith(fullName: fullName, phone: phone);
-  }
-}
-
 final accountDirectoryProvider = Provider<AccountDirectory>(
   SupabaseAccountDirectory.new,
 );
-
-class AccountProfileController extends AsyncNotifier<AccountProfile> {
-  @override
-  Future<AccountProfile> build() => ref.watch(accountDirectoryProvider).load();
-
-  Future<void> save({required String fullName, required String phone}) async {
-    await ref
-        .read(accountDirectoryProvider)
-        .update(fullName: fullName, phone: phone);
-    final current = await future;
-    state = AsyncData(current.copyWith(fullName: fullName, phone: phone));
-  }
-}
-
-final accountProfileProvider =
-    AsyncNotifierProvider<AccountProfileController, AccountProfile>(
-      AccountProfileController.new,
-    );

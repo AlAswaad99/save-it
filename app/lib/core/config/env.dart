@@ -20,12 +20,12 @@ class Env {
   /// Empty means on for the dev flavor and off for prod.
   final String fileLog;
 
-  bool get isConfigured =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+  bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   bool get isDev => flavor == 'dev';
 
-  bool get fileLogEnabled => fileLogEnabledFor(flavor: flavor, fileLog: fileLog);
+  bool get fileLogEnabled =>
+      fileLogEnabledFor(flavor: flavor, fileLog: fileLog);
 
   static const Env fromDefines = Env(
     flavor: String.fromEnvironment('FLAVOR', defaultValue: 'dev'),

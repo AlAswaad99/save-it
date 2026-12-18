@@ -1,6 +1,6 @@
-import 'package:save_it/features/basket/data/basket_checkout.dart';
-import 'package:save_it/features/basket/domain/basket.dart';
-import 'package:save_it/features/orders/domain/reservation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'pickup_pass.freezed.dart';
 
 /// Six characters from the order-code alphabet. No 0, O, 1, or I.
 const orderCodeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -20,7 +20,7 @@ PickupPass mergePickupToken(PickupPass incoming, String? cachedToken) {
   if (!isPickupToken(cachedToken ?? '')) {
     return incoming;
   }
-  return incoming.copyWithPickupToken(cachedToken);
+  return incoming.copyWith(pickupToken: cachedToken);
 }
 
 String spacedOrderCode(String code) => code.trim().split('').join(' ');
@@ -58,16 +58,14 @@ WindowCountdown windowCountdown(DateTime windowEnd, DateTime now) {
   );
 }
 
-class PassItem {
-  const PassItem({
-    required this.name,
-    required this.quantity,
-    required this.lineTotal,
-  });
-
-  final String name;
-  final int quantity;
-  final double lineTotal;
+@Freezed(toStringOverride: false, fromJson: false, toJson: false)
+abstract class PassItem with _$PassItem {
+  const PassItem._();
+  const factory PassItem({
+    required String name,
+    required int quantity,
+    required double lineTotal,
+  }) = _PassItem;
 
   Map<String, Object?> toJson() => {
     'name': name,
@@ -85,90 +83,28 @@ class PassItem {
 }
 
 /// The pickup pass for one reserved order (C-19).
-class PickupPass {
-  const PickupPass({
-    required this.orderId,
-    required this.code,
-    required this.restaurantName,
-    required this.address,
-    required this.windowStart,
-    required this.windowEnd,
-    required this.items,
-    required this.total,
-    required this.pricesIncludeVat,
-    this.latitude,
-    this.longitude,
-    this.status = 'reserved',
-    this.cancelReason,
-    this.reservedAt,
-    this.pickupToken,
-  });
-
-  final String orderId;
-  final String code;
-  final String? pickupToken;
-  final String restaurantName;
-  final String address;
-  final double? latitude;
-  final double? longitude;
-  final DateTime windowStart;
-  final DateTime windowEnd;
-  final List<PassItem> items;
-  final double total;
-  final bool pricesIncludeVat;
-  final String status;
-  final String? cancelReason;
-  final DateTime? reservedAt;
+@Freezed(toStringOverride: false, fromJson: false, toJson: false)
+abstract class PickupPass with _$PickupPass {
+  const PickupPass._();
+  const factory PickupPass({
+    required String orderId,
+    required String code,
+    required String restaurantName,
+    required String address,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    required List<PassItem> items,
+    required double total,
+    required bool pricesIncludeVat,
+    double? latitude,
+    double? longitude,
+    @Default('reserved') String status,
+    String? cancelReason,
+    DateTime? reservedAt,
+    String? pickupToken,
+  }) = _PickupPass;
 
   bool get isReserved => status == 'reserved';
-
-  PickupPass copyWithPickupToken(String? pickupToken) {
-    return PickupPass(
-      orderId: orderId,
-      code: code,
-      restaurantName: restaurantName,
-      address: address,
-      latitude: latitude,
-      longitude: longitude,
-      windowStart: windowStart,
-      windowEnd: windowEnd,
-      items: items,
-      total: total,
-      pricesIncludeVat: pricesIncludeVat,
-      status: status,
-      cancelReason: cancelReason,
-      reservedAt: reservedAt,
-      pickupToken: pickupToken,
-    );
-  }
-
-  factory PickupPass.fromBasket({
-    required Reservation reservation,
-    required Basket basket,
-    required BasketCheckout checkout,
-  }) {
-    return PickupPass(
-      orderId: reservation.orderId,
-      code: reservation.code,
-      restaurantName: basket.restaurantName ?? '',
-      address: checkout.address ?? '',
-      latitude: checkout.latitude,
-      longitude: checkout.longitude,
-      windowStart: reservation.windowStart,
-      windowEnd: reservation.windowEnd,
-      pickupToken: reservation.pickupToken,
-      items: [
-        for (final line in basket.lines)
-          PassItem(
-            name: line.name,
-            quantity: line.qty,
-            lineTotal: (double.tryParse(line.price) ?? 0) * line.qty,
-          ),
-      ],
-      total: reservation.total,
-      pricesIncludeVat: checkout.pricesIncludeVat,
-    );
-  }
 
   Map<String, Object?> toJson() => {
     'order_id': orderId,

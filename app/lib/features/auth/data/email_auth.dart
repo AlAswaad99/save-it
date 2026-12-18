@@ -55,7 +55,10 @@ class VerifiedEmail {
 abstract class EmailAuth {
   Future<void> sendCode(String email, {bool allowCreate = true});
 
-  Future<VerifiedEmail> verifyCode({required String email, required String code});
+  Future<VerifiedEmail> verifyCode({
+    required String email,
+    required String code,
+  });
 }
 
 class SupabaseEmailAuth implements EmailAuth {
@@ -173,69 +176,4 @@ String _describeAuth(AuthException error) {
       'message=${error.message}';
 }
 
-class FakeEmailAuth implements EmailAuth {
-  FakeEmailAuth({
-    this.profileComplete = false,
-    this.restaurantTermsAccepted = false,
-    this.role = AppRole.customer,
-    this.verifyFailure,
-    this.sendFailure,
-  });
-
-  bool profileComplete;
-  bool restaurantTermsAccepted;
-  AppRole role;
-  AuthFailure? verifyFailure;
-  AuthFailure? sendFailure;
-  var sends = 0;
-  String? lastEmail;
-  bool? lastAllowCreate;
-
-  @override
-  Future<void> sendCode(String email, {bool allowCreate = true}) async {
-    sends += 1;
-    lastEmail = email;
-    lastAllowCreate = allowCreate;
-    final failure = sendFailure;
-    if (failure != null) {
-      throw failure;
-    }
-  }
-
-  @override
-  Future<VerifiedEmail> verifyCode({
-    required String email,
-    required String code,
-  }) async {
-    final failure = verifyFailure;
-    if (failure != null) {
-      throw failure;
-    }
-    return VerifiedEmail(
-      role: role,
-      profileComplete: profileComplete,
-      restaurantTermsAccepted: restaurantTermsAccepted,
-      email: email,
-    );
-  }
-}
-
 final emailAuthProvider = Provider<EmailAuth>(SupabaseEmailAuth.new);
-
-class PendingSignInEmail extends Notifier<String> {
-  @override
-  String build() => '';
-
-  void setEmail(String email) => state = email;
-}
-
-final pendingSignInEmailProvider =
-    NotifierProvider<PendingSignInEmail, String>(PendingSignInEmail.new);
-
-String maskEmail(String email) {
-  final at = email.indexOf('@');
-  if (at <= 1) {
-    return email;
-  }
-  return '${email.substring(0, 1)}***${email.substring(at)}';
-}

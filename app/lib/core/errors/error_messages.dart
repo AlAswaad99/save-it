@@ -8,11 +8,7 @@ import 'app_exception.dart';
 /// Maps an RPC error code to the single English catalogue in `app_en.arb`.
 ///
 /// Codes and their detail fields match `docs/03-backend-api.md` §1.
-String messageForCode(
-  AppLocalizations l10n,
-  String code, {
-  String? detail,
-}) {
+String messageForCode(AppLocalizations l10n, String code, {String? detail}) {
   final data = _detailMap(detail);
   switch (code) {
     case 'SI001':
@@ -48,7 +44,9 @@ String messageForCode(
       return l10n.errorSi020;
     case 'SI021':
       final reserved = _int(data, 'reserved');
-      return reserved == null ? l10n.errorSi021 : l10n.errorSi021Reserved(reserved);
+      return reserved == null
+          ? l10n.errorSi021
+          : l10n.errorSi021Reserved(reserved);
     case 'window_not_set':
       return l10n.todayWindowMissingBody;
     case 'listing_date':

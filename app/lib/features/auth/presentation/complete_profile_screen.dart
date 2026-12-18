@@ -10,7 +10,7 @@ import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_text_field.dart';
-import 'package:save_it/features/auth/data/email_auth.dart';
+import 'package:save_it/features/auth/application/pending_sign_in.dart';
 import 'package:save_it/features/auth/data/profile_writer.dart';
 import 'package:save_it/features/profile/domain/account_profile.dart';
 import 'package:save_it/l10n/context_l10n.dart';
