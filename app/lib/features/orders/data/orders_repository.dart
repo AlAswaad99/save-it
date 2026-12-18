@@ -10,7 +10,11 @@ import 'package:save_it/features/orders/data/reservation_state.dart';
 import 'package:save_it/features/orders/domain/customer_order.dart';
 
 abstract class OrdersRepository {
-  Future<List<CustomerOrder>> load(String scope);
+  Future<List<CustomerOrder>> load(
+    String scope, {
+    CustomerOrder? before,
+    String? orderId,
+  });
 }
 
 class SupabaseOrdersRepository implements OrdersRepository {
@@ -19,15 +23,24 @@ class SupabaseOrdersRepository implements OrdersRepository {
   final Ref _ref;
 
   @override
-  Future<List<CustomerOrder>> load(String scope) async {
+  Future<List<CustomerOrder>> load(
+    String scope, {
+    CustomerOrder? before,
+    String? orderId,
+  }) async {
     final client = _ref.read(supabaseClientProvider);
     if (client == null) {
       throw StateError('Supabase is not configured');
     }
     return callRpc<List<CustomerOrder>>(
       client,
-      'my_orders',
-      params: {'scope': scope},
+      'my_orders_page',
+      params: {
+        'scope': scope,
+        'before_time': before?.reservedAt?.toUtc().toIso8601String(),
+        'before_id': before?.id,
+        'target_id': orderId,
+      },
       decode: (json) {
         final rows = json as List<dynamic>? ?? const [];
         return [
@@ -44,8 +57,17 @@ class MemoryOrdersRepository implements OrdersRepository {
   List<CustomerOrder> past = const [];
 
   @override
-  Future<List<CustomerOrder>> load(String scope) async {
-    return scope == 'active' ? active : past;
+  Future<List<CustomerOrder>> load(
+    String scope, {
+    CustomerOrder? before,
+    String? orderId,
+  }) async {
+    if (scope == 'active') return active;
+    if (orderId != null) return past.where((o) => o.id == orderId).toList();
+    return past
+        .skip(before == null ? 0 : past.indexOf(before) + 1)
+        .take(25)
+        .toList();
   }
 }
 
@@ -54,6 +76,33 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 );
 
 class CustomerOrdersController extends AsyncNotifier<CustomerOrders> {
+  CustomerOrdersController({this.history = false});
+  final bool history;
+  bool more = false;
+  bool fetching = false;
+
+  Future<void> nextPage() async {
+    final rows = state.value?.past;
+    if (!more || fetching || rows == null || rows.isEmpty) return;
+    fetching = true;
+    try {
+      final page = await ref
+          .read(ordersRepositoryProvider)
+          .load('past', before: rows.last);
+      if (!ref.mounted || state.value?.past != rows) return;
+      more = page.length == 25;
+      state = AsyncData(
+        CustomerOrders(active: const [], past: [...rows, ...page]),
+      );
+    } catch (error, stack) {
+      if (ref.mounted && state.value?.past == rows) {
+        state = AsyncError(error, stack);
+      }
+    } finally {
+      fetching = false;
+    }
+  }
+
   @override
   Future<CustomerOrders> build() async {
     final session = ref.watch(appSessionProvider);
@@ -66,14 +115,17 @@ class CustomerOrdersController extends AsyncNotifier<CustomerOrders> {
     }
     final repository = ref.watch(ordersRepositoryProvider);
     final List<CustomerOrder> active;
-    final List<CustomerOrder> past;
+    if (history) {
+      final page = await repository.load('past');
+      more = page.length == 25;
+      return CustomerOrders(active: const [], past: page);
+    }
     try {
       active = await repository.load('active');
-      past = await repository.load('past');
     } on StateError {
       return const CustomerOrders.empty();
     }
-    final orders = CustomerOrders(active: active, past: past);
+    final orders = CustomerOrders(active: active, past: const []);
     unawaited(
       Future<void>.microtask(() async {
         if (!ref.mounted) {
@@ -92,3 +144,20 @@ final customerOrdersProvider =
     AsyncNotifierProvider<CustomerOrdersController, CustomerOrders>(
       CustomerOrdersController.new,
     );
+
+final pastOrdersProvider =
+    AsyncNotifierProvider<CustomerOrdersController, CustomerOrders>(
+      () => CustomerOrdersController(history: true),
+    );
+
+final finishedOrderProvider = FutureProvider.autoDispose
+    .family<CustomerOrder?, String>((ref, id) async {
+      if (ref.watch(appSessionProvider).role != AppRole.customer ||
+          ref.watch(onlineProvider).asData?.value == false) {
+        return null;
+      }
+      final rows = await ref
+          .watch(ordersRepositoryProvider)
+          .load('past', orderId: id);
+      return rows.where((order) => order.id == id).firstOrNull;
+    });

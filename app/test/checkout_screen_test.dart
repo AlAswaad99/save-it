@@ -1,3 +1,4 @@
+import 'package:save_it/features/orders/domain/pickup_pass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -201,7 +202,7 @@ Future<void> _pumpCheckout(
     ProviderScope(
       overrides: [
         basketStoreProvider.overrideWithValue(store),
-        passCacheProvider.overrideWithValue(MemoryPassCache()),
+        passCacheProvider.overrideWithValue(_UnavailablePassCache()),
         notificationPromptStoreProvider.overrideWithValue(prompts),
         pushClientProvider.overrideWithValue(push),
         deviceTokenStoreProvider.overrideWithValue(tokens),
@@ -236,9 +237,7 @@ Future<void> _pumpCheckout(
             GoRoute(
               path: '/orders/:id',
               builder: (context, state) => showPass
-                  ? OrderDetailScreen(
-                      orderId: state.pathParameters['id'] ?? '',
-                    )
+                  ? OrderDetailScreen(orderId: state.pathParameters['id'] ?? '')
                   : const SizedBox(key: Key('order-detail')),
             ),
           ],
@@ -299,4 +298,10 @@ class _OutOfStock implements ReserveGateway {
       detail: '{"listing_id":"croissant","available":1}',
     );
   }
+}
+
+class _UnavailablePassCache extends MemoryPassCache {
+  @override
+  Future<void> write(List<PickupPass> passes) async =>
+      throw StateError('disk full');
 }

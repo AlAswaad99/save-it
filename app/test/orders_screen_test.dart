@@ -15,6 +15,50 @@ import 'package:save_it/features/orders/presentation/orders_screen.dart';
 import 'package:save_it/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('past orders append the next page without repeating the cursor', (
+    tester,
+  ) async {
+    final repository = MemoryOrdersRepository()
+      ..past = List.generate(26, (i) => _order(id: '$i', status: 'collected'));
+    final container = ProviderContainer(
+      overrides: [
+        passCacheProvider.overrideWithValue(MemoryPassCache()),
+        appSessionProvider.overrideWith(_CustomerSession.new),
+        ordersRepositoryProvider.overrideWithValue(repository),
+        connectivitySourceProvider.overrideWithValue(
+          const FixedConnectivity(true),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OrdersScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Past'));
+    await tester.pumpAndSettle();
+    expect(container.read(pastOrdersProvider).requireValue.past, hasLength(25));
+    await tester.scrollUntilVisible(find.text('Load more orders'), 400);
+    await tester.tap(find.text('Load more orders'));
+    await tester.pumpAndSettle();
+    expect(
+      container
+          .read(pastOrdersProvider)
+          .requireValue
+          .past
+          .map((r) => r.id)
+          .toSet(),
+      hasLength(26),
+    );
+  });
+
   testWidgets('cancelled shows the reason and expired shows the no-show note', (
     tester,
   ) async {
@@ -29,7 +73,12 @@ void main() {
         overrides: [
           appSessionProvider.overrideWith(_CustomerSession.new),
           ordersRepositoryProvider.overrideWithValue(repository),
-          passCacheProvider.overrideWithValue(MemoryPassCache()),
+          passCacheProvider.overrideWithValue(
+            MemoryPassCache()
+              ..passes = [
+                repository.active.first.toPass().copyWithPickupToken('a' * 32),
+              ],
+          ),
           connectivitySourceProvider.overrideWithValue(
             const FixedConnectivity(true),
           ),
@@ -61,6 +110,11 @@ void main() {
     expect(find.text('Olive Grove Bakery'), findsOneWidget);
     expect(find.text('RESERVED'), findsOneWidget);
     expect(find.text('CANCELLED'), findsNothing);
+    await tester.tap(find.byKey(const Key('order-card-live')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PickupQrCode), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Past'));
     await tester.pumpAndSettle();
@@ -123,15 +177,17 @@ class _ChangingOrders implements OrdersRepository {
   var showCollected = false;
 
   @override
-  Future<List<CustomerOrder>> load(String scope) async {
+  Future<List<CustomerOrder>> load(
+    String scope, {
+    CustomerOrder? before,
+    String? orderId,
+  }) async {
     if (scope == 'active') {
       return showCollected
           ? const []
           : [_order(id: 'live', status: 'reserved')];
     }
-    return showCollected
-        ? [_order(id: 'live', status: 'collected')]
-        : const [];
+    return showCollected ? [_order(id: 'live', status: 'collected')] : const [];
   }
 }
 

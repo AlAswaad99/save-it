@@ -29,12 +29,12 @@ const headers = [
 ];
 
 /** UTF-8 CSV with a BOM and CRLF, so Excel opens the agreed columns. */
-export function ordersCsv(rows: OrderCsvRow[]): string {
+export function ordersCsv(rows: OrderCsvRow[], first = true): string {
   const lines = [
-    headers.map(csvCell).join(","),
+    ...(first ? [headers.map(csvCell).join(",")] : []),
     ...rows.map((row) => columns.map((column) => csvCell(row[column] ?? "")).join(",")),
   ];
-  return `\uFEFF${lines.join("\r\n")}\r\n`;
+  return `${first ? "\uFEFF" : ""}${lines.join("\r\n")}\r\n`;
 }
 
 function csvCell(value: string): string {
@@ -42,4 +42,9 @@ function csvCell(value: string): string {
     return `"${value.replaceAll('"', '""')}"`;
   }
   return value;
+}
+
+export function validRestaurantFilter(values: string[]) {
+  return values.length === 0 || (values.length === 1 &&
+    /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(values[0]));
 }

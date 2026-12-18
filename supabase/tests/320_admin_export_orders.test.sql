@@ -1,7 +1,7 @@
 -- T10.3. CSV export rows: agreed columns, no commission.
 
 begin;
-select plan(13);
+select plan(16);
 
 select ok(
   not has_function_privilege(
@@ -254,6 +254,14 @@ select ok(
   ),
   'an export is written to the audit log'
 );
+
+create temporary table first_export as
+select public.admin_export_orders_page('2026-10-28','2026-10-29',null,null,null,null) as result;
+select is(jsonb_array_length(result->'rows'),2,'paged export includes both rows') from first_export;
+select is(result->'rows'->1->>'quantities','2; 1','aligned quantities') from first_export;
+select is(jsonb_array_length(public.admin_export_orders_page('2026-10-28','2026-10-29',null,
+  (result->'rows'->0->>'cursor_time')::timestamptz,(result->'rows'->0->>'cursor_id')::uuid,
+  (result->>'export_id')::uuid)->'rows'),1,'next page excludes previous row') from first_export;
 
 select * from finish();
 rollback;

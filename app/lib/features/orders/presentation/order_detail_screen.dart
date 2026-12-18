@@ -32,7 +32,12 @@ class OrderDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final orders = ref.watch(customerOrdersProvider);
-    final server = orders.asData?.value.find(orderId);
+    final active = orders.asData?.value.find(orderId);
+    final server =
+        active ??
+        (orders.hasValue
+            ? ref.watch(finishedOrderProvider(orderId)).asData?.value
+            : null);
     final pass = ref.watch(pickupPassesProvider).asData?.value[orderId];
     final online = ref.watch(onlineProvider).asData?.value ?? true;
     final showPass = server?.isReserved ?? (pass?.isReserved ?? false);
@@ -69,7 +74,11 @@ class OrderDetailScreen extends ConsumerWidget {
   }) {
     if (server != null) {
       if (server.isReserved) {
-        return PickupPassView(pass: server.toPass(), offline: !online);
+        return PickupPassView(
+          pass: mergePickupToken(server.toPass(), pass?.pickupToken),
+          serverTime: server.serverTime,
+          offline: !online,
+        );
       }
       return OrderStatusView(order: server);
     }
@@ -154,8 +163,34 @@ class PickupQrCode extends StatelessWidget {
   }
 }
 
+final _windowEnd = Provider.autoDispose
+    .family<void, ({DateTime end, DateTime Function()? serverTime})>((
+      ref,
+      view,
+    ) {
+      final now = view.serverTime?.call() ?? ref.read(clockProvider)();
+      final left = view.end.difference(now);
+      if (left <= Duration.zero) return;
+      final timer = Timer(left, () {
+        ref.invalidate(customerOrdersProvider);
+        ref.invalidate(finishedOrderProvider);
+        ref.invalidate(pastOrdersProvider);
+      });
+      ref.onDispose(timer.cancel);
+    });
+
+final _minuteTick = StreamProvider.autoDispose(
+  (ref) => Stream<int>.periodic(const Duration(minutes: 1), (tick) => tick),
+);
+
 class PickupPassView extends ConsumerWidget {
-  const PickupPassView({required this.pass, this.offline = false, super.key});
+  final DateTime Function()? serverTime;
+  const PickupPassView({
+    required this.pass,
+    this.offline = false,
+    this.serverTime,
+    super.key,
+  });
 
   final PickupPass pass;
   final bool offline;
@@ -163,7 +198,9 @@ class PickupPassView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final now = ref.watch(clockProvider)();
+    ref.watch(_minuteTick);
+    ref.watch(_windowEnd((end: pass.windowEnd, serverTime: serverTime)));
+    final now = serverTime?.call() ?? ref.watch(clockProvider)();
     final countdown = windowCountdown(pass.windowEnd, now);
     final countdownText = countdown.closed
         ? l10n.windowClosed

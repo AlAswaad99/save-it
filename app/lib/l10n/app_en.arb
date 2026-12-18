@@ -575,6 +575,7 @@
   "offlinePass": "Offline: showing saved pass",
   "ordersActive": "Active",
   "ordersPast": "Past",
+  "ordersLoadMore": "Load more orders",
   "ordersEmptyPast": "No past orders.",
   "ordersLoadFailed": "Couldn't load orders.",
   "retry": "Retry",

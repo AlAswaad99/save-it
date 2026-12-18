@@ -1,3 +1,4 @@
+import 'package:save_it/features/orders/data/pass_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
@@ -83,7 +84,13 @@ class SupabaseAuthEvents implements AuthEvents {
     if (userId != null) {
       await client.from('device_tokens').delete().eq('user_id', userId);
     }
-    await client.auth.signOut();
+    try {
+      if (userId != null) await SecurePassCache(userId).clear();
+    } catch (_) {
+      FileLog.record('pass cleanup unavailable');
+    } finally {
+      await client.auth.signOut();
+    }
   }
 }
 

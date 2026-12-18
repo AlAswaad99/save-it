@@ -16,6 +16,7 @@ class CustomerOrder {
     this.cancelReason,
     this.cancelNote,
     this.reservedAt,
+    this.serverTime,
   });
 
   final String id;
@@ -31,6 +32,7 @@ class CustomerOrder {
   final String? cancelReason;
   final String? cancelNote;
   final DateTime? reservedAt;
+  final DateTime Function()? serverTime;
   final List<PassItem> items;
 
   bool get isReserved => status == 'reserved';
@@ -66,7 +68,10 @@ class CustomerOrder {
         }
       }
     }
+    final server = DateTime.tryParse(json['server_now'] as String? ?? '');
+    final elapsed = Stopwatch()..start();
     return CustomerOrder(
+      serverTime: server == null ? null : () => server.add(elapsed.elapsed),
       id: json['id'] as String? ?? '',
       code: json['code'] as String? ?? '',
       status: json['status'] as String? ?? '',

@@ -1,4 +1,6 @@
 # Secrets and local env
+app/android/build/
+app/env/google-services.json
 app/env/dev.json
 app/env/prod.json
 admin/.env

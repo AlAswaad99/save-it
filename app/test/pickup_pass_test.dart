@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,10 +40,7 @@ void main() {
       cached.pickupToken,
     );
     expect(refreshed.pickupToken, cached.pickupToken);
-    expect(
-      mergePickupToken(cached, 'b' * 32).pickupToken,
-      cached.pickupToken,
-    );
+    expect(mergePickupToken(cached, 'b' * 32).pickupToken, cached.pickupToken);
   });
 
   test('the countdown uses the stored window end', () {
@@ -105,18 +105,33 @@ void main() {
     expect(links.longitude, 54.37);
   });
 
+  test('unowned legacy QR requires an active order match', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      'pass_cache': jsonEncode([_samplePass().toJson()]),
+    });
+    final cache = SecurePassCache('customer-a');
+    expect(await cache.read(), isEmpty);
+    expect(await cache.verifiedTokens([]), isEmpty);
+    expect((await cache.verifiedTokens([_samplePass()]))['order-1'], 'a' * 32);
+    await cache.finishMigration();
+    expect(await cache.verifiedTokens([_samplePass()]), isEmpty);
+  });
+
   test('pass_cache keeps reserved orders only', () async {
     SharedPreferences.setMockInitialValues({});
-    final cache = PreferencesPassCache();
+    FlutterSecureStorage.setMockInitialValues({});
+    final cache = SecurePassCache('customer-a');
     await cache.write([_samplePass(), _samplePass(status: 'collected')]);
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(PreferencesPassCache.key);
-    expect(raw, contains('order-1'));
-    expect(raw, isNot(contains('collected')));
+    expect(prefs.getString('pass_cache'), isNull);
+    expect(await SecurePassCache('customer-b').read(), isEmpty);
     final stored = await cache.read();
     expect(stored, hasLength(1));
     expect(stored.single.code, 'K7Q2MX');
     expect(stored.single.pickupToken, 'a' * 32);
+    await cache.clear();
+    expect(await cache.read(), isEmpty);
   });
 
   testWidgets('an offline phone still opens the saved pass', (tester) async {

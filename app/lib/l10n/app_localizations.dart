@@ -1954,6 +1954,12 @@ abstract class AppLocalizations {
   /// **'Past'**
   String get ordersPast;
 
+  /// No description provided for @ordersLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more orders'**
+  String get ordersLoadMore;
+
   /// No description provided for @ordersEmptyPast.
   ///
   /// In en, this message translates to:
