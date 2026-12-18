@@ -1,6 +1,6 @@
 -- T07.6. my_orders is customer-only and splits active from past.
 begin;
-select plan(17);
+select plan(20);
 
 create function pg_temp.orders_error(p_scope text)
 returns text
@@ -244,6 +244,12 @@ select is(
   null,
   'a reserved order has no cancel reason'
 );
+
+select is(jsonb_array_length(public.my_orders_page('active',null,null,null)),1,'active page');
+select ok(public.my_orders_page('active',null,null,null)->0 ? 'server_now','server time for countdown');
+with first_row as (select public.my_orders_page('past',null,null,null)->0 as r)
+select is(jsonb_array_length(public.my_orders_page('past',(r->>'reserved_at')::timestamptz,
+  (r->>'id')::uuid,null)),2,'cursor skips the first row') from first_row;
 
 select is(jsonb_array_length(public.my_orders('past')), 3, 'past holds the finished orders');
 select is(

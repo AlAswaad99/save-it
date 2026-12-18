@@ -1091,6 +1091,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersPast => 'Past';
 
   @override
+  String get ordersLoadMore => 'Load more orders';
+
+  @override
   String get ordersEmptyPast => 'No past orders.';
 
   @override

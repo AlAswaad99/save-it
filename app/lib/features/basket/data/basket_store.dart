@@ -59,6 +59,16 @@ class BasketController extends AsyncNotifier<Basket> {
   @override
   Future<Basket> build() => ref.watch(basketStoreProvider).read();
 
+  Future<void> completeCheckout(Basket submitted) async {
+    if (state.value != submitted) return;
+    state = const AsyncData(Basket.empty());
+    try {
+      await ref.read(basketStoreProvider).write(const Basket.empty());
+    } catch (_) {
+      // Keep the confirmed basket cleared in memory even if disk is full.
+    }
+  }
+
   Future<void> save(Basket basket) async {
     await ref.read(basketStoreProvider).write(basket);
     state = AsyncData(basket);
@@ -200,7 +210,8 @@ bool _sameQuantities(List<BasketLine> next, List<BasketLine> current) {
     return false;
   }
   for (var i = 0; i < next.length; i++) {
-    if (next[i].listingId != current[i].listingId || next[i].qty != current[i].qty) {
+    if (next[i].listingId != current[i].listingId ||
+        next[i].qty != current[i].qty) {
       return false;
     }
   }

@@ -66,8 +66,12 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
 
   Future<void> _reload() async {
     ref.invalidate(customerOrdersProvider);
+    ref.invalidate(pastOrdersProvider);
+    ref.invalidate(finishedOrderProvider);
     try {
-      await ref.read(customerOrdersProvider.future);
+      await ref.read(
+        (_past ? pastOrdersProvider : customerOrdersProvider).future,
+      );
     } catch (_) {
       // The list shows the error itself.
     }
@@ -76,7 +80,9 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final orders = ref.watch(customerOrdersProvider);
+    final orders = ref.watch(
+      _past ? pastOrdersProvider : customerOrdersProvider,
+    );
     return Column(
       children: [
         const OrdersRefresh(),
@@ -108,10 +114,7 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
                   Center(child: Text(l10n.ordersLoadFailed)),
                   const SizedBox(height: AppSpacing.sm),
                   Center(
-                    child: SaveItButton(
-                      label: l10n.retry,
-                      onPressed: () => ref.invalidate(customerOrdersProvider),
-                    ),
+                    child: SaveItButton(label: l10n.retry, onPressed: _reload),
                   ),
                 ],
               ),
@@ -137,6 +140,13 @@ class _OrderHistoryState extends ConsumerState<OrderHistory> {
                   children: [
                     for (final order in rows)
                       OrderCard(order: order, now: now, past: _past),
+                    if (_past && ref.read(pastOrdersProvider.notifier).more)
+                      TextButton(
+                        onPressed: ref
+                            .read(pastOrdersProvider.notifier)
+                            .nextPage,
+                        child: Text(l10n.ordersLoadMore),
+                      ),
                   ],
                 );
               },
@@ -274,6 +284,8 @@ class _OrdersRefreshState extends ConsumerState<OrdersRefresh>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(customerOrdersProvider);
+      ref.invalidate(pastOrdersProvider);
+      ref.invalidate(finishedOrderProvider);
     }
   }
 

@@ -32,6 +32,16 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
 
+      - run: node --experimental-strip-types --test lib/orders-csv.test.mjs
+
+  edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno test --allow-env supabase/functions
+
   db:
     runs-on: ubuntu-latest
     steps:

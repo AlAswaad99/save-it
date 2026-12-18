@@ -1,3 +1,4 @@
+import { deviceTokens } from "./devices.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderEmail } from "../_shared/emails/render.ts";
 import { fcmAccount, sendPush } from "../_shared/fcm.ts";
@@ -35,7 +36,9 @@ Deno.serve(async (request) => {
   let sent = 0;
   let failed = 0;
   for (const row of claimed.data as OutboxRow[]) {
-    const result = await deliver(supabase, row, support);
+    const result = await deliver(supabase, row, support).catch(() => ({
+      ok: false, error: "delivery failed",
+    }));
     const finished = await supabase.rpc("finish_outbox", {
       outbox_id: row.id,
       succeeded: result.ok,
@@ -137,20 +140,6 @@ async function deliverEmail(
     return { ok: false, error: `resend ${response.status}` };
   }
   return { ok: true, error: null };
-}
-
-async function deviceTokens(
-  supabase: SupabaseClient,
-  userId: string | null,
-): Promise<string[]> {
-  if (!userId) {
-    return [];
-  }
-  const { data } = await supabase
-    .from("device_tokens")
-    .select("token")
-    .eq("user_id", userId);
-  return (data ?? []).map((row) => String(row.token));
 }
 
 async function recipientEmail(
