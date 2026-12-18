@@ -147,7 +147,9 @@ Screens never call Supabase directly.
   - Accept only the `saveit:v1:` prefix, and stop scanning after the first match. Send that whole payload to `confirm_pickup`.
   - Manual entry is the six-character code. It is case-insensitive and ignores spaces.
   - The result screen shows success, SI030, and SI031–SI035. SI030 and SI035 are the returned `{error}` payloads. SI031–SI034 are the raised errors. Too early uses `starts_at` from SI034.
-- **Reports (BM-11):** call the `payout-report` Edge Function, save the file to temporary storage, and open the share sheet so staff can save or send it.
+- **Reports (BM-11, B-15):** start at the Dubai month from `today_summary.date`. Previous and next month controls stop at the current month. Pull down to refresh. Show the AED totals from `payout_summary` unchanged and list collections newest first by date, code and sale. The commission amount covers all saved rates in the month. A successful pickup invalidates the report.
+  - Download PDF and Download CSV use an authenticated GET to `payout-report` with the selected month and format. Keep the response as bytes, check the MIME type, then write a temporary file and open the native share sheet. The pressed button anchors the sheet on tablets.
+- **Restaurant account (BM-01, B-16):** the header account button opens the signed-in restaurant's read-only address, manager phone, login email and weekly opening hours. Adjacent days with identical hours are grouped. The contact link uses the support address from public settings. Log out uses the app session sign-out flow and returns to guest Explore, even when the account details could not be loaded.
 - **Accessibility (NF-09):**
   - Text follows the system text size, limited to 1.3× only where the layout would break.
   - All buttons have semantics labels.

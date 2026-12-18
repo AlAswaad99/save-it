@@ -76,3 +76,6 @@ verify_jwt = true
 
 [functions.dispatch]
 verify_jwt = false
+
+[functions.payout-report]
+verify_jwt = true

@@ -48,6 +48,7 @@ final listingsRepositoryProvider = Provider<ListingsRepository>(
   SupabaseListingsRepository.new,
 );
 
-final restaurantListingsProvider = FutureProvider<List<RestaurantListing>>(
-  (ref) => ref.watch(listingsRepositoryProvider).load(),
-);
+final restaurantListingsProvider =
+    FutureProvider.autoDispose<List<RestaurantListing>>(
+      (ref) => ref.watch(listingsRepositoryProvider).load(),
+    );

@@ -1150,11 +1150,125 @@ abstract class AppLocalizations {
   /// **'Today\'s orders will show up here.'**
   String get businessOrdersPending;
 
-  /// No description provided for @businessReportsPending.
+  /// No description provided for @statCollectedOrders.
   ///
   /// In en, this message translates to:
-  /// **'Payout reports will show up here.'**
-  String get businessReportsPending;
+  /// **'Collected orders'**
+  String get statCollectedOrders;
+
+  /// No description provided for @statSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get statSales;
+
+  /// No description provided for @reportCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Save It commission'**
+  String get reportCommission;
+
+  /// No description provided for @amountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount due'**
+  String get amountDue;
+
+  /// No description provided for @actionDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get actionDownloadPdf;
+
+  /// No description provided for @actionDownloadCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Download CSV'**
+  String get actionDownloadCsv;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders were collected this month.'**
+  String get reportEmpty;
+
+  /// No description provided for @reportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This month’s report could not be loaded.'**
+  String get reportLoadError;
+
+  /// No description provided for @reportShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the report. Please try again.'**
+  String get reportShareError;
+
+  /// No description provided for @restaurantAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant account'**
+  String get restaurantAccountTitle;
+
+  /// No description provided for @accountReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get accountReadOnly;
+
+  /// No description provided for @accountAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get accountAddress;
+
+  /// No description provided for @accountManagerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager phone'**
+  String get accountManagerPhone;
+
+  /// No description provided for @accountManagerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager email (login)'**
+  String get accountManagerEmail;
+
+  /// No description provided for @accountOpeningHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get accountOpeningHours;
+
+  /// No description provided for @accountHoursRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String accountHoursRange(String start, String end);
+
+  /// No description provided for @accountContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Save It to change these details.'**
+  String get accountContact;
+
+  /// No description provided for @accountLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant details could not be loaded.'**
+  String get accountLoadError;
+
+  /// No description provided for @accountMailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your email app.'**
+  String get accountMailError;
+
+  /// No description provided for @accountLogoutError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not log out. Check your connection and try again.'**
+  String get accountLogoutError;
 
   /// No description provided for @pickupWindowTitle.
   ///

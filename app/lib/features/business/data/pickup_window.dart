@@ -87,6 +87,6 @@ final pickupWindowRepositoryProvider = Provider<PickupWindowRepository>(
   SupabasePickupWindowRepository.new,
 );
 
-final pickupWindowProvider = FutureProvider<PickupWindowDraft>(
+final pickupWindowProvider = FutureProvider.autoDispose<PickupWindowDraft>(
   (ref) => ref.watch(pickupWindowRepositoryProvider).load(),
 );

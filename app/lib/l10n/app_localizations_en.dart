@@ -589,7 +589,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get businessOrdersPending => 'Today\'s orders will show up here.';
 
   @override
-  String get businessReportsPending => 'Payout reports will show up here.';
+  String get statCollectedOrders => 'Collected orders';
+
+  @override
+  String get statSales => 'Sales';
+
+  @override
+  String get reportCommission => 'Save It commission';
+
+  @override
+  String get amountDue => 'Amount due';
+
+  @override
+  String get actionDownloadPdf => 'Download PDF';
+
+  @override
+  String get actionDownloadCsv => 'Download CSV';
+
+  @override
+  String get reportEmpty => 'No orders were collected this month.';
+
+  @override
+  String get reportLoadError => 'This month’s report could not be loaded.';
+
+  @override
+  String get reportShareError =>
+      'Could not share the report. Please try again.';
+
+  @override
+  String get restaurantAccountTitle => 'Restaurant account';
+
+  @override
+  String get accountReadOnly => 'Read-only';
+
+  @override
+  String get accountAddress => 'Address';
+
+  @override
+  String get accountManagerPhone => 'Manager phone';
+
+  @override
+  String get accountManagerEmail => 'Manager email (login)';
+
+  @override
+  String get accountOpeningHours => 'Opening hours';
+
+  @override
+  String accountHoursRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get accountContact => 'Contact Save It to change these details.';
+
+  @override
+  String get accountLoadError => 'Restaurant details could not be loaded.';
+
+  @override
+  String get accountMailError => 'Could not open your email app.';
+
+  @override
+  String get accountLogoutError =>
+      'Could not log out. Check your connection and try again.';
 
   @override
   String get pickupWindowTitle => 'Pickup window';

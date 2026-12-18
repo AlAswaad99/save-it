@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:save_it/core/errors/app_exception.dart';
 import 'package:save_it/core/network/connectivity.dart';
+import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/features/business/data/business_home.dart';
+import 'package:save_it/features/business/data/payout_reports.dart';
 import 'package:save_it/features/business/data/pickup_gateway.dart';
 import 'package:save_it/features/business/domain/pickup_confirmation.dart';
 
@@ -23,7 +25,10 @@ class PickupAttempt {
 
 class PickupAttemptController extends Notifier<PickupAttempt?> {
   @override
-  PickupAttempt? build() => null;
+  PickupAttempt? build() {
+    ref.watch(appSessionProvider.select((session) => session.role));
+    return null;
+  }
 
   /// Confirms [submitted] and stores the result. False when the phone is offline.
   Future<bool> submit(String submitted) async {
@@ -48,6 +53,7 @@ class PickupAttemptController extends Notifier<PickupAttempt?> {
         collected: collected,
       );
       ref.invalidate(businessHomeProvider);
+      ref.invalidate(payoutReportProvider);
     } on AppException catch (error) {
       state = PickupAttempt(
         submitted: submitted,

@@ -236,6 +236,8 @@ final listingFormRepositoryProvider = Provider<ListingFormRepository>(
   SupabaseListingFormRepository.new,
 );
 
-final listingFormSeedProvider = FutureProvider.family<ListingFormSeed, String?>(
-  (ref, listingId) => ref.watch(listingFormRepositoryProvider).load(listingId),
-);
+final listingFormSeedProvider = FutureProvider.autoDispose
+    .family<ListingFormSeed, String?>(
+      (ref, listingId) =>
+          ref.watch(listingFormRepositoryProvider).load(listingId),
+    );
