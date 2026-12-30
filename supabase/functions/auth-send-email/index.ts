@@ -61,9 +61,7 @@ Deno.serve(async (request) => {
     body: JSON.stringify({
       from: fromAddress,
       to: [email],
-      subject: message.subject,
-      html: message.html,
-      text: message.text,
+      ...message,
     }),
   });
 
