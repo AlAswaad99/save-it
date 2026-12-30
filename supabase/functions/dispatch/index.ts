@@ -128,9 +128,7 @@ async function deliverEmail(
       body: JSON.stringify({
         from,
         to: [email],
-        subject: rendered.subject,
-        html: rendered.html,
-        text: rendered.text,
+        ...rendered,
       }),
     });
   } catch (error) {

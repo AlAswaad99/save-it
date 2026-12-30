@@ -1,4 +1,17 @@
-import { emailDocument, escapeHtml, paragraph } from "./layout.ts";
+import {
+  codePanel,
+  detail,
+  details,
+  type Email,
+  emailDocument,
+  escapeHtml,
+  heading,
+  type Item,
+  itemRows,
+  itemText,
+  money,
+  paragraph,
+} from "./layout.ts";
 
 const sustainability =
   "You are now with many others who have joined this good sustainability act of helping to reduce food waste in the UAE whilst saving money too - it's a win win!";
@@ -11,17 +24,28 @@ export function orderConfirmationEmail(input: {
   directionsUrl: string;
   windowStart: string;
   windowEnd: string;
-  items: { name: string; quantity: string; lineTotal: string }[];
+  items: Item[];
   total: string;
   supportEmail: string;
   subject?: string;
-}): { subject: string; text: string; html: string } {
+}): Email {
   const subject = input.subject || "You've saved it!";
-  const window = `${dubaiWhen(input.windowStart)} to ${dubaiWhen(input.windowEnd)}`;
-  const directions = input.directionsUrl.startsWith("https://") ? input.directionsUrl : "";
-  const itemText = input.items.map(
-    (item) => `${item.name} × ${item.quantity} (AED ${money(item.lineTotal)})`,
-  );
+  const date = new Date(input.windowStart);
+  const day = Number.isNaN(date.getTime())
+    ? ""
+    : new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dubai",
+      day: "numeric",
+      month: "long",
+    }).format(date);
+  const window = `${day ? day + ", " : ""}${dubaiWhen(input.windowStart)} to ${
+    dubaiWhen(input.windowEnd)
+  }`;
+  const directions = input.directionsUrl.startsWith("https://")
+    ? input.directionsUrl
+    : "";
+  const reminder =
+    "Please collect during the pickup window. Missed pickups count as no-shows.";
   const text = [
     `Hi ${input.name},`,
     "",
@@ -31,47 +55,50 @@ export function orderConfirmationEmail(input: {
     ...(directions ? [`Directions: ${directions}`] : []),
     `Pickup: ${window}`,
     "",
-    ...itemText,
+    ...itemText(input.items),
     "",
-    `Total to pay at the counter: AED ${money(input.total)}`,
+    `Total to pay at the counter: AED ${money(input.total)} incl. VAT`,
+    "",
+    reminder,
     "",
     sustainability,
     "",
     `Support: ${input.supportEmail}`,
   ].join("\n");
 
-  const itemRows = input.items.map((item) => `<tr>
-<td style="padding:8px 0 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">${escapeHtml(item.name)}</td>
-<td align="right" style="padding:8px 12px 0 12px;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">${escapeHtml(item.quantity)}</td>
-<td align="right" style="padding:8px 0 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">AED ${escapeHtml(money(item.lineTotal))}</td>
-</tr>`).join("\n");
-
-  const directionsRow = directions
-    ? `<tr><td style="padding:8px 32px 0 32px;font-family:Arial,sans-serif;font-size:16px;line-height:24px;"><a href="${escapeHtml(directions)}" style="color:#5B7B3A;text-decoration:underline;">Directions</a></td></tr>`
+  const directionsLink = directions
+    ? `<br><a href="${
+      escapeHtml(directions)
+    }" style="color:#587738;font-weight:700;text-decoration:underline;">Get directions</a>`
     : "";
-
-  const html = emailDocument({
-    title: subject,
-    preheader: `Your code is ${input.code}. Pay AED ${money(input.total)} at the counter.`,
+  const restaurant = `<strong>${escapeHtml(input.restaurantName)}</strong>` +
+    (input.address ? `<br>${escapeHtml(input.address)}` : "") + directionsLink;
+  return emailDocument({
+    subject,
+    text,
+    preheader:
+      `Your order at ${input.restaurantName} is reserved. Pickup: ${window}.`,
     supportEmail: input.supportEmail,
     rows: [
-      paragraph(`Hi ${input.name},`, "24px"),
-      `<tr><td style="padding:16px 32px 0 32px;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">Your code is</td></tr>`,
-      `<tr><td style="padding:8px 32px 0 32px;font-family:Arial,sans-serif;font-size:32px;line-height:40px;letter-spacing:4px;font-weight:700;color:#1C1B19;">${escapeHtml(input.code)}</td></tr>`,
-      paragraph(input.restaurantName),
-      paragraph(input.address, "4px"),
-      directionsRow,
-      paragraph(`Pickup: ${window}`),
-      `<tr><td style="padding:16px 32px 0 32px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${itemRows}
-</table>
-</td></tr>`,
-      paragraph(`Total to pay at the counter: AED ${money(input.total)}`),
+      heading(`Hi ${input.name}, your order is reserved, you saved it!`),
+      codePanel(input.code, true),
+      details([
+        detail("Restaurant", restaurant),
+        detail("Pickup", `<strong>${escapeHtml(window)}</strong>`),
+      ].join("\n")),
+      details(itemRows(input.items)),
+      details(
+        detail(
+          "To pay at the counter",
+          `<strong>AED ${escapeHtml(money(input.total))}</strong> incl. VAT`,
+        ),
+      ),
+      `<tr><td style="padding-top:20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td bgcolor="#F8E7C4" style="padding:14px 16px;border-radius:12px;font-family:'Titillium Web',Arial,sans-serif;font-size:15px;line-height:22px;color:#1C1B19;">${reminder}</td></tr>
+</table></td></tr>`,
       paragraph(sustainability),
     ].join("\n"),
   });
-  return { subject, text, html };
 }
 
 function dubaiWhen(value: string): string {
@@ -85,12 +112,4 @@ function dubaiWhen(value: string): string {
     minute: "2-digit",
     hourCycle: "h23",
   }).format(date);
-}
-
-function money(value: string): string {
-  const number = Number(value);
-  if (!Number.isFinite(number)) {
-    return value;
-  }
-  return number.toFixed(2);
 }

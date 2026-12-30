@@ -1,14 +1,13 @@
+import type { Email, Item } from "./layout.ts";
 import { orderCancellationEmail } from "./order_cancellation.ts";
 import { orderConfirmationEmail } from "./order_confirmation.ts";
 import { welcomeEmail } from "./welcome.ts";
-
-type Rendered = { subject: string; text: string; html: string };
 
 export function renderEmail(
   template: string,
   payload: Record<string, unknown>,
   fallbackSupport: string,
-): Rendered | null {
+): Email | null {
   const text = (key: string) => {
     const value = payload[key];
     return value === null || value === undefined ? "" : String(value);
@@ -47,16 +46,24 @@ export function renderEmail(
   return null;
 }
 
-function itemLines(value: unknown): { name: string; quantity: string; lineTotal: string }[] {
+function itemLines(value: unknown): Item[] {
   if (!Array.isArray(value)) {
     return [];
   }
   return value.map((item) => {
-    const row = item as { name?: unknown; quantity?: unknown; line_total?: unknown };
+    const row = item as {
+      name?: unknown;
+      quantity?: unknown;
+      line_total?: unknown;
+    };
     return {
       name: row.name === null || row.name === undefined ? "" : String(row.name),
-      quantity: row.quantity === null || row.quantity === undefined ? "" : String(row.quantity),
-      lineTotal: row.line_total === null || row.line_total === undefined ? "" : String(row.line_total),
+      quantity: row.quantity === null || row.quantity === undefined
+        ? ""
+        : String(row.quantity),
+      lineTotal: row.line_total === null || row.line_total === undefined
+        ? ""
+        : String(row.line_total),
     };
   });
 }

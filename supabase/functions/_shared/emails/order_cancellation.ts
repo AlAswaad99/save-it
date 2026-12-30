@@ -1,4 +1,14 @@
-import { emailDocument, escapeHtml, paragraph } from "./layout.ts";
+import {
+  details,
+  type Email,
+  emailDocument,
+  escapeHtml,
+  heading,
+  type Item,
+  itemRows,
+  itemText,
+  paragraph,
+} from "./layout.ts";
 
 const reasonLabels: Record<string, string> = {
   sold_out: "Sold out",
@@ -14,56 +24,46 @@ export function orderCancellationEmail(input: {
   restaurant: string;
   reason: string;
   note: string;
-  items: { name: string; quantity: string; lineTotal: string }[];
+  items: Item[];
   supportEmail: string;
-}): { subject: string; text: string; html: string } {
+}): Email {
   const subject = "Order cancelled";
   const reason = reasonLabels[input.reason] ?? input.reason;
-  const itemText = input.items.map(
-    (item) => `${item.name} × ${item.quantity} (AED ${money(item.lineTotal)})`,
-  );
+  const reassurance =
+    "There’s nothing to pay. This doesn’t count as a missed pickup.";
   const text = [
     `${input.restaurant} cancelled this order.`,
     `Reason: ${reason}`,
     ...(input.note ? [`Note: ${input.note}`] : []),
-    ...itemText,
+    ...itemText(input.items),
     "",
     apology,
+    reassurance,
     explore,
     "",
     `Support: ${input.supportEmail}`,
   ].join("\n");
 
-  const itemRows = input.items.map((item) => `<tr>
-<td style="padding:8px 0 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">${escapeHtml(item.name)}</td>
-<td align="right" style="padding:8px 12px 0 12px;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">${escapeHtml(item.quantity)}</td>
-<td align="right" style="padding:8px 0 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#1C1B19;">AED ${escapeHtml(money(item.lineTotal))}</td>
-</tr>`).join("\n");
-
-  const html = emailDocument({
-    title: subject,
+  return emailDocument({
+    subject,
+    text,
     preheader: `${input.restaurant} cancelled this order. ${apology}`,
     supportEmail: input.supportEmail,
     rows: [
-      paragraph(`${input.restaurant} cancelled this order.`, "24px"),
-      paragraph(`Reason: ${reason}`),
+      heading("Your order was cancelled"),
+      paragraph(`${input.restaurant} cancelled your order.`),
+      `<tr><td style="padding-top:20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td bgcolor="#F8E0DE" style="padding:16px;border-radius:16px;font-family:'Titillium Web',Arial,sans-serif;overflow-wrap:anywhere;">
+<div style="color:#8E1E24;font-size:13px;line-height:20px;letter-spacing:1px;font-weight:700;">REASON</div>
+<div style="font-size:20px;line-height:26px;font-weight:700;color:#1C1B19;">${
+        escapeHtml(reason)
+      }</div>
+</td></tr></table></td></tr>`,
       input.note ? paragraph(`Note: ${input.note}`) : "",
-      `<tr><td style="padding:16px 32px 0 32px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${itemRows}
-</table>
-</td></tr>`,
+      details(itemRows(input.items)),
       paragraph(apology),
+      paragraph(reassurance),
       paragraph(explore),
     ].join("\n"),
   });
-  return { subject, text, html };
-}
-
-function money(value: string): string {
-  const number = Number(value);
-  if (!Number.isFinite(number)) {
-    return value;
-  }
-  return number.toFixed(2);
 }
