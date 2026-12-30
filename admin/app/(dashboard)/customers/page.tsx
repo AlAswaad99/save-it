@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import { CustomerFilters, customerHref } from "@/features/customers/customer-filters";
+import { customerHref } from "@/features/customers/customer-href";
+import { CustomerFilters } from "@/features/customers/customer-filters";
 import { Pager } from "@/components/pager";
 import { StatusPill } from "@/components/status-pill";
 import { codeInMessage, formatPhone } from "@/lib/format";
