@@ -30,6 +30,9 @@ String? resolveAppRedirect(
   }
 
   if (session.role == AppRole.restaurant) {
+    if (path == '/legal/terms' || path == '/legal/privacy') {
+      return null;
+    }
     return _restaurantRedirect(path, session.restaurantTermsAccepted);
   }
 

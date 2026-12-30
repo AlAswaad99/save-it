@@ -47,7 +47,10 @@ void main() {
   Future<void> sendCode(WidgetTester tester, String email) async {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Restaurant? Log in to Business mode.'));
+    final business = find.text('Restaurant? Log in to Business mode.');
+    await tester.ensureVisible(business);
+    await tester.pumpAndSettle();
+    await tester.tap(business);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), email);
     await tester.tap(find.text('Send code'));
@@ -84,11 +87,14 @@ void main() {
     await sendCode(tester, 'kitchen@example.com');
 
     expect(find.byKey(const Key('business-terms')), findsOneWidget);
-    expect(
-      find.text('Final legal text supplied by Arise Ltd.'),
-      findsOneWidget,
-    );
+    expect(find.text('Part A: General Terms (All Users).'), findsOneWidget);
     expect(find.textContaining('Olive Grove Bakery'), findsWidgets);
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('1. Introduction:'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(Checkbox));
     await tester.pump();

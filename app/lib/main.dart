@@ -32,6 +32,7 @@ class SaveItApp extends ConsumerWidget {
       child: ShakeLogShare(
         enabled: log && FileLog.active != null,
         child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           onGenerateTitle: (context) => context.l10n.appTitle,
           routerConfig: router,
           theme: buildAppTheme(),

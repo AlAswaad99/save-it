@@ -226,6 +226,27 @@ class _RestaurantAccountScreenState
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                SaveItCard(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          title: Text(l10n.termsLink),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/legal/terms'),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          title: Text(l10n.privacyLink),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/legal/privacy'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:save_it/core/theme/app_colors.dart';
 import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/theme/app_typography.dart';
+import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_card.dart';
 import 'package:save_it/core/widgets/save_it_error_state.dart';
 import 'package:save_it/core/widgets/save_it_loading_state.dart';
@@ -22,15 +23,39 @@ class ReportsScreen extends ConsumerStatefulWidget {
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   DateTime? _selected;
-  ReportFormat? _sharing;
+  bool _sharing = false;
 
-  Future<void> _export(
-    BuildContext button,
-    String month,
-    ReportFormat format,
-  ) async {
-    if (_sharing != null) return;
-    setState(() => _sharing = format);
+  Future<void> _export(BuildContext button, String month) async {
+    final l10n = context.l10n;
+    final format = await showModalBottomSheet<ReportFormat>(
+      context: button,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.reportFormatTitle, style: AppType.headline),
+              const SizedBox(height: 16),
+              SaveItButton(
+                label: l10n.actionDownloadPdf,
+                onPressed: () => Navigator.pop(sheet, ReportFormat.pdf),
+              ),
+              const SizedBox(height: 10),
+              SaveItButton(
+                label: l10n.actionDownloadCsv,
+                variant: SaveItButtonVariant.secondary,
+                onPressed: () => Navigator.pop(sheet, ReportFormat.csv),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (format == null || !mounted || !button.mounted || _sharing) return;
+    setState(() => _sharing = true);
     try {
       final bytes = await ref.read(downloadReportProvider)(month, format);
       if (!mounted ||
@@ -49,7 +74,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ).showSnackBar(SnackBar(content: Text(context.l10n.reportShareError)));
       }
     } finally {
-      if (mounted) setState(() => _sharing = null);
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -146,7 +171,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   children: [
                     IconButton(
                       tooltip: labels.previousMonthTooltip,
-                      onPressed: _sharing == null ? () => move(-1) : null,
+                      onPressed: !_sharing ? () => move(-1) : null,
                       icon: const Icon(Icons.chevron_left),
                     ),
                     Expanded(
@@ -158,7 +183,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ),
                     IconButton(
                       tooltip: labels.nextMonthTooltip,
-                      onPressed: _sharing == null && date.isBefore(current)
+                      onPressed: !_sharing && date.isBefore(current)
                           ? () => move(1)
                           : null,
                       icon: const Icon(Icons.chevron_right),
@@ -196,16 +221,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _Pair(
-                      _download(
-                        month,
-                        ReportFormat.pdf,
-                        l10n.actionDownloadPdf,
-                      ),
-                      _download(
-                        month,
-                        ReportFormat.csv,
-                        l10n.actionDownloadCsv,
+                    Builder(
+                      builder: (button) => SaveItButton(
+                        label: l10n.actionDownloadReport,
+                        isLoading: _sharing,
+                        onPressed: _sharing
+                            ? null
+                            : () => _export(button, month),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -227,23 +249,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ),
     );
   }
-
-  Widget _download(String month, ReportFormat format, String label) => Builder(
-    builder: (button) => OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        backgroundColor: AppColors.surface,
-      ),
-      onPressed: _sharing == null ? () => _export(button, month, format) : null,
-      icon: _sharing == format
-          ? const SizedBox.square(
-              dimension: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.download_outlined, size: 19),
-      label: Text(label),
-    ),
-  );
 
   Widget _line(String label, String value, {bool emphasis = false}) => Row(
     children: [

@@ -8,9 +8,9 @@ import 'package:save_it/core/theme/app_spacing.dart';
 import 'package:save_it/core/widgets/save_it_button.dart';
 import 'package:save_it/core/widgets/save_it_card.dart';
 import 'package:save_it/features/business/account/data/restaurant_terms.dart';
+import 'package:save_it/features/profile/presentation/legal_screen.dart';
 import 'package:save_it/l10n/context_l10n.dart';
 
-/// The restaurant terms page stays empty until Arise sends the document.
 class RestaurantTermsScreen extends ConsumerStatefulWidget {
   const RestaurantTermsScreen({super.key});
 
@@ -68,20 +68,15 @@ class _RestaurantTermsScreenState extends ConsumerState<RestaurantTermsScreen> {
               const SizedBox(height: AppSpacing.sm),
               Text(l10n.termsIntro(restaurant)),
               const SizedBox(height: AppSpacing.md),
-              SaveItCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.termsDocTitle,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.termsPending),
-                  ],
+              Expanded(
+                child: SaveItCard(
+                  child: LegalDocument(text: l10n.termsDocument),
                 ),
               ),
-              const Spacer(),
+              TextButton(
+                onPressed: () => context.push('/legal/privacy'),
+                child: Text(l10n.privacyLink),
+              ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _accepted,

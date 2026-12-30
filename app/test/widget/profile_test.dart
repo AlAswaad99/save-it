@@ -67,12 +67,14 @@ void main() {
     await tester.tap(find.text('Terms and Conditions'));
     await tester.pumpAndSettle();
     expect(find.byType(AppBar), findsOneWidget);
+    expect(find.text('Part A: General Terms (All Users).'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy Policy'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Privacy Policy'), findsOneWidget);
+    expect(find.text('1. Introduction:'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
