@@ -115,12 +115,17 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
     ),
     GoRoute(
       path: '/legal/terms',
-      builder: (context, state) => LegalScreen(title: _l10n(context).termsLink),
+      builder: (context, state) => LegalScreen(
+        title: _l10n(context).termsLink,
+        document: _l10n(context).termsDocument,
+      ),
     ),
     GoRoute(
       path: '/legal/privacy',
-      builder: (context, state) =>
-          LegalScreen(title: _l10n(context).privacyLink),
+      builder: (context, state) => LegalScreen(
+        title: _l10n(context).privacyLink,
+        document: _l10n(context).privacyDocument,
+      ),
     ),
     GoRoute(path: '/basket', builder: (context, state) => const BasketScreen()),
     GoRoute(
@@ -158,13 +163,13 @@ List<RouteBase> buildAppRoutes({required bool isDev}) {
       builder: (context, state) => const ListingFormScreen(),
     ),
     GoRoute(
+      path: '/business/listings/repeat',
+      builder: (context, state) => const RepeatYesterdayScreen(),
+    ),
+    GoRoute(
       path: '/business/listings/:id',
       builder: (context, state) =>
           ListingFormScreen(listingId: state.pathParameters['id']),
-    ),
-    GoRoute(
-      path: '/business/listings/repeat',
-      builder: (context, state) => const RepeatYesterdayScreen(),
     ),
     GoRoute(
       path: '/business/orders/:id',

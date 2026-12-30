@@ -61,8 +61,15 @@ export default async function RestaurantsPage({
           </thead>
           <tbody>
             {listed.rows.map((restaurant) => (
-              <tr key={restaurant.id} className="border-b border-border last:border-0">
-                <td className="px-4 py-3 font-semibold">{restaurant.name}</td>
+              <tr key={restaurant.id} className="relative border-b border-border last:border-0">
+                <td className="px-4 py-3 font-semibold">
+                  <Link
+                    href={`/restaurants/${restaurant.id}`}
+                    className="hover:underline after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+                  >
+                    {restaurant.name}
+                  </Link>
+                </td>
                 <td className="px-4 py-3">{areaName(restaurant.areas)}</td>
                 <td className="px-4 py-3">{formatPhone(restaurant.phone)}</td>
                 <td className="px-4 py-3">{restaurant.login_email}</td>
@@ -70,7 +77,7 @@ export default async function RestaurantsPage({
                   <RestaurantStatus status={restaurant.status} />
                 </td>
                 <td className="px-4 py-3">
-                  <span className="flex gap-4">
+                  <span className="relative z-10 flex gap-4">
                     <Link href={`/restaurants/${restaurant.id}`} className="font-semibold text-primary">
                       Edit
                     </Link>

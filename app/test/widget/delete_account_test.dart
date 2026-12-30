@@ -29,6 +29,8 @@ void main() {
   ) async {
     final gateway = ScriptedDelete();
     await _pump(tester, gateway);
+    await tester.ensureVisible(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
@@ -41,6 +43,8 @@ void main() {
   testWidgets('a confirmed delete signs out to Explore', (tester) async {
     final gateway = ScriptedDelete();
     await _pump(tester, gateway);
+    await tester.ensureVisible(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account-confirm')));
@@ -52,6 +56,8 @@ void main() {
   testWidgets('an active order offers View order', (tester) async {
     final gateway = ScriptedDelete()..blocked = 'order-9';
     await _pump(tester, gateway);
+    await tester.ensureVisible(find.byKey(const Key('delete-account')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete-account-confirm')));

@@ -63,7 +63,13 @@ class _RepeatYesterdayScreenState extends ConsumerState<RepeatYesterdayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(yesterdayCopiesProvider, (_, next) {
+      if (next.asData?.value.isNotEmpty == true) {
+        ref.invalidate(restaurantListingsProvider);
+      }
+    });
     final copies = ref.watch(yesterdayCopiesProvider);
+
     final l10n = context.l10n;
     return Scaffold(
       key: const Key('repeat-yesterday'),
@@ -86,12 +92,17 @@ class _RepeatYesterdayScreenState extends ConsumerState<RepeatYesterdayScreen> {
         data: (rows) => ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            if (rows.isEmpty)
+            if (rows.isEmpty) ...[
               SaveItEmptyState(
                 title: l10n.repeatYesterdayEmptyTitle,
                 message: l10n.repeatYesterdayEmptyBody,
-              )
-            else ...[
+              ),
+              SaveItButton(
+                label: l10n.actionAddListing,
+                onPressed: () =>
+                    context.pushReplacement('/business/listings/new'),
+              ),
+            ] else ...[
               SaveItCard(
                 child: Text(
                   l10n.repeatYesterdayBanner(rows.length),
@@ -119,8 +130,14 @@ class _RepeatYesterdayScreenState extends ConsumerState<RepeatYesterdayScreen> {
                       ),
                       const SaveItBadge(kind: SaveItBadgeKind.draft),
                       TextButton(
-                        onPressed: () =>
-                            context.push('/business/listings/${copy.id}'),
+                        onPressed: () async {
+                          final changed = await context.push<bool>(
+                            '/business/listings/${copy.id}',
+                          );
+                          if (mounted && changed == true) {
+                            ref.invalidate(yesterdayCopiesProvider);
+                          }
+                        },
                         child: Text(l10n.actionEdit),
                       ),
                     ],

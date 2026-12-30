@@ -91,7 +91,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('dev profile opens the gallery', (tester) async {
+  testWidgets('dev profile hides developer controls', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [_seenWalkthrough, _savedOrigin],
@@ -101,11 +101,9 @@ void main() {
     await _leaveSplash(tester);
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Widget gallery'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(WidgetGalleryScreen), findsOneWidget);
-    expect(find.byType(SaveItLogo), findsOneWidget);
+    expect(find.text('Widget gallery'), findsNothing);
+    expect(find.byKey(const Key('export-logs')), findsNothing);
+    expect(find.byType(Banner), findsNothing);
   });
 
   testWidgets('prod profile has no gallery link', (tester) async {

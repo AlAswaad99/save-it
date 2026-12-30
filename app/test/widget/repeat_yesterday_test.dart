@@ -97,7 +97,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Nothing to repeat'), findsOneWidget);
-    expect(find.text('Yesterday had no live listings.'), findsOneWidget);
+    expect(find.textContaining('no listings from yesterday'), findsOneWidget);
+    expect(find.text('Add listing'), findsOneWidget);
     expect(find.textContaining('Publish all'), findsNothing);
   });
 }

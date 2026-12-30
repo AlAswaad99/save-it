@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:save_it/core/config/env.dart';
-import 'package:save_it/core/log/file_log.dart';
 import 'package:save_it/core/session/app_session.dart';
 import 'package:save_it/core/session/app_session_controller.dart';
 import 'package:save_it/core/theme/app_colors.dart';
@@ -24,31 +22,10 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final isDev = ref.watch(envProvider).isDev;
     final guest = ref.watch(appSessionProvider).role == AppRole.guest;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
-      body: Column(
-        children: [
-          Expanded(
-            child: guest ? const _GuestProfile() : const _SignedInProfile(),
-          ),
-          if (isDev)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                0,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: SaveItButton(
-                label: l10n.galleryOpen,
-                variant: SaveItButtonVariant.text,
-                onPressed: () => context.push('/dev/gallery'),
-              ),
-            ),
-        ],
-      ),
+      body: guest ? const _GuestProfile() : const _SignedInProfile(),
     );
   }
 }
@@ -59,41 +36,33 @@ class _GuestProfile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final fileLog = ref.watch(envProvider).fileLogEnabled;
-    return Padding(
+    return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.guestTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.guestBody),
-          const SizedBox(height: AppSpacing.lg),
-          SaveItButton(
-            label: l10n.actionContinueWithEmail,
-            onPressed: () =>
-                unawaited(SignInGate.show(context, returnTo: '/profile')),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SaveItButton(
-            label: l10n.businessModeEntry,
-            variant: SaveItButtonVariant.text,
-            onPressed: () => context.push('/business/login'),
-          ),
-          if (fileLog) ...[
-            const SizedBox(height: AppSpacing.md),
-            SaveItButton(
-              key: const Key('export-logs'),
-              label: l10n.actionExportLogs,
-              variant: SaveItButtonVariant.text,
-              onPressed: () => unawaited(shareFileLog()),
-            ),
-          ],
-        ],
-      ),
+      children: [
+        Text(l10n.guestTitle, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.sm),
+        Text(l10n.guestBody),
+        const SizedBox(height: AppSpacing.lg),
+        SaveItButton(
+          label: l10n.actionContinueWithEmail,
+          onPressed: () =>
+              unawaited(SignInGate.show(context, returnTo: '/profile')),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextButton(
+          onPressed: () => context.push('/legal/terms'),
+          child: Text(l10n.termsLink),
+        ),
+        TextButton(
+          onPressed: () => context.push('/legal/privacy'),
+          child: Text(l10n.privacyLink),
+        ),
+        SaveItButton(
+          label: l10n.businessModeEntry,
+          variant: SaveItButtonVariant.text,
+          onPressed: () => context.push('/business/login'),
+        ),
+      ],
     );
   }
 }
@@ -104,7 +73,6 @@ class _SignedInProfile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final fileLog = ref.watch(envProvider).fileLogEnabled;
     final account = ref.watch(accountProfileProvider);
     return account.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -158,15 +126,6 @@ class _SignedInProfile extends ConsumerWidget {
               variant: SaveItButtonVariant.text,
               onPressed: () => unawaited(_confirmDelete(context, ref)),
             ),
-            if (fileLog) ...[
-              const SizedBox(height: AppSpacing.md),
-              SaveItButton(
-                key: const Key('export-logs'),
-                label: l10n.actionExportLogs,
-                variant: SaveItButtonVariant.text,
-                onPressed: () => unawaited(shareFileLog()),
-              ),
-            ],
           ],
         ),
       ),

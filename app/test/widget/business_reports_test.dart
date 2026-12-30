@@ -253,7 +253,18 @@ void main() {
     for (final amount in ['21.06', '3.21', '17.85']) {
       expect(find.text('AED $amount'), findsOneWidget);
     }
+    expect(find.text('Download report'), findsOneWidget);
+    expect(find.text('Download PDF'), findsNothing);
+    expect(find.text('Download CSV'), findsNothing);
+    await tap(tester, find.text('Download report'));
+    expect(find.widgetWithText(FilledButton, 'Download PDF'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Download CSV'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(files, isEmpty);
+    await tap(tester, find.text('Download report'));
     await tap(tester, find.text('Download PDF'));
+    await tap(tester, find.text('Download report'));
     await tap(tester, find.text('Download CSV'));
     expect(files, ['2026-12.pdf', '2026-12.csv']);
     await tester.ensureVisible(find.textContaining('BBBB22'));
@@ -270,10 +281,12 @@ void main() {
     await open(tester);
     await tap(tester, find.text('Reports'));
     offline = true;
+    await tap(tester, find.text('Download report'));
     await tap(tester, find.text('Download PDF'));
     expect(files, isEmpty);
     expect(find.textContaining('Could not share'), findsOneWidget);
     offline = false;
+    await tap(tester, find.text('Download report'));
     await tap(tester, find.text('Download PDF'));
     expect(files, ['2027-01.pdf']);
   });
@@ -297,6 +310,15 @@ void main() {
       }
       await tap(tester, find.text('help@example.org'));
       expect(links.mailed, 'help@example.org');
+      await tester.scrollUntilVisible(
+        find.text('Terms and Conditions'),
+        200,
+        scrollable: find.byType(Scrollable),
+      );
+      await tap(tester, find.text('Terms and Conditions'));
+      expect(find.text('Part A: General Terms (All Users).'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byKey(const Key('business-account'))),
         listen: false,

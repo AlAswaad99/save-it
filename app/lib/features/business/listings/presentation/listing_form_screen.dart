@@ -145,7 +145,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
       );
 
       if (mounted) {
-        context.pop();
+        context.pop(true);
       }
     } on AppException catch (error) {
       if (mounted) {
@@ -359,7 +359,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> {
                         .read(listingsRepositoryProvider)
                         .remove(listing.id);
                     if (context.mounted) {
-                      context.pop();
+                      context.pop(true);
                     }
                   },
           ),
